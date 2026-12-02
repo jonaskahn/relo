@@ -16,6 +16,11 @@
 
 ## ▓ CONSOLE
 
+<div align="center">
+
+<a href="https://github.com/user-attachments/assets/a9a5b7f2-13e2-405c-8f02-96bbe77ad3e0">▶ Watch the demo</a>
+</div>
+
 | Dashboard                                                                                                                   | Connections                                                                                                               | Agents  Harness                                                                                                             |
 |-----------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
 | <img src="https://github.com/user-attachments/assets/664efc9a-cba4-4621-a63b-6aa6972ca751" alt="Dashboard" width="320">     | <img src="https://github.com/user-attachments/assets/66da3c81-3657-4d5e-867f-f670fa76187d" alt="Connections" width="320"> | <img src="https://github.com/user-attachments/assets/87ef4d68-c7b0-4847-afb3-f35f47e45685" alt="Groups" width="320"> |
