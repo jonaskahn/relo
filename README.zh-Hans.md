@@ -22,7 +22,7 @@
 
 <div align="center">
 
-https://github.com/user-attachments/assets/a9a5b7f2-13e2-405c-8f02-96bbe77ad3e0
+https://github.com/user-attachments/assets/4b9d6b9e-7e5c-4bf1-8f44-4b7c152d6748
 
 <sub>Relo 使用演示</sub>
 </div>
