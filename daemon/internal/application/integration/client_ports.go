@@ -234,6 +234,10 @@ type ClientFiles interface {
 	KindHasRelo(kind, existing string) (bool, error)
 	// KindPointsAt reports whether a catalog file names Relo.
 	KindPointsAt(kind, existing, baseURL string, models []ModelRef) bool
+	// BlockDigest fingerprints Relo's part of a client file, so an edit outside
+	// it is not mistaken for a change to it. It reports false for a file Relo
+	// owns whole.
+	BlockDigest(kind, content, helperFile string) (string, bool)
 	// CatalogKind reports whether a file kind is a model catalog Relo writes.
 	CatalogKind(kind string) bool
 	// KeptDocument is what a catalog file keeps once Relo's block is out.

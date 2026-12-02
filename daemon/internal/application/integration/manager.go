@@ -609,7 +609,7 @@ func (m *Manager) inspectFiles(agent Agent, files []FileRecord, view View) View 
 		default:
 			entry.Present = true
 			if m.contributionDrifted(agent, file, string(content)) {
-				entry.Outdated = m.files.Digest(string(content)) == file.Digest
+				entry.Outdated = m.blockUntouched(agent, file, string(content))
 				entry.Drifted = !entry.Outdated
 			}
 		}
@@ -710,6 +710,23 @@ func (m *Manager) rememberDesktopProfileDigest(ctx context.Context, id string, c
 		return m.store.SaveFile(ctx, file)
 	}
 	return nil
+}
+
+func (m *Manager) contributionDigest(id, kind, content string) string {
+	if digest, ok := m.files.BlockDigest(kind, content, m.paths.HelperFile(id)); ok {
+		return digest
+	}
+	return m.files.Digest(content)
+}
+
+func (m *Manager) blockUntouched(agent Agent, file FileRecord, content string) bool {
+	if m.contributionDigest(agent.ID, file.Kind, content) == file.Digest {
+		return true
+	}
+	// Records written before blocks were fingerprinted hold the whole file's
+	// digest. They stay valid while the file is unedited; the next write
+	// replaces them. Drop this once no supported upgrade starts below that build.
+	return m.files.Digest(content) == file.Digest
 }
 
 func (m *Manager) contributionDrifted(agent Agent, file FileRecord, content string) bool {
@@ -1599,7 +1616,7 @@ func (m *Manager) writeContribution(ctx context.Context, agent Agent, contrib fi
 	}
 	return m.store.SaveFile(ctx, FileRecord{
 		IntegrationID: agent.ID, Kind: contrib.kind, Path: contrib.path,
-		Digest: m.files.Digest(contrib.content), SnapshotPath: snapshotPath, UpdatedAtMs: m.now().UnixMilli(),
+		Digest: m.contributionDigest(agent.ID, contrib.kind, contrib.content), SnapshotPath: snapshotPath, UpdatedAtMs: m.now().UnixMilli(),
 	})
 }
 
@@ -1719,7 +1736,7 @@ func (m *Manager) rememberClaudeDigest(ctx context.Context, content string) erro
 		if file.Kind != KindClaudeSettings {
 			continue
 		}
-		file.Digest = m.files.Digest(content)
+		file.Digest = m.contributionDigest("claude-code", KindClaudeSettings, content)
 		file.UpdatedAtMs = m.now().UnixMilli()
 		return m.store.SaveFile(ctx, file)
 	}

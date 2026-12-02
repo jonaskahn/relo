@@ -405,6 +405,18 @@ func (ClientFiles) KindPointsAt(kind, existing, baseURL string, models []appinte
 	return codingclients.KindPointsAt(kind, existing, baseURL, clientModelRefs(models))
 }
 
+// BlockDigest fingerprints Relo's part of a client file.
+func (ClientFiles) BlockDigest(kind, content, helperFile string) (string, bool) {
+	switch kind {
+	case appintegration.KindCodexConfig:
+		return codingclients.CodexBlockDigest(content)
+	case appintegration.KindClaudeSettings:
+		return codingclients.ClaudeSettingsBlockDigest(content, helperFile)
+	default:
+		return codingclients.BlockDigest(kind, content)
+	}
+}
+
 // CatalogKind reports whether a file kind is a model catalog Relo writes.
 func (ClientFiles) CatalogKind(kind string) bool {
 	return codingclients.CatalogKind(kind)
