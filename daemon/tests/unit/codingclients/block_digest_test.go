@@ -206,3 +206,49 @@ func TestClaudeSettingsBlockDigestFollowsOnlyReloKeys(t *testing.T) {
 		t.Fatalf("ClaudeSettingsBlockDigest() = %q on settings with none of Relo's keys", digest)
 	}
 }
+
+// TestBlockDigestIsAbsentForAFileItCannotRead keeps a hand-broken file from
+// yielding a digest: the caller then keeps its whole-file digest.
+func TestBlockDigestIsAbsentForAFileItCannotRead(t *testing.T) {
+	const fence = "# >>> relo (managed) >>>\nname: [unclosed\n# <<< relo (managed) <<<\n"
+	for _, testCase := range []struct{ name, kind, content string }{
+		{"omp yaml", codingclients.FileOMP, "providers: [unclosed\n"},
+		{"mcode yaml", codingclients.FileMCode, "editor: [unclosed\n"},
+		{"raycast yaml", codingclients.FileRaycast, "providers: [unclosed\n"},
+		{"hermes fenced yaml", codingclients.FileHermes, fence},
+		{"dsh yaml", codingclients.FileDSH, "- [unclosed\n"},
+		{"dsh rows without a map", codingclients.FileDSH, "- just-text\n"},
+		{"dsh providers not a map", codingclients.FileDSH, "- id: llm-pi-ai\n  config:\n    providers: oops\n"},
+		{"codebuddy json", codingclients.FileCodeBuddy, "{"},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			if digest, ok := codingclients.BlockDigest(testCase.kind, testCase.content); ok {
+				t.Fatalf("BlockDigest(%s) = %q on an unreadable file:\n%s", testCase.kind, digest, testCase.content)
+			}
+		})
+	}
+}
+
+func TestCodexBlockDigestIsAbsentForUnreadableTOML(t *testing.T) {
+	merged, err := codingclients.MergeCodexConfig("", "http://127.0.0.1:10201", "/relo/catalog.json", "/relo/key-helper", false)
+	if err != nil {
+		t.Fatalf("MergeCodexConfig() error = %v", err)
+	}
+	broken := merged + "\n[unclosed\n"
+	if digest, ok := codingclients.CodexBlockDigest(broken); ok {
+		t.Fatalf("CodexBlockDigest() = %q on a file that is not TOML:\n%s", digest, broken)
+	}
+}
+
+func TestClaudeSettingsBlockDigestIsAbsentForUnreadableSettings(t *testing.T) {
+	for name, content := range map[string]string{
+		"not json":          "{",
+		"env not an object": `{"env":"oops"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			if digest, ok := codingclients.ClaudeSettingsBlockDigest(content, "/relo/key-helper"); ok {
+				t.Fatalf("ClaudeSettingsBlockDigest() = %q on %s", digest, content)
+			}
+		})
+	}
+}
