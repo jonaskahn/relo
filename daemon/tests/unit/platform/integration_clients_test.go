@@ -104,3 +104,37 @@ func TestAgentProcessesDriveTheOpenCodeLauncher(t *testing.T) {
 		t.Fatalf("launcher args = %q, want %q", got, want)
 	}
 }
+
+// TestClientFilesFingerprintReloBlockPerKind pins which fingerprint each file
+// kind gets: Codex and Claude Code read their own blocks, a provider file reads
+// its entry, and a file Relo owns whole has none.
+func TestClientFilesFingerprintReloBlockPerKind(t *testing.T) {
+	const base = "http://127.0.0.1:10202"
+	const helper = "/relo/key-helper"
+	files := platform.NewClientFiles(codingclients.Paths{Home: t.TempDir()})
+	codex, err := codingclients.MergeCodexConfig("", base, "/relo/catalog.json", helper, false)
+	if err != nil {
+		t.Fatalf("MergeCodexConfig() error = %v", err)
+	}
+	claude, err := codingclients.MergeClaudeSettings("", base, helper, true)
+	if err != nil {
+		t.Fatalf("MergeClaudeSettings() error = %v", err)
+	}
+	provider, err := codingclients.MergeKind(codingclients.FilePi, `{"theme":"dark"}`+"\n", base,
+		[]codingclients.ModelRef{{ID: "relo-openai-gpt-4o", Name: "GPT-4o"}})
+	if err != nil {
+		t.Fatalf("MergeKind() error = %v", err)
+	}
+	for _, testCase := range []struct{ kind, content string }{
+		{appintegration.KindCodexConfig, codex},
+		{appintegration.KindClaudeSettings, claude},
+		{codingclients.FilePi, provider},
+	} {
+		if digest, ok := files.BlockDigest(testCase.kind, testCase.content, helper); !ok || digest == "" {
+			t.Fatalf("BlockDigest(%s) = %q, %v, want a digest of Relo's block", testCase.kind, digest, ok)
+		}
+	}
+	if digest, ok := files.BlockDigest("key", "rlo_ak_secret\n", helper); ok {
+		t.Fatalf("BlockDigest(key) = %q, want none for a file Relo owns whole", digest)
+	}
+}
