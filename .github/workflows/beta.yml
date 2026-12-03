@@ -54,10 +54,12 @@ jobs:
           hash="${SHA:0:8}"
           # 0.1.0 -> 0.1.417: three integers that rise, for the bundle's build
           # number. A patch line keeps rising until the next release moves it.
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
-          echo "version=$base-beta.$RUN.$hash" >> "$GITHUB_OUTPUT"
-          echo "build=${base%.*}.$RUN" >> "$GITHUB_OUTPUT"
-          echo "tag=v$base-beta.$RUN.$hash" >> "$GITHUB_OUTPUT"
+          {
+            echo "sha=$SHA"
+            echo "version=$base-beta.$RUN.$hash"
+            echo "build=${base%.*}.$RUN"
+            echo "tag=v$base-beta.$RUN.$hash"
+          } >> "$GITHUB_OUTPUT"
           echo "beta $base-beta.$RUN.$hash ($hash)"
 
   binaries:
@@ -130,10 +132,12 @@ jobs:
           VERSION: ${{ needs.gate.outputs.version }}
         run: |
           ver="${VERSION#v}"
-          echo "arm64=$(grep "relo-$ver-darwin-arm64.tar.gz" dist/checksums.txt | awk '{print $1}')" >> "$GITHUB_OUTPUT"
-          echo "amd64=$(grep "relo-$ver-darwin-amd64.tar.gz" dist/checksums.txt | awk '{print $1}')" >> "$GITHUB_OUTPUT"
-          echo "linux_arm64=$(grep "relo-$ver-linux-arm64.tar.gz" dist/checksums.txt | awk '{print $1}')" >> "$GITHUB_OUTPUT"
-          echo "linux_amd64=$(grep "relo-$ver-linux-amd64.tar.gz" dist/checksums.txt | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+          {
+            echo "arm64=$(grep "relo-$ver-darwin-arm64.tar.gz" dist/checksums.txt | awk '{print $1}')"
+            echo "amd64=$(grep "relo-$ver-darwin-amd64.tar.gz" dist/checksums.txt | awk '{print $1}')"
+            echo "linux_arm64=$(grep "relo-$ver-linux-arm64.tar.gz" dist/checksums.txt | awk '{print $1}')"
+            echo "linux_amd64=$(grep "relo-$ver-linux-amd64.tar.gz" dist/checksums.txt | awk '{print $1}')"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Upload binaries
         uses: actions/upload-artifact@v5

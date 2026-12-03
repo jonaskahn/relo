@@ -1,7 +1,7 @@
 name: Release Homebrew Tap
 
 # Fires only once a release is public (draft -> published), so the tarball
-# URLs below always resolve for end users. Same trigger as publish-appcast.yml.
+# URLs below always resolve for end users. Same trigger as release-npm.yml.
 #
 # Also callable (workflow_call) so a beta publishes its own formula from this
 # same template: Formula/relo.rb carries the stable channel, Formula/relo-beta.rb
@@ -75,24 +75,28 @@ jobs:
           # A caller already holds the tag, the version, and every shas; only
           # the release path reads them back out of the published checksums.
           if [ -n "$INPUT_TAG" ]; then
-            echo "tag=$INPUT_TAG" >> "$GITHUB_OUTPUT"
-            echo "version=$INPUT_VERSION" >> "$GITHUB_OUTPUT"
-            echo "arm64=$INPUT_ARM64" >> "$GITHUB_OUTPUT"
-            echo "amd64=$INPUT_AMD64" >> "$GITHUB_OUTPUT"
-            echo "linux_arm64=$INPUT_LINUX_ARM64" >> "$GITHUB_OUTPUT"
-            echo "linux_amd64=$INPUT_LINUX_AMD64" >> "$GITHUB_OUTPUT"
+            {
+              echo "tag=$INPUT_TAG"
+              echo "version=$INPUT_VERSION"
+              echo "arm64=$INPUT_ARM64"
+              echo "amd64=$INPUT_AMD64"
+              echo "linux_arm64=$INPUT_LINUX_ARM64"
+              echo "linux_amd64=$INPUT_LINUX_AMD64"
+            } >> "$GITHUB_OUTPUT"
             exit 0
           fi
           rm -rf /tmp/brew && mkdir -p /tmp/brew
           gh release download "$RELEASE_TAG" --pattern "checksums.txt" --dir /tmp/brew
           cat /tmp/brew/checksums.txt
           ver="${RELEASE_TAG#v}"
-          echo "tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
-          echo "version=$ver" >> "$GITHUB_OUTPUT"
-          echo "arm64=$(grep "relo-$ver-darwin-arm64.tar.gz" /tmp/brew/checksums.txt | awk '{print $1}')" >> "$GITHUB_OUTPUT"
-          echo "amd64=$(grep "relo-$ver-darwin-amd64.tar.gz" /tmp/brew/checksums.txt | awk '{print $1}')" >> "$GITHUB_OUTPUT"
-          echo "linux_arm64=$(grep "relo-$ver-linux-arm64.tar.gz" /tmp/brew/checksums.txt | awk '{print $1}')" >> "$GITHUB_OUTPUT"
-          echo "linux_amd64=$(grep "relo-$ver-linux-amd64.tar.gz" /tmp/brew/checksums.txt | awk '{print $1}')" >> "$GITHUB_OUTPUT"
+          {
+            echo "tag=$RELEASE_TAG"
+            echo "version=$ver"
+            echo "arm64=$(grep "relo-$ver-darwin-arm64.tar.gz" /tmp/brew/checksums.txt | awk '{print $1}')"
+            echo "amd64=$(grep "relo-$ver-darwin-amd64.tar.gz" /tmp/brew/checksums.txt | awk '{print $1}')"
+            echo "linux_arm64=$(grep "relo-$ver-linux-arm64.tar.gz" /tmp/brew/checksums.txt | awk '{print $1}')"
+            echo "linux_amd64=$(grep "relo-$ver-linux-amd64.tar.gz" /tmp/brew/checksums.txt | awk '{print $1}')"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Checkout tap
         uses: actions/checkout@v5
