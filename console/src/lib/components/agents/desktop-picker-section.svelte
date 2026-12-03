@@ -187,7 +187,11 @@
 	{/if}
 
 	{#if picker?.supported && picker.manual && picker.trust !== 'trusted' && installing}
-		<DesktopPickerTrustHelp manual={picker.manual} busy={busy || checking} oncheck={() => void checkAgain()} />
+		<DesktopPickerTrustHelp
+			manual={picker.manual}
+			busy={busy || checking}
+			oncheck={() => void checkAgain()}
+		/>
 	{/if}
 
 	{#if picker?.supported && ((picker.enabled && picker.armed) || picker.cowork.trust === 'trusted')}

@@ -29,9 +29,9 @@ const mac: DesktopPickerManual = {
 	os: 'darwin',
 	cert_path: '/Users/me/.relo/ca/ca.pem',
 	install:
-		'\'/usr/bin/security\' \'add-trusted-cert\' \'-r\' \'trustRoot\' \'-p\' \'ssl\' \'-p\' \'basic\' \'-k\' "$HOME/Library/Keychains/login.keychain-db" \'/Users/me/.relo/ca/ca.pem\'',
-	remove: '\'/usr/bin/security\' \'remove-trusted-cert\' \'/Users/me/.relo/ca/ca.pem\'',
-	check: '\'/usr/bin/security\' \'dump-trust-settings\' | grep \'Relo Local CA\''
+		"'/usr/bin/security' 'add-trusted-cert' '-r' 'trustRoot' '-p' 'ssl' '-p' 'basic' '-k' \"$HOME/Library/Keychains/login.keychain-db\" '/Users/me/.relo/ca/ca.pem'",
+	remove: "'/usr/bin/security' 'remove-trusted-cert' '/Users/me/.relo/ca/ca.pem'",
+	check: "'/usr/bin/security' 'dump-trust-settings' | grep 'Relo Local CA'"
 };
 
 function markup(manual: DesktopPickerManual, busy = false): string {

@@ -50,7 +50,8 @@
 		</dt>
 		<dd class="mono-data break-all">{manual.sha256}</dd>
 	</dl>
-	<pre class="mono-data overflow-x-auto whitespace-pre-wrap break-all text-xs">{manual.install}</pre>
+	<pre
+		class="mono-data overflow-x-auto whitespace-pre-wrap break-all text-xs">{manual.install}</pre>
 	<div class="flex flex-wrap items-center gap-2">
 		<Button size="sm" variant="outline" onclick={() => void copy(manual.install)}>
 			{copied ? $t('ui.common.copied') : $t('ui.common.copy')}
