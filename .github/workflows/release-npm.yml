@@ -2,7 +2,7 @@ name: Release npm
 
 # Fires only once a release is public, because the installer this package runs
 # downloads its binary from the release assets. Same trigger as the Homebrew
-# tap and the appcast.
+# tap.
 on:
   release:
     types:
