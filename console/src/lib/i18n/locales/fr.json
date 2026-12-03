@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Le système approuve encore le certificat de Relo. Retirez-le avec le bouton ci-dessous.",
           "reasonCaUnverified": "Le certificat de Relo a échoué à son contrôle de sécurité et n'a donc pas été utilisé.",
           "reasonFailed": "Une étape a échoué et a été annulée dans la mesure du possible. Réessayez.",
+          "manualInstallIntro": "Installez ce certificat dans le magasin de confiance de votre utilisateur avec la commande ci-dessous, ou suivez les instructions. Vérifiez d'abord son empreinte SHA-256. Appuyez ensuite sur Vérifier à nouveau et activez le sélecteur.",
+          "manualLinuxPrerequisites": "Ces commandes ont besoin de l'outil certutil de NSS. S'il manque, installez libnss3-tools sur Debian/Ubuntu, nss-tools sur Fedora/RHEL ou nss sur Arch. Lancez les commandes avec votre utilisateur habituel, pas avec sudo.",
           "cowork": {
             "title": "Acheminer Cowork",
             "hint": "Envoie à Relo les requêtes de Cowork dans Claude Desktop pour les modèles que vous avez liés. Cowork s'exécute dans sa propre machine virtuelle ; il est donc dirigé vers Relo par le proxy réseau du sélecteur.",

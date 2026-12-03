@@ -138,6 +138,12 @@ func (p *DesktopPicker) view(ctx context.Context, reason appintegration.PickerRe
 		view.Fingerprint = authority.SHA256()
 		if root, err := p.root(authority); err == nil {
 			view.Trust = string(p.opts.Trust.Inspect(ctx, root))
+			// The steps to install the same root by hand in the store the picker
+			// reads, so a machine that cannot be asked itself still has a way.
+			// They never stand in for the certificate's safety check.
+			if authority.Constrained() {
+				view.Manual = pickerManual(ostrust.Manual(p.opts.Platform, root, authority.CAPathFile()))
+			}
 		}
 		p.describeCowork(ctx, &view, authority)
 	}

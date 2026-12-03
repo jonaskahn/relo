@@ -29,26 +29,38 @@
 	let failure = $state('');
 	let confirming = $state(false);
 	let removeFailed = $state(false);
+	// The reason a system-wide install failed. The read that follows a refusal reports the
+	// trust standing where it was, so this is what keeps the steps to install it by hand in
+	// view until the OS is seen to trust the certificate.
+	let installFailure = $state('');
 	let copied = $state('');
 
 	const cowork = $derived(picker.cowork);
 	const canRoute = $derived(picker.enabled && picker.armed);
 	const trustPresent = $derived(cowork.trust === 'trusted');
-	const manualMode = $derived(coworkManualMode(cowork.reason, removeFailed));
+	const manualMode = $derived(coworkManualMode(installFailure || cowork.reason, removeFailed));
 	// How many connections to the vendor API the picker's proxy has been asked for, which is
 	// what tells an operator whether Cowork's traffic reaches Relo at all.
 	const vendorConnections = $derived(
 		picker.connections.hosts.find((entry) => entry.host === 'api.anthropic.com')?.count ?? 0
 	);
 
-	async function run(request: () => Promise<unknown>, onrefused?: (code: string) => void) {
+	async function run(
+		request: () => Promise<unknown>,
+		onrefused?: (code: string) => void,
+		installing = false
+	) {
 		busy = true;
 		failure = '';
 		try {
 			onupdate((await request()) as DesktopPicker);
 			confirming = false;
+			installFailure = '';
 		} catch (error) {
 			failure = refusalText(error);
+			if (installing && error instanceof ApiError && COWORK_REASONS.has(error.code)) {
+				installFailure = error.code;
+			}
 			if (error instanceof ApiError) onrefused?.(error.code);
 			// A refusal carries a reason, and where the picker stands has moved.
 			await onreload();
@@ -66,7 +78,11 @@
 	}
 
 	function turn(enabled: boolean) {
-		void run(() => api(DESKTOP_COWORK_PATH, { method: 'PUT', body: JSON.stringify({ enabled }) }));
+		void run(
+			() => api(DESKTOP_COWORK_PATH, { method: 'PUT', body: JSON.stringify({ enabled }) }),
+			undefined,
+			enabled
+		);
 	}
 
 	function removeTrust() {
@@ -82,6 +98,7 @@
 		busy = true;
 		await onreload();
 		if (picker.cowork.trust !== 'trusted') removeFailed = false;
+		else installFailure = '';
 		busy = false;
 	}
 

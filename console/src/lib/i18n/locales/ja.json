@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "システムはまだ Relo の証明書を信頼しています。下のボタンで削除してください。",
           "reasonCaUnverified": "Relo の証明書が安全性の確認に失敗したため、使用されませんでした。",
           "reasonFailed": "ある手順が失敗し、可能な範囲で元に戻しました。もう一度お試しください。",
+          "manualInstallIntro": "この証明書を以下のコマンドでユーザーの信頼ストアにインストールするか、手順に従ってください。まず SHA-256 フィンガープリントを確認してください。その後、もう一度確認を押してピッカーをオンにします。",
+          "manualLinuxPrerequisites": "これらのコマンドには NSS の certutil が必要です。ない場合は Debian/Ubuntu では libnss3-tools、Fedora/RHEL では nss-tools、Arch では nss をインストールしてください。コマンドは sudo ではなく通常のユーザーで実行します。",
           "cowork": {
             "title": "Cowork を経由させる",
             "hint": "Claude Desktop の Cowork が出すリクエストのうち、Relo に紐付けたモデルのものを Relo に送ります。Cowork は専用の仮想マシンで動くため、ピッカーのネットワークプロキシ経由で Relo に向けます。",

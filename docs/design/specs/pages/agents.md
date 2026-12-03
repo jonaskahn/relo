@@ -252,20 +252,32 @@ language. Each client has its own bindings list and presents its own Relo key, a
 is not in proxy mode has every request relayed to Anthropic untouched. Desktop's own model picker and the Chat tab are
 not routed.
 
-#### Desktop picker (proxy mode, macOS and Windows)
+#### Desktop picker (proxy mode, macOS, Windows and Linux)
 
 Under Desktop's bindings, one section adds Relo's models to the model picker of Desktop's own Code tab. It is off by
 default and is the only control that asks the operating system to trust a certificate, so **Turn on the picker** opens
 the risk warning in place and writes nothing until the operator confirms with "I accept the risk, turn it on". The
 warning has one owner, the message the section renders: Relo adds a certificate limited to claude.ai and api.anthropic.com
-to the system trust store and terminates TLS for claude.ai on this machine; Anthropic's terms may treat that as a violation and an account
-can be suspended; Desktop must be quit and reopened and reaches the network only while Relo runs.
+to the **user's own** trust store, which is where the app reads it, and terminates TLS for claude.ai on this machine;
+Anthropic's terms may treat that as a violation and an account can be suspended; Desktop must be quit and reopened and
+reaches the network only while Relo runs.
 
 The section reads the daemon's reason code as one sentence (off, on, restart needed, trust pending, trust declined, trust
-remains, and the refusals), shows the system's trust of the certificate and the certificate's SHA-256, and offers **Turn
-off** while it is on. **Remove trust** appears only while the picker is off and the certificate is still trusted, which
-is what is left when turning it off could not remove it. On a system Relo cannot trust a certificate on, the section
-says so and offers nothing. The one certificate is the one every client shares; there is no per-client certificate.
+remains, and the refusals), shows the user store's trust of the certificate and the certificate's SHA-256, and offers
+**Turn off** while it is on. **Remove trust** appears only while the picker is off and the certificate is still trusted,
+which is what is left when turning it off could not remove it. On a system Relo cannot trust a certificate on, the
+section says so and offers nothing. The one certificate is the one every client shares; there is no per-client
+certificate.
+
+When the certificate's install fails — the dialog was declined, the system asked and did not see it afterwards, or the
+machine has no way to ask itself, as a Linux without `certutil` — a **Do it yourself** panel appears inside the section,
+below the controls: the certificate file and its SHA-256, the user store's commands for this system (from the daemon,
+never built in the console), the Linux prerequisite when the commands need one, a link to the instructions page in
+`docs/guides/`, and **Copy** and **Check again**. The panel outlives the read that follows a refusal, which reports the
+picker standing where it was; it goes away only once the trust is read as installed. Check again is read-only: it never
+writes trust and never turns the picker on, so the operator presses **Turn on the picker** afterwards and quits Desktop
+completely, as the restart sentence already says. Nothing else — a certificate that failed its safety check, an
+unsupported system, a failed profile write, a network error — offers those steps.
 
 ##### Route Cowork
 
@@ -291,11 +303,13 @@ connections to the vendor API the picker's proxy has been asked for, which is wh
 traffic reaches Relo.
 
 When Relo cannot install the trust (the dialog was declined, the machine has no way to ask) or cannot remove it, a
-**Do it yourself** panel appears inside the control: the certificate file and its SHA-256, the commands for this system
-(from the daemon, never built in the console), a link to the instructions page in `docs/guides/`, **Check again** (a
-read that changes nothing), and **Copy a prompt for your coding agent**. The prompt names the file, the fingerprint to
-verify first and the commands, and tells the agent to trust or remove only that certificate and to ask before running
-anything that needs administrator rights.
+**Do it yourself** panel appears inside the control: the certificate file and its SHA-256, the **system-wide** commands
+for this system (from the daemon, never built in the console), a link to the instructions page in `docs/guides/`, **Check
+again** (a read that changes nothing), and **Copy a prompt for your coding agent**. The prompt names the file, the
+fingerprint to verify first and the commands, and tells the agent to trust or remove only that certificate and to ask
+before running anything that needs administrator rights. The refusal the control caught keeps the panel in view across
+the read that follows it, which reports the trust standing where it was; a check that finds the trust installed is what
+closes it.
 
 Leaving proxy mode, disabling or restoring Desktop, and uninstalling Relo take the picker and both trusts out first. If
 the trust cannot be removed the change is refused with the reason and Desktop stays as it was, so a certificate is never

@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "ما زال النظام يثق بشهادة Relo. أزلها بالزر أدناه.",
           "reasonCaUnverified": "فشلت شهادة Relo في فحص الأمان، لذا لم تُستخدم.",
           "reasonFailed": "فشلت خطوة وتم التراجع عنها قدر الإمكان. حاول مرة أخرى.",
+          "manualInstallIntro": "ثبّت هذه الشهادة في مخزن ثقة المستخدم لديك بالأمر أدناه، أو اتبع التعليمات. تحقّق من بصمة SHA-256 أولًا. ثم اضغط إعادة الفحص وشغّل المنتقي.",
+          "manualLinuxPrerequisites": "تحتاج هذه الأوامر أداة certutil من NSS. إن لم تكن موجودة، ثبّت libnss3-tools على Debian/Ubuntu، أو nss-tools على Fedora/RHEL، أو nss على Arch. نفّذ الأوامر بمستخدمك العادي، لا بـ sudo.",
           "cowork": {
             "title": "توجيه Cowork",
             "hint": "يرسل طلبات Cowork في Claude Desktop الخاصة بالنماذج التي ربطتها بـ Relo إلى Relo. يعمل Cowork في جهاز افتراضي خاص به، لذا يُوجَّه إلى Relo عبر وكيل الشبكة الخاص بالمحدد.",

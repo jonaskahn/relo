@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Het systeem vertrouwt het certificaat van Relo nog. Verwijder het met de knop hieronder.",
           "reasonCaUnverified": "Het certificaat van Relo kwam niet door de veiligheidscontrole en is niet gebruikt.",
           "reasonFailed": "Een stap is mislukt en is waar mogelijk teruggedraaid. Probeer het opnieuw.",
+          "manualInstallIntro": "Installeer dit certificaat met de opdracht hieronder in het vertrouwensarchief van je gebruiker, of volg de instructies. Controleer eerst de SHA-256-vingerafdruk. Druk daarna op Opnieuw controleren en zet de kiezer aan.",
+          "manualLinuxPrerequisites": "Deze opdrachten hebben het NSS-hulpprogramma certutil nodig. Ontbreekt het, installeer dan libnss3-tools op Debian/Ubuntu, nss-tools op Fedora/RHEL of nss op Arch. Voer de opdrachten uit als je gewone gebruiker, niet met sudo.",
           "cowork": {
             "title": "Cowork omleiden",
             "hint": "Stuurt de Cowork-verzoeken van Claude Desktop voor modellen die je aan Relo hebt gebonden naar Relo. Cowork draait in een eigen virtuele machine en wordt daarom via de netwerkproxy van de kiezer naar Relo geleid.",

@@ -112,6 +112,12 @@ type PickerView struct {
 	// Connections is what the egress proxy has been asked, so an operator can see
 	// whether an app's traffic reaches it at all.
 	Connections PickerConnections
+	// Manual is how to install or remove Relo's root in the user's own trust
+	// store, which is the store the picker needs. It is set whenever that store
+	// can be named, so a failed automatic install still leaves the operator the
+	// steps to do it. It is nil where the OS is unsupported or the root cannot be
+	// described.
+	Manual *PickerManual
 	// Cowork is where Cowork routing stands, which rides the picker.
 	Cowork PickerCowork
 }

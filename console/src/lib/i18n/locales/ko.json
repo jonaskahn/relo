@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "시스템이 아직 Relo의 인증서를 신뢰합니다. 아래 버튼으로 제거하세요.",
           "reasonCaUnverified": "Relo의 인증서가 안전 검사를 통과하지 못해 사용되지 않았습니다.",
           "reasonFailed": "한 단계가 실패했고 가능한 만큼 되돌렸습니다. 다시 시도하세요.",
+          "manualInstallIntro": "아래 명령으로 이 인증서를 사용자 신뢰 저장소에 설치하거나 안내를 따르세요. 먼저 SHA-256 지문을 확인하세요. 그런 다음 다시 확인을 누르고 선택기를 켜세요.",
+          "manualLinuxPrerequisites": "이 명령에는 NSS의 certutil 도구가 필요합니다. 없다면 Debian/Ubuntu에서는 libnss3-tools, Fedora/RHEL에서는 nss-tools, Arch에서는 nss를 설치하세요. 명령은 sudo가 아니라 평소 사용자로 실행하세요.",
           "cowork": {
             "title": "Cowork 경유",
             "hint": "Relo에 연결한 모델에 대한 Claude Desktop의 Cowork 요청을 Relo로 보냅니다. Cowork는 자체 가상 머신에서 실행되므로 선택기의 네트워크 프록시를 거쳐 Relo로 향하게 합니다.",

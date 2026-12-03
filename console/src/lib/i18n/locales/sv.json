@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Systemet litar fortfarande på Relos certifikat. Ta bort det med knappen nedan.",
           "reasonCaUnverified": "Relos certifikat klarade inte säkerhetskontrollen och användes därför inte.",
           "reasonFailed": "Ett steg misslyckades och ångrades så långt det gick. Försök igen.",
+          "manualInstallIntro": "Installera det här certifikatet i användarens betrodda arkiv med kommandot nedan, eller följ instruktionerna. Kontrollera SHA-256-fingeravtrycket först. Tryck sedan på Kontrollera igen och slå på väljaren.",
+          "manualLinuxPrerequisites": "De här kommandona behöver NSS-verktyget certutil. Saknas det installerar du libnss3-tools på Debian/Ubuntu, nss-tools på Fedora/RHEL eller nss på Arch. Kör kommandona som din vanliga användare, inte med sudo.",
           "cowork": {
             "title": "Dirigera Cowork",
             "hint": "Skickar Claude Desktops Cowork-förfrågningar för modeller du har bundit till Relo till Relo. Cowork körs i en egen virtuell maskin och leds därför till Relo via väljarens nätverksproxy.",

@@ -41,12 +41,30 @@ func Manual(goos string, root Root, certPath string) ManualSteps {
 	return steps
 }
 
+// loginKeychain is the keychain the user's own trust lives in, named through the
+// shell so the command works for whoever copies it.
+const loginKeychain = "$HOME/Library/Keychains/login.keychain-db"
+
+// shellLineAtHome quotes words like shellLine, except the login keychain, which
+// it writes as a double-quoted expression: a single-quoted '~' or '$HOME' never
+// expands, so the command would name a directory that does not exist.
+func shellLineAtHome(words ...string) string {
+	quoted := make([]string, len(words))
+	for index, word := range words {
+		if word == loginKeychain {
+			quoted[index] = `"` + loginKeychain + `"`
+			continue
+		}
+		quoted[index] = shellQuote(word)
+	}
+	return strings.Join(quoted, " ")
+}
+
 func darwinManual(root Root, certPath string) (install, remove, check string) {
 	if root.Scope != ScopeSystem {
-		keychainPath := "~/Library/Keychains/login.keychain-db"
-		install = shellLine(append([]string{securityTool}, addTrustedCertArgs(root.Scope, keychainPath, certPath)...)...)
-		remove = shellLine(append([]string{securityTool}, removeTrustedCertArgs(root.Scope, certPath)...)...) +
-			"; " + shellLine(append([]string{securityTool}, deleteCertificateArgs(root.SHA1, keychainPath)...)...)
+		install = shellLineAtHome(append([]string{securityTool}, addTrustedCertArgs(root.Scope, loginKeychain, certPath)...)...)
+		remove = shellLineAtHome(append([]string{securityTool}, removeTrustedCertArgs(root.Scope, certPath)...)...) +
+			"; " + shellLineAtHome(append([]string{securityTool}, deleteCertificateArgs(root.SHA1, loginKeychain)...)...)
 		return install, remove, shellLine(securityTool, "dump-trust-settings") + " | grep " + shellQuote(root.CommonName)
 	}
 	// The administrator domain is written as yourself: macOS asks you, and a
@@ -71,10 +89,19 @@ func windowsManual(root Root, certPath string) (install, remove, check string) {
 
 func linuxManual(root Root, certPath string) (install, remove, check string) {
 	if root.Scope != ScopeSystem {
-		db := "sql:$HOME/.pki/nssdb"
-		install = fmt.Sprintf(`certutil -d %s -A -t "C,," -n %s -i %s`, db, shellQuote(root.CommonName), shellQuote(certPath))
-		remove = fmt.Sprintf("certutil -d %s -D -n %s", db, shellQuote(root.CommonName))
-		return install, remove, fmt.Sprintf("certutil -d %s -L -n %s", db, shellQuote(root.CommonName))
+		// The user's database is created first and initialized when it is missing
+		// or unreadable, which is what the automatic path does before it imports:
+		// a fresh machine has no database for certutil to write into. Each name is
+		// one double-quoted word, so a home directory with a space in it stays one
+		// argument, and nothing here asks for the administrator.
+		const dir = "$HOME/.pki/nssdb"
+		created := `mkdir -p "` + dir + `"`
+		db := `-d "sql:` + dir + `"`
+		install = created + " && { certutil " + db + " -L >/dev/null 2>&1 || certutil " + db +
+			" -N --empty-password; } && certutil " + db + ` -A -t "C,," -n ` + shellQuote(root.CommonName) +
+			" -i " + shellQuote(certPath)
+		remove = "certutil " + db + " -D -n " + shellQuote(root.CommonName)
+		return install, remove, "certutil " + db + " -L -n " + shellQuote(root.CommonName)
 	}
 	var installs, removes, checks []string
 	for _, family := range anchorFamilies {

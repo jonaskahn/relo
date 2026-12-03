@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Sistem masih memercayai sertifikat Relo. Hapus dengan tombol di bawah.",
           "reasonCaUnverified": "Sertifikat Relo gagal pemeriksaan keamanan, jadi tidak digunakan.",
           "reasonFailed": "Satu langkah gagal dan dibatalkan sejauh bisa. Coba lagi.",
+          "manualInstallIntro": "Pasang sertifikat ini di penyimpanan kepercayaan pengguna Anda dengan perintah di bawah, atau ikuti petunjuknya. Verifikasi sidik jari SHA-256-nya lebih dulu. Lalu tekan Periksa lagi dan nyalakan pemilih.",
+          "manualLinuxPrerequisites": "Perintah ini memerlukan alat certutil dari NSS. Kalau belum ada, pasang libnss3-tools di Debian/Ubuntu, nss-tools di Fedora/RHEL, atau nss di Arch. Jalankan perintahnya sebagai pengguna biasa Anda, bukan dengan sudo.",
           "cowork": {
             "title": "Arahkan Cowork",
             "hint": "Mengirim permintaan Cowork di Claude Desktop untuk model yang Anda ikat ke Relo ke Relo. Cowork berjalan di mesin virtualnya sendiri, jadi diarahkan ke Relo lewat proxy jaringan pemilih.",

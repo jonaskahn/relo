@@ -801,6 +801,9 @@ export interface DesktopPicker {
 		readonly hosts: readonly { host: string; count: number; last_seen_ms: number }[];
 		readonly refused_peers: number;
 	};
+	/** How to install or remove the certificate by hand in the user's own trust store, which
+	 *  is the one the picker reads. Null where the OS or the root cannot be described. */
+	readonly manual: DesktopPickerManual | null;
 	/** Whether Cowork's api.anthropic.com traffic is handed to Relo's intercept. */
 	readonly cowork: {
 		readonly enabled: boolean;

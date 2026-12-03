@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Il sistema considera ancora attendibile il certificato di Relo. Rimuovilo con il pulsante qui sotto.",
           "reasonCaUnverified": "Il certificato di Relo non ha superato il controllo di sicurezza, quindi non è stato usato.",
           "reasonFailed": "Un passaggio non è riuscito ed è stato annullato dove possibile. Riprova.",
+          "manualInstallIntro": "Installa questo certificato nell'archivio di fiducia del tuo utente con il comando qui sotto, oppure segui le istruzioni. Verifica prima la sua impronta SHA-256. Poi premi Controlla di nuovo e attiva il selettore.",
+          "manualLinuxPrerequisites": "Questi comandi richiedono lo strumento certutil di NSS. Se manca, installa libnss3-tools su Debian/Ubuntu, nss-tools su Fedora/RHEL o nss su Arch. Esegui i comandi come tuo utente normale, non con sudo.",
           "cowork": {
             "title": "Instrada Cowork",
             "hint": "Invia a Relo le richieste di Cowork in Claude Desktop per i modelli che hai associato. Cowork gira in una macchina virtuale propria, quindi viene indirizzato a Relo tramite il proxy di rete del selettore.",

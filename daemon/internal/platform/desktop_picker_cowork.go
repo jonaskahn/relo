@@ -64,8 +64,14 @@ func (p *DesktopPicker) describeCowork(ctx context.Context, view *appintegration
 	if !view.Cowork.Enabled && state == ostrust.Trusted {
 		view.Cowork.Reason = appintegration.PickerCoworkTrustRemains
 	}
-	steps := ostrust.Manual(p.opts.Platform, root, authority.CAPathFile())
-	view.Cowork.Manual = &appintegration.PickerManual{
+	view.Cowork.Manual = pickerManual(ostrust.Manual(p.opts.Platform, root, authority.CAPathFile()))
+}
+
+// pickerManual turns the manual steps for a root into what the console shows: the
+// path, the fingerprints the operator verifies, and the commands that install or
+// remove it in the store the steps were built for.
+func pickerManual(steps ostrust.ManualSteps) *appintegration.PickerManual {
+	return &appintegration.PickerManual{
 		OS: steps.OS, CertPath: steps.CertPath, SHA1: steps.SHA1, SHA256: steps.SHA256,
 		DocsURL: steps.DocsURL, Install: steps.Install, Remove: steps.Remove, Check: steps.Check,
 	}

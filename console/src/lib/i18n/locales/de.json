@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Das System vertraut dem Zertifikat von Relo noch. Entferne es mit der Schaltfläche unten.",
           "reasonCaUnverified": "Das Zertifikat von Relo hat seine Sicherheitsprüfung nicht bestanden und wurde nicht verwendet.",
           "reasonFailed": "Ein Schritt ist fehlgeschlagen und wurde, soweit möglich, rückgängig gemacht. Versuche es erneut.",
+          "manualInstallIntro": "Installiere dieses Zertifikat mit dem folgenden Befehl in deinem Benutzer-Zertifikatsspeicher oder folge der Anleitung. Prüfe zuerst den SHA-256-Fingerabdruck. Drücke dann auf Erneut prüfen und schalte den Picker ein.",
+          "manualLinuxPrerequisites": "Diese Befehle brauchen das NSS-Werkzeug certutil. Fehlt es, installiere libnss3-tools unter Debian/Ubuntu, nss-tools unter Fedora/RHEL oder nss unter Arch. Führe die Befehle als dein normaler Benutzer aus, nicht mit sudo.",
           "cowork": {
             "title": "Cowork umleiten",
             "hint": "Sendet die Cowork-Anfragen von Claude Desktop für Modelle, die du an Relo gebunden hast, an Relo. Cowork läuft in einer eigenen virtuellen Maschine und wird deshalb über den Netzwerk-Proxy der Modellauswahl auf Relo gelenkt.",

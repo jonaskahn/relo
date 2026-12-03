@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Systém stále důvěřuje certifikátu Relo. Odeberte ho tlačítkem níže.",
           "reasonCaUnverified": "Certifikát Relo neprošel bezpečnostní kontrolou, a proto nebyl použit.",
           "reasonFailed": "Krok selhal a byl vrácen, kde to šlo. Zkuste to znovu.",
+          "manualInstallIntro": "Nainstalujte tento certifikát do úložiště důvěry uživatele pomocí příkazu níže nebo se řiďte pokyny. Nejprve ověřte otisk SHA-256. Poté stiskněte Zkontrolovat znovu a zapněte výběr.",
+          "manualLinuxPrerequisites": "Tyto příkazy potřebují nástroj NSS certutil. Pokud chybí, nainstalujte libnss3-tools na Debian/Ubuntu, nss-tools na Fedora/RHEL nebo nss na Arch. Spouštějte příkazy jako svůj běžný uživatel, ne přes sudo.",
           "cowork": {
             "title": "Směrovat Cowork",
             "hint": "Posílá požadavky Cowork z Claude Desktop pro modely, které jste svázali s Relo, do Relo. Cowork běží ve vlastním virtuálním stroji, proto je na Relo nasměrován přes síťový proxy výběru modelu.",

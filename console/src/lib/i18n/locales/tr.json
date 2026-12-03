@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Sistem hâlâ Relo'nun sertifikasına güveniyor. Aşağıdaki düğmeyle kaldırın.",
           "reasonCaUnverified": "Relo'nun sertifikası güvenlik denetimini geçemedi, bu yüzden kullanılmadı.",
           "reasonFailed": "Bir adım başarısız oldu ve mümkün olduğunca geri alındı. Yeniden deneyin.",
+          "manualInstallIntro": "Bu sertifikayı aşağıdaki komutla kullanıcı güven deposuna kurun ya da yönergeleri izleyin. Önce SHA-256 parmak izini doğrulayın. Sonra Yeniden denetle'ye basıp seçiciyi açın.",
+          "manualLinuxPrerequisites": "Bu komutlar NSS'in certutil aracına ihtiyaç duyar. Yoksa Debian/Ubuntu üzerinde libnss3-tools, Fedora/RHEL üzerinde nss-tools veya Arch üzerinde nss kurun. Komutları sudo ile değil, normal kullanıcınız olarak çalıştırın.",
           "cowork": {
             "title": "Cowork yönlendirme",
             "hint": "Claude Desktop'taki Cowork isteklerini, Relo'ya bağladığınız modeller için Relo'ya gönderir. Cowork kendi sanal makinesinde çalışır, bu yüzden seçicinin ağ proxy'si üzerinden Relo'ya yönlendirilir.",

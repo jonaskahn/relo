@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "O sistema ainda confia no certificado do Relo. Remova-o com o botão abaixo.",
           "reasonCaUnverified": "O certificado do Relo falhou na verificação de segurança e não foi usado.",
           "reasonFailed": "Uma etapa falhou e foi desfeita quando possível. Tente novamente.",
+          "manualInstallIntro": "Instale este certificado no repositório de confiança do seu usuário com o comando abaixo, ou siga as instruções. Verifique primeiro a impressão digital SHA-256. Depois, toque em Verificar de novo e ative o seletor.",
+          "manualLinuxPrerequisites": "Estes comandos precisam da ferramenta certutil do NSS. Se ela faltar, instale libnss3-tools no Debian/Ubuntu, nss-tools no Fedora/RHEL ou nss no Arch. Execute os comandos como seu usuário normal, não com sudo.",
           "cowork": {
             "title": "Rotear o Cowork",
             "hint": "Envia ao Relo as solicitações do Cowork no Claude Desktop para os modelos que você vinculou. O Cowork roda em sua própria máquina virtual, então é direcionado ao Relo pelo proxy de rede do seletor.",

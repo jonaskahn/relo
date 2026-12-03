@@ -22,8 +22,9 @@ type fakeTrust struct {
 	// system is the state of the system-wide trust. Empty follows state until it is
 	// asked to change, so a test that never mentions it gets one trust for both.
 	system ostrust.State
-	// trustErr and systemUntrustErr make the OS refuse the system-wide steps.
-	trustErr, systemUntrustErr error
+	// trustErr and systemUntrustErr make the OS refuse the system-wide steps;
+	// userTrustErr makes it refuse the user's own.
+	trustErr, systemUntrustErr, userTrustErr error
 	// byHost overrides the state for a root read through one host's leaf.
 	byHost    map[string]ostrust.State
 	declines  bool
@@ -51,6 +52,9 @@ func (f *fakeTrust) Trust(_ context.Context, root ostrust.Root) error {
 		return nil
 	}
 	f.calls = append(f.calls, "trust")
+	if f.userTrustErr != nil {
+		return f.userTrustErr
+	}
 	if f.declines {
 		return ostrust.ErrDeclined
 	}
@@ -93,6 +97,10 @@ type pickerRig struct {
 	wired   bool
 	// interceptUp is whether the vendor API's intercept answers.
 	interceptUp bool
+	// authority overrides the root the picker is given, and authorityErr refuses
+	// it, so a test can stand where the safety check fails.
+	authority    *proxy.Authority
+	authorityErr error
 }
 
 func newPickerRig(t *testing.T) *pickerRig {
@@ -111,14 +119,19 @@ func newPickerRig(t *testing.T) *pickerRig {
 
 func (r *pickerRig) build(t *testing.T, goos string) *platform.DesktopPicker {
 	t.Helper()
-	authority, err := proxy.LoadOrCreateAuthority(filepath.Join(r.home, "ca"), proxy.InterceptHosts...)
-	if err != nil {
-		t.Fatalf("LoadOrCreateAuthority() error = %v", err)
+	authority := r.authority
+	if authority == nil && r.authorityErr == nil {
+		loaded, err := proxy.LoadOrCreateAuthority(filepath.Join(r.home, "ca"), proxy.InterceptHosts...)
+		if err != nil {
+			t.Fatalf("LoadOrCreateAuthority() error = %v", err)
+		}
+		authority = loaded
 	}
 	return platform.NewDesktopPicker(platform.DesktopPickerOptions{
 		Home: r.home, Platform: goos, Library: func() string { return r.library },
-		Installed: func() error { return nil }, Authority: func() (*proxy.Authority, error) { return authority, nil },
-		Trust: r.trust, Catalog: func() []proxy.CatalogRow { return nil },
+		Installed: func() error { return nil },
+		Authority: func() (*proxy.Authority, error) { return authority, r.authorityErr },
+		Trust:     r.trust, Catalog: func() []proxy.CatalogRow { return nil },
 		DesktopWired: func(context.Context) bool { return r.wired },
 		Intercept:    func() (string, string, bool) { return "127.0.0.1:1", "token", r.interceptUp },
 		Upstream:     "http://127.0.0.1:1", Transport: http.DefaultTransport,

@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "The system still trusts Relo's certificate. Remove it with the button below.",
           "reasonCaUnverified": "Relo's certificate failed its safety check, so it was not used.",
           "reasonFailed": "A step failed and was undone where it could be. Try again.",
+          "manualInstallIntro": "Install this certificate in your user trust store with the command below, or follow the instructions. Verify its SHA-256 fingerprint first. Then press Check again and turn on the picker.",
+          "manualLinuxPrerequisites": "These commands need the NSS certutil tool. If it is missing, install libnss3-tools on Debian/Ubuntu, nss-tools on Fedora/RHEL, or nss on Arch. Run the commands as your normal user, not with sudo.",
           "cowork": {
             "title": "Route Cowork",
             "hint": "Send Claude Desktop's Cowork requests for models you bound to Relo. Cowork runs in its own virtual machine, so it is pointed at Relo through the picker's network proxy.",

@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Hệ thống vẫn tin cậy chứng chỉ của Relo. Gỡ bằng nút bên dưới.",
           "reasonCaUnverified": "Chứng chỉ của Relo không qua kiểm tra an toàn nên không được dùng.",
           "reasonFailed": "Một bước thất bại và đã được hoàn tác khi có thể. Hãy thử lại.",
+          "manualInstallIntro": "Cài chứng chỉ này vào kho tin cậy của người dùng bằng lệnh bên dưới, hoặc làm theo hướng dẫn. Trước tiên hãy kiểm tra dấu vân tay SHA-256. Sau đó bấm Kiểm tra lại và bật bộ chọn.",
+          "manualLinuxPrerequisites": "Các lệnh này cần công cụ certutil của NSS. Nếu chưa có, hãy cài libnss3-tools trên Debian/Ubuntu, nss-tools trên Fedora/RHEL hoặc nss trên Arch. Chạy lệnh với người dùng thường của bạn, không dùng sudo.",
           "cowork": {
             "title": "Định tuyến Cowork",
             "hint": "Gửi các yêu cầu Cowork trong Claude Desktop cho những mô hình bạn đã gắn với Relo tới Relo. Cowork chạy trong máy ảo riêng, nên nó được hướng tới Relo qua proxy mạng của bộ chọn.",

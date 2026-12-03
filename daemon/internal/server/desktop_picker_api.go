@@ -20,7 +20,10 @@ type pickerResponse struct {
 	Reason      string `json:"reason"`
 	// Connections is what the egress proxy has been asked, as counts.
 	Connections pickerConnectionsResponse `json:"connections"`
-	Cowork      pickerCoworkResponse      `json:"cowork"`
+	// Manual is how to install or remove the certificate by hand in the user's
+	// own trust store, which is the one the picker reads.
+	Manual *pickerManualResponse `json:"manual"`
+	Cowork pickerCoworkResponse  `json:"cowork"`
 }
 
 type pickerCoworkResponse struct {
@@ -68,21 +71,28 @@ func toPickerResponse(view appintegration.PickerView) pickerResponse {
 		Supported: view.Supported, Enabled: view.Enabled, Armed: view.Armed, Trust: view.Trust,
 		Profile: view.Profile, Fingerprint: view.Fingerprint, Address: view.Address, Reason: string(view.Reason),
 		Connections: pickerConnectionsResponse{Hosts: hosts, RefusedPeers: view.Connections.RefusedPeers},
+		Manual:      toPickerManualResponse(view.Manual),
 		Cowork:      toCoworkResponse(view.Cowork),
 	}
 }
 
 func toCoworkResponse(cowork appintegration.PickerCowork) pickerCoworkResponse {
-	response := pickerCoworkResponse{
+	return pickerCoworkResponse{
 		Enabled: cowork.Enabled, Armed: cowork.Armed, Reason: string(cowork.Reason), Trust: cowork.Trust,
+		Manual: toPickerManualResponse(cowork.Manual),
 	}
-	if manual := cowork.Manual; manual != nil {
-		response.Manual = &pickerManualResponse{
-			OS: manual.OS, CertPath: manual.CertPath, SHA1: manual.SHA1, SHA256: manual.SHA256,
-			DocsURL: manual.DocsURL, Install: manual.Install, Remove: manual.Remove, Check: manual.Check,
-		}
+}
+
+// toPickerManualResponse writes the steps to install or remove the certificate by
+// hand, or nothing at all when there are none to give.
+func toPickerManualResponse(manual *appintegration.PickerManual) *pickerManualResponse {
+	if manual == nil {
+		return nil
 	}
-	return response
+	return &pickerManualResponse{
+		OS: manual.OS, CertPath: manual.CertPath, SHA1: manual.SHA1, SHA256: manual.SHA256,
+		DocsURL: manual.DocsURL, Install: manual.Install, Remove: manual.Remove, Check: manual.Check,
+	}
 }
 
 // picker answers the picker, or reports the build has none.

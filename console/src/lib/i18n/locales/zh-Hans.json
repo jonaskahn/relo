@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "系统仍然信任 Relo 的证书。请用下面的按钮移除。",
           "reasonCaUnverified": "Relo 的证书未通过安全检查，因此没有使用。",
           "reasonFailed": "某一步失败了，并已尽可能撤销。请重试。",
+          "manualInstallIntro": "用下面的命令把这张证书安装到你的用户信任库，或按说明操作。先核对它的 SHA-256 指纹。然后点按再次检查并打开选择器。",
+          "manualLinuxPrerequisites": "这些命令需要 NSS 的 certutil 工具。若尚未安装，请在 Debian/Ubuntu 上安装 libnss3-tools，在 Fedora/RHEL 上安装 nss-tools，在 Arch 上安装 nss。以你的普通用户身份运行这些命令，不要用 sudo。",
           "cowork": {
             "title": "路由 Cowork",
             "hint": "把 Claude Desktop 中 Cowork 针对已绑定到 Relo 的模型发出的请求发给 Relo。Cowork 运行在自己的虚拟机里，所以要通过选择器的网络代理指向 Relo。",

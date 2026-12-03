@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "System nadal ufa certyfikatowi Relo. Usuń go przyciskiem poniżej.",
           "reasonCaUnverified": "Certyfikat Relo nie przeszedł kontroli bezpieczeństwa, więc nie został użyty.",
           "reasonFailed": "Krok się nie powiódł i został cofnięty, o ile się dało. Spróbuj ponownie.",
+          "manualInstallIntro": "Zainstaluj ten certyfikat w magazynie zaufania użytkownika za pomocą poniższego polecenia albo postępuj zgodnie z instrukcjami. Najpierw sprawdź odcisk SHA-256. Potem naciśnij Sprawdź ponownie i włącz selektor.",
+          "manualLinuxPrerequisites": "Te polecenia wymagają narzędzia certutil z NSS. Jeśli go brak, zainstaluj libnss3-tools w Debian/Ubuntu, nss-tools w Fedora/RHEL albo nss w Arch. Uruchamiaj polecenia jako zwykły użytkownik, nie przez sudo.",
           "cowork": {
             "title": "Kieruj Cowork",
             "hint": "Wysyła do Relo żądania Cowork z Claude Desktop dla modeli powiązanych z Relo. Cowork działa we własnej maszynie wirtualnej, więc jest kierowany do Relo przez sieciowe proxy wyboru modelu.",

@@ -1935,6 +1935,8 @@
           "reasonTrustRemains": "Sistemul încă se încrede în certificatul Relo. Elimină-l cu butonul de mai jos.",
           "reasonCaUnverified": "Certificatul Relo a picat verificarea de siguranță și nu a fost folosit.",
           "reasonFailed": "Un pas a eșuat și a fost anulat unde s-a putut. Încearcă din nou.",
+          "manualInstallIntro": "Instalează acest certificat în magazinul de încredere al utilizatorului cu comanda de mai jos sau urmează instrucțiunile. Verifică mai întâi amprenta SHA-256. Apoi apasă Verifică din nou și pornește selectorul.",
+          "manualLinuxPrerequisites": "Aceste comenzi au nevoie de instrumentul certutil din NSS. Dacă lipsește, instalează libnss3-tools pe Debian/Ubuntu, nss-tools pe Fedora/RHEL sau nss pe Arch. Rulează comenzile ca utilizatorul tău obișnuit, nu cu sudo.",
           "cowork": {
             "title": "Direcționează Cowork",
             "hint": "Trimite la Relo cererile Cowork din Claude Desktop pentru modelele pe care le-ai asociat. Cowork rulează într-o mașină virtuală proprie, deci este îndreptat spre Relo prin proxy-ul de rețea al selectorului.",

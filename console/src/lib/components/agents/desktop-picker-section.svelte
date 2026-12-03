@@ -2,9 +2,10 @@
 	import { onMount } from 'svelte';
 	import { t } from 'svelte-i18n';
 
-	import { api } from '$lib/api';
+	import { api, ApiError } from '$lib/api';
 	import { DESKTOP_PICKER_PATH } from '$lib/integration-actions';
 	import DesktopCoworkSection from '$lib/components/agents/desktop-cowork-section.svelte';
+	import DesktopPickerTrustHelp from '$lib/components/agents/desktop-picker-trust-help.svelte';
 	import Button from '$lib/components/ui/button.svelte';
 	import Icon from '$lib/components/ui/icon.svelte';
 	import type { DesktopPicker } from '$lib/types';
@@ -16,8 +17,17 @@
 	let busy = $state(false);
 	let failure = $state('');
 	let confirming = $state(false);
+	// A certificate install that failed. The read that follows a refusal reports the
+	// picker standing where it was, so this is what keeps the steps to install it by
+	// hand on screen until one of them is seen to work.
+	let installFailed = $state(false);
+	let checking = $state(false);
 
 	const path = DESKTOP_PICKER_PATH;
+	// The refusals a certificate install leaves behind: declined by the operator, or
+	// asked for and not yet seen. Nothing else offers the steps by hand.
+	const INSTALL_FAILURES = new Set(['trust_declined', 'trust_pending']);
+	const installing = $derived(installFailed || INSTALL_FAILURES.has(picker?.reason ?? ''));
 
 	onMount(() => {
 		void load();
@@ -26,19 +36,29 @@
 	async function load() {
 		try {
 			picker = (await api(path)) as DesktopPicker;
+			// Only a trust the OS holds ends the recovery: the picker itself may still
+			// be off, with the certificate already installed.
+			if (picker.trust === 'trusted') installFailed = false;
 		} catch (error) {
 			failure = error instanceof Error ? error.message : String(error);
 		}
 	}
 
-	async function run(request: () => Promise<unknown>) {
+	async function run(request: () => Promise<unknown>, installing = false) {
 		busy = true;
 		failure = '';
 		try {
 			picker = (await request()) as DesktopPicker;
 			confirming = false;
+			installFailed = false;
 		} catch (error) {
 			failure = error instanceof Error ? error.message : String(error);
+			if (installing && error instanceof ApiError && INSTALL_FAILURES.has(error.code)) {
+				// The read that follows reports the picker where it was, so the reason the
+				// install failed is kept here, and the retry control is left reachable.
+				installFailed = true;
+				confirming = false;
+			}
 			// A refusal carries a reason, and where the picker stands has moved.
 			await load();
 		} finally {
@@ -47,11 +67,20 @@
 	}
 
 	function turn(enabled: boolean) {
-		void run(() => api(path, { method: 'PUT', body: JSON.stringify({ enabled }) }));
+		void run(() => api(path, { method: 'PUT', body: JSON.stringify({ enabled }) }), enabled);
 	}
 
 	function removeTrust() {
 		void run(() => api(`${path}/trust`, { method: 'DELETE' }));
+	}
+
+	// Reading again asks the OS where its trust stands and changes nothing: it is how a
+	// certificate installed by hand is noticed. A failed read keeps the steps on screen.
+	async function checkAgain() {
+		checking = true;
+		failure = '';
+		await load();
+		checking = false;
 	}
 
 	function reasonKey(reason: string): string {
@@ -157,11 +186,15 @@
 		{/if}
 	{/if}
 
+	{#if picker?.supported && picker.manual && picker.trust !== 'trusted' && installing}
+		<DesktopPickerTrustHelp manual={picker.manual} busy={busy || checking} oncheck={() => void checkAgain()} />
+	{/if}
+
 	{#if picker?.supported && ((picker.enabled && picker.armed) || picker.cowork.trust === 'trusted')}
 		<DesktopCoworkSection {picker} onupdate={(next) => (picker = next)} onreload={load} />
 	{/if}
 
-	{#if busy}
+	{#if busy || checking}
 		<p class="flex items-center gap-2 text-xs text-muted-foreground">
 			<Icon name="loader" size={14} spin />
 			{$t('ui.common.saving')}
