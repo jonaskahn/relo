@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-03T02:23:58Z",
+  "generated": "2026-12-03T05:08:41Z",
   "latest": "v0.3.6",
-  "latest_beta": "v0.3.6-beta.200.4bbc560b",
+  "latest_beta": "v0.3.7-beta.202.8c7af36f",
   "install": {
     "stable": {
       "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh",
@@ -17,6 +17,86 @@
     }
   },
   "releases": [
+    {
+      "tag": "v0.3.7-beta.202.8c7af36f",
+      "version": "0.3.7-beta.202.8c7af36f",
+      "name": "v0.3.7-beta.202.8c7af36f",
+      "channel": "beta",
+      "draft": false,
+      "published_at": "2026-12-03T05:08:20Z",
+      "page": "https://github.com/jonaskahn/relo/releases/tag/v0.3.7-beta.202.8c7af36f",
+      "notes": "## What's Changed\n* chore: bump to 0.3.7 by @github-actions[bot] in https://github.com/jonaskahn/relo/pull/120\n\n\n**Full Changelog**: https://github.com/jonaskahn/relo/compare/v0.3.6...v0.3.7-beta.202.8c7af36f",
+      "install": {
+        "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh -s -- --version 0.3.7-beta.202.8c7af36f",
+        "powershell": "& ([scriptblock]::Create((irm https://relo.ifelse.one/install.ps1))) -Version 0.3.7-beta.202.8c7af36f",
+        "npm": "npm i -g @jonaskahn/relo@0.3.7-beta.202.8c7af36f"
+      },
+      "files": [
+        {
+          "name": "checksums.txt",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.7-beta.202.8c7af36f/checksums.txt",
+          "size": 690,
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt"
+        },
+        {
+          "name": "relo-0.3.7-beta.202.8c7af36f-darwin-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.7-beta.202.8c7af36f/relo-0.3.7-beta.202.8c7af36f-darwin-amd64.tar.gz",
+          "size": 16099375,
+          "os": "macos",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.7-beta.202.8c7af36f-darwin-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.7-beta.202.8c7af36f/relo-0.3.7-beta.202.8c7af36f-darwin-arm64.tar.gz",
+          "size": 15618392,
+          "os": "macos",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.7-beta.202.8c7af36f-linux-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.7-beta.202.8c7af36f/relo-0.3.7-beta.202.8c7af36f-linux-amd64.tar.gz",
+          "size": 15776699,
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.7-beta.202.8c7af36f-linux-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.7-beta.202.8c7af36f/relo-0.3.7-beta.202.8c7af36f-linux-arm64.tar.gz",
+          "size": 14923411,
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.7-beta.202.8c7af36f-windows-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.7-beta.202.8c7af36f/relo-0.3.7-beta.202.8c7af36f-windows-amd64.tar.gz",
+          "size": 15736264,
+          "os": "windows",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.7-beta.202.8c7af36f-windows-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.7-beta.202.8c7af36f/relo-0.3.7-beta.202.8c7af36f-windows-arm64.tar.gz",
+          "size": 14775197,
+          "os": "windows",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        }
+      ]
+    },
     {
       "tag": "v0.3.6",
       "version": "0.3.6",
