@@ -29,7 +29,7 @@ type anchorFamily struct {
 // the family, because the distribution's name says less than its tools do.
 var anchorFamilies = []anchorFamily{
 	{tool: "update-ca-certificates", anchor: "/usr/local/share/ca-certificates/relo-local-ca.crt", bundle: "/etc/ssl/certs/ca-certificates.crt"},
-	{tool: "update-ca-trust", anchor: "/etc/pki/ca-trust/source/anchors/relo-local-ca.crt", bundle: "/etc/pki/tls/certs/ca-bundle.crt"},
+	{tool: "update-ca-trust", anchor: "/etc/pki/ca-trust/source/anchors/relo-local-ca.crt", bundle: "/etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem"},
 	{tool: "trust", bundle: "/etc/ca-certificates/extracted/tls-ca-bundle.pem"},
 }
 

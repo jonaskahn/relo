@@ -278,6 +278,15 @@ func TestALinuxUserRootNeedsTheNSSTool(t *testing.T) {
 	}
 }
 
+func TestFedoraTrustUsesTheExtractedBundleWithoutACompatibilitySymlink(t *testing.T) {
+	tb := linuxTable("update-ca-trust")
+	tb.answers["openssl x509 -in /etc/pki/ca-trust/source/anchors/relo-local-ca.crt"] = ostrust.Result{Stdout: string(root.PEM)}
+	tb.answers["openssl verify -CAfile /etc/pki/ca-trust/extracted/pem/tls-ca-bundle.pem "] = ostrust.Result{}
+	if got := ostrust.New("linux", "/home/x", tb.run).Inspect(context.Background(), systemRoot()); got != ostrust.Trusted {
+		t.Fatalf("state = %q, want trusted without /etc/pki/tls/certs/ca-bundle.crt (commands: %v)", got, tb.seen)
+	}
+}
+
 func TestALinuxUserRootIsVerifiedAsAnSSLCA(t *testing.T) {
 	for name, certificate := range map[string]string{
 		"matching certificate": string(root.PEM),
