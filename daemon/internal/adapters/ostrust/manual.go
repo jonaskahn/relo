@@ -101,7 +101,7 @@ func linuxManual(root Root, certPath string) (install, remove, check string) {
 			" -N --empty-password; } && certutil " + db + ` -A -t "C,," -n ` + shellQuote(root.CommonName) +
 			" -i " + shellQuote(certPath)
 		remove = "certutil " + db + " -D -n " + shellQuote(root.CommonName)
-		return install, remove, "certutil " + db + " -L -n " + shellQuote(root.CommonName)
+		return install, remove, "certutil " + db + " -V -n " + shellQuote(root.CommonName) + " -u L"
 	}
 	var installs, removes, checks []string
 	for _, family := range anchorFamilies {
@@ -109,7 +109,7 @@ func linuxManual(root Root, certPath string) (install, remove, check string) {
 		installs = append(installs, label+": sudo sh -c "+shellQuote(installScript(family, certPath)))
 		removes = append(removes, label+": sudo sh -c "+shellQuote(removeScript(family, certPath)))
 		if family.anchor != "" {
-			checks = append(checks, label+": sha256sum "+shellQuote(family.anchor))
+			checks = append(checks, label+": "+shellLine("openssl", "x509", "-in", family.anchor, "-noout", "-fingerprint", "-sha256"))
 		} else {
 			checks = append(checks, label+": trust list --filter=ca-anchors | grep "+shellQuote(root.CommonName))
 		}

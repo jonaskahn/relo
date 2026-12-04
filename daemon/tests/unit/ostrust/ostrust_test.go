@@ -13,7 +13,7 @@ import (
 const fingerprint = "AABBCCDDEEFF00112233445566778899AABBCCDD"
 
 var root = ostrust.Root{
-	PEM: []byte("-----BEGIN CERTIFICATE-----\nroot\n-----END CERTIFICATE-----\n"), SHA1: fingerprint,
+	PEM: []byte("-----BEGIN CERTIFICATE-----\ncm9vdA==\n-----END CERTIFICATE-----\n"), SHA1: fingerprint,
 	CommonName: "Relo Local CA", Host: "claude.ai", LeafPEM: []byte("leaf"),
 }
 

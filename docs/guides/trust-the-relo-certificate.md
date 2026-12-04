@@ -170,7 +170,7 @@ certutil -d "sql:$HOME/.pki/nssdb" -D -n "Relo Local CA"
 Check:
 
 ```sh
-certutil -d "sql:$HOME/.pki/nssdb" -L -n "Relo Local CA"
+certutil -d "sql:$HOME/.pki/nssdb" -V -n "Relo Local CA" -u L
 ```
 
 ### Route Cowork: the system trust
@@ -187,7 +187,8 @@ Check that the entry is there:
 
 ```sh
 sudo trust list --filter=ca-anchors | grep "Relo Local CA"   # p11-kit systems
-sha256sum /usr/local/share/ca-certificates/relo-local-ca.crt  # Debian/Ubuntu
+openssl x509 -in /usr/local/share/ca-certificates/relo-local-ca.crt -noout -fingerprint -sha256  # Debian/Ubuntu
+openssl x509 -in /etc/pki/ca-trust/source/anchors/relo-local-ca.crt -noout -fingerprint -sha256  # Fedora/RHEL
 ```
 
 ## Let your coding agent do it

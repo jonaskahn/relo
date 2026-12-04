@@ -1,7 +1,10 @@
 package ostrust
 
 import (
+	"bytes"
 	"context"
+	"encoding/pem"
+	"os"
 	"path/filepath"
 	"strings"
 )
@@ -91,14 +94,14 @@ func (l *linuxStore) installed(ctx context.Context, family anchorFamily, root Ro
 		}
 		return Trusted
 	}
-	sum, err := l.run(ctx, "sha256sum", family.anchor)
+	certificate, err := l.run(ctx, "openssl", "x509", "-in", family.anchor, "-outform", "PEM")
 	switch {
 	case err != nil:
 		return Unknown
-	case sum.Code != 0:
+	case certificate.Code != 0:
 		return Untrusted
 	}
-	if fields := strings.Fields(sum.Stdout); len(fields) == 0 || !strings.EqualFold(fields[0], root.SHA256) {
+	if !sameRoot(certificate.Stdout, root) {
 		return Untrusted
 	}
 	return Trusted
@@ -108,14 +111,15 @@ func (l *linuxStore) inspectUser(ctx context.Context, root Root) State {
 	if !l.has(ctx, "certutil") {
 		return Unknown
 	}
-	listed, err := l.run(ctx, "certutil", "-d", l.nssDB(), "-L", "-n", root.CommonName)
+	listed, err := l.run(ctx, "certutil", "-d", l.nssDB(), "-L", "-n", root.CommonName, "-a")
 	switch {
 	case err != nil:
 		return Unknown
-	case listed.Code != 0:
+	case listed.Code != 0 || !sameRoot(listed.Stdout, root):
 		return Untrusted
 	}
-	verified, err := l.run(ctx, "certutil", "-d", l.nssDB(), "-V", "-n", root.CommonName, "-u", "C")
+	// NSS's C usage validates an SSL client; this certificate is an SSL CA.
+	verified, err := l.run(ctx, "certutil", "-d", l.nssDB(), "-V", "-n", root.CommonName, "-u", "L")
 	switch {
 	case err != nil:
 		return Unknown
@@ -123,6 +127,13 @@ func (l *linuxStore) inspectUser(ctx context.Context, root Root) State {
 		return Untrusted
 	}
 	return Trusted
+}
+
+func sameRoot(content string, root Root) bool {
+	certificate, _ := pem.Decode([]byte(content))
+	expected, _ := pem.Decode(root.PEM)
+	return certificate != nil && expected != nil && certificate.Type == "CERTIFICATE" &&
+		expected.Type == "CERTIFICATE" && bytes.Equal(certificate.Bytes, expected.Bytes)
 }
 
 // Trust adds the root to the scope's store.
@@ -146,8 +157,11 @@ func (l *linuxStore) trustUser(ctx context.Context, root Root, file string) erro
 	if !l.has(ctx, "certutil") {
 		return ErrUnavailable
 	}
+	if err := os.MkdirAll(filepath.Join(l.home, ".pki", "nssdb"), 0o700); err != nil {
+		return err
+	}
 	if listed, err := l.run(ctx, "certutil", "-d", l.nssDB(), "-L"); err == nil && listed.Code != 0 {
-		if _, err := l.run(ctx, "certutil", "-d", l.nssDB(), "-N", "--empty-password"); err != nil {
+		if initialized, err := l.run(ctx, "certutil", "-d", l.nssDB(), "-N", "--empty-password"); err != nil || initialized.Code != 0 {
 			return ErrUnavailable
 		}
 	}

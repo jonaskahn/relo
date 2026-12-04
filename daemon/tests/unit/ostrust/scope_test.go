@@ -252,14 +252,14 @@ func TestALinuxSystemRootIsTrustedOnlyWhenItsFileAndTheBundleAgree(t *testing.T)
 		verify ostrust.Result
 		want   ostrust.State
 	}{
-		"installed and verified":  {ostrust.Result{Stdout: strings.ToLower(sha256Fingerprint) + "  /x\n"}, ostrust.Result{}, ostrust.Trusted},
+		"installed and verified":  {ostrust.Result{Stdout: string(root.PEM)}, ostrust.Result{}, ostrust.Trusted},
 		"another certificate":     {ostrust.Result{Stdout: strings.Repeat("ab", 32) + "  /x\n"}, ostrust.Result{}, ostrust.Untrusted},
 		"file absent":             {ostrust.Result{Code: 1}, ostrust.Result{}, ostrust.Untrusted},
-		"the bundle rejects leaf": {ostrust.Result{Stdout: strings.ToLower(sha256Fingerprint) + "  /x\n"}, ostrust.Result{Code: 2}, ostrust.Untrusted},
+		"the bundle rejects leaf": {ostrust.Result{Stdout: string(root.PEM)}, ostrust.Result{Code: 2}, ostrust.Untrusted},
 	}
 	for name, test := range cases {
 		tb := linuxTable("update-ca-certificates")
-		tb.answers["sha256sum "] = test.sum
+		tb.answers["openssl x509 "] = test.sum
 		tb.answers["openssl verify"] = test.verify
 		if got := ostrust.New("linux", "/home/x", tb.run).Inspect(context.Background(), systemRoot()); got != test.want {
 			t.Errorf("%s: state = %q, want %q", name, got, test.want)
@@ -275,6 +275,27 @@ func TestALinuxUserRootNeedsTheNSSTool(t *testing.T) {
 	}
 	if err := store.Trust(context.Background(), root); !errors.Is(err, ostrust.ErrUnavailable) {
 		t.Fatalf("Trust() error = %v, want %v", err, ostrust.ErrUnavailable)
+	}
+}
+
+func TestALinuxUserRootIsVerifiedAsAnSSLCA(t *testing.T) {
+	for name, certificate := range map[string]string{
+		"matching certificate": string(root.PEM),
+		"another certificate":  "-----BEGIN CERTIFICATE-----\nb3RoZXI=\n-----END CERTIFICATE-----\n",
+		"invalid certificate":  "invalid",
+	} {
+		t.Run(name, func(t *testing.T) {
+			tb := linuxTable("certutil")
+			tb.answers["certutil -d sql:/home/x/.pki/nssdb -L -n Relo Local CA -a"] = ostrust.Result{Stdout: certificate}
+			tb.answers["certutil -d sql:/home/x/.pki/nssdb -V -n Relo Local CA -u L"] = ostrust.Result{}
+			want := ostrust.Untrusted
+			if name == "matching certificate" {
+				want = ostrust.Trusted
+			}
+			if got := ostrust.New("linux", "/home/x", tb.run).Inspect(context.Background(), root); got != want {
+				t.Fatalf("state = %q, want %q (commands: %v)", got, want, tb.seen)
+			}
+		})
 	}
 }
 

@@ -133,7 +133,7 @@ func TestTheManualStepsAreTheUsersOwnStoreOnEveryPlatform(t *testing.T) {
 		},
 		"linux": {
 			install: []string{`certutil -d "sql:$HOME/.pki/nssdb"`, "mkdir -p"},
-			check:   []string{`-d "sql:$HOME/.pki/nssdb" -L`},
+			check:   []string{`-d "sql:$HOME/.pki/nssdb" -V`, "-u L"},
 		},
 	}
 	for goos, want := range cases {
