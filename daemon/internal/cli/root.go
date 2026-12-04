@@ -19,7 +19,7 @@ import (
 
 // version and commit are injected through -ldflags at build time.
 var (
-	version = "0.3.7"
+	version = "0.3.8"
 	commit  = "none"
 )
 
