@@ -2,11 +2,14 @@ package proxy_test
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"reflect"
 	"regexp"
 	"strconv"
@@ -16,6 +19,7 @@ import (
 	"github.com/jonaskahn/relo/internal/adapters/proxy"
 	"github.com/jonaskahn/relo/internal/adapters/sqlite"
 	"github.com/jonaskahn/relo/internal/catalog"
+	"github.com/jonaskahn/relo/internal/inference"
 )
 
 // The gateway answers the free lane only as a stream, only to a request whose
@@ -1210,15 +1214,20 @@ func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
 	gateway := newZenGateway(t, zenChatStream)
 	gateway.enforcePromptGate = true
 	running := startZenFreeDaemon(t, gateway.URL(), zenFreeModel{ID: "beam-free"})
-	vendor := newSide(t, "vendor")
+	dataPlane := waitForDataPlane(t, running.instance, inference.ProtocolAnthropic)
+	vendor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		t.Error("the intercept relayed the bound model to the vendor")
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	t.Cleanup(vendor.Close)
 	authority, err := proxy.LoadOrCreateAuthority(t.TempDir(), proxy.HostAnthropicAPI)
 	if err != nil {
 		t.Fatal(err)
 	}
-	model := catalog.AnthropicModelAlias(catalog.OpenCodeFreeTemplate, "beam-free", nil)
+	model := catalog.AnthropicClientID(catalog.ClientModelID(catalog.OpenCodeFreeTemplate, "beam-free"), nil)
 	pair, err := proxy.New(proxy.Options{
-		Host: proxy.HostAnthropicAPI, Upstream: vendor.server.URL,
-		DataPlaneURL: running.dataPlane, Token: "token", Authority: authority,
+		Host: proxy.HostAnthropicAPI, Upstream: vendor.URL,
+		DataPlaneURL: "http://" + dataPlane, Token: "token", Authority: authority,
 		Routes: func(string) bool { return true }, DataPlaneKey: func(string) string { return dataPlaneToken },
 	})
 	if err != nil {
@@ -1229,8 +1238,16 @@ func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { cancel(); pair.Wait() })
-	client := interceptedClient(t, authority, pair.Addr())
-	body := `{"model":"` + model + `","max_tokens":32,"stream":false,"system":[` +
+	proxyURL, err := url.Parse("http://relo:token@" + pair.Addr())
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots := x509.NewCertPool()
+	roots.AddCert(authority.Certificate())
+	client := &http.Client{Transport: &http.Transport{
+		Proxy: http.ProxyURL(proxyURL), TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12},
+	}}
+	body := `{"model":"` + model + `","max_tokens":65536,"stream":false,"system":[` +
 		`{"type":"text","text":"You are Claude Code, Anthropic's official CLI for Claude."},` +
 		`{"type":"text","text":"Review the change."}],` +
 		`"messages":[{"role":"user","content":"Say OK."}],` +
@@ -1244,7 +1261,13 @@ func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
 		send func() (*http.Response, error)
 	}{
 		{name: "data plane", send: func() (*http.Response, error) {
-			return send(t, running.dataPlane, "/v1/messages", dataPlaneToken, body)
+			request, err := http.NewRequest(http.MethodPost, "http://"+dataPlane+"/v1/messages", strings.NewReader(body))
+			if err != nil {
+				return nil, err
+			}
+			request.Header.Set("Authorization", "Bearer "+dataPlaneToken)
+			request.Header.Set("Content-Type", "application/json")
+			return http.DefaultClient.Do(request)
 		}},
 		{name: "proxy", send: func() (*http.Response, error) {
 			request, err := http.NewRequest(http.MethodPost, "https://"+proxy.HostAnthropicAPI+"/v1/messages", strings.NewReader(body))
@@ -1277,9 +1300,6 @@ func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
 		if !reflect.DeepEqual(envBodies[0][key], envBodies[1][key]) {
 			t.Fatalf("%s differs between direct and proxy requests", key)
 		}
-	}
-	if vendor.calls.Load() != 0 {
-		t.Fatal("the intercept relayed the bound model to the vendor")
 	}
 	if !zenPromptSatisfiesGate(envBodies[0]) || !zenDeclares(zenItems(envBodies[0]["tools"]), "read") ||
 		!zenDeclares(zenItems(envBodies[0]["tools"]), "report_findings") ||

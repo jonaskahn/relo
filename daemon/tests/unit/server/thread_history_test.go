@@ -130,6 +130,7 @@ func TestThreadHistoryBelongsToTheKeyThatOpenedIt(t *testing.T) {
 	if _, found, err := history.Resolve(context.Background(), "another-key", id); err != nil || found {
 		t.Fatalf("Resolve(other key) = found %v, error %v, want not found", found, err)
 	}
+	h.settle()
 }
 
 func TestThreadWindowDefaultsToThirtyDaysAndRefusesNegative(t *testing.T) {
