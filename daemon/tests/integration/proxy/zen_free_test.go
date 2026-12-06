@@ -7,11 +7,13 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/jonaskahn/relo/internal/adapters/proxy"
 	"github.com/jonaskahn/relo/internal/adapters/sqlite"
 	"github.com/jonaskahn/relo/internal/catalog"
 )
@@ -1201,6 +1203,95 @@ func TestZenFreeForgesOpenCodePromptForCodexClient(t *testing.T) {
 	messages := zenItems(gateway.last.body["messages"])
 	if len(messages) != 2 || !strings.HasPrefix(zenContentText(zenField(messages[0], "content")), "You are a coding assistant.") {
 		t.Fatalf("client prompt changed: %v", messages)
+	}
+}
+
+func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
+	gateway := newZenGateway(t, zenChatStream)
+	gateway.enforcePromptGate = true
+	running := startZenFreeDaemon(t, gateway.URL(), zenFreeModel{ID: "beam-free"})
+	vendor := newSide(t, "vendor")
+	authority, err := proxy.LoadOrCreateAuthority(t.TempDir(), proxy.HostAnthropicAPI)
+	if err != nil {
+		t.Fatal(err)
+	}
+	model := catalog.AnthropicModelAlias(catalog.OpenCodeFreeTemplate, "beam-free", nil)
+	pair, err := proxy.New(proxy.Options{
+		Host: proxy.HostAnthropicAPI, Upstream: vendor.server.URL,
+		DataPlaneURL: running.dataPlane, Token: "token", Authority: authority,
+		Routes: func(string) bool { return true }, DataPlaneKey: func(string) string { return dataPlaneToken },
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	if err := pair.Start(ctx); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { cancel(); pair.Wait() })
+	client := interceptedClient(t, authority, pair.Addr())
+	body := `{"model":"` + model + `","max_tokens":32,"stream":false,"system":[` +
+		`{"type":"text","text":"You are Claude Code, Anthropic's official CLI for Claude."},` +
+		`{"type":"text","text":"Review the change."}],` +
+		`"messages":[{"role":"user","content":"Say OK."}],` +
+		`"tools":[{"name":"Read","description":"Read a file","input_schema":{"type":"object","properties":{}}},` +
+		`{"name":"ReportFindings","input_schema":{"type":"object","properties":{}}},` +
+		`{"name":"ScheduleWakeup","input_schema":{"type":"object","properties":{}}}],` +
+		`"tool_choice":{"type":"tool","name":"Read"}}`
+	var envBodies []map[string]any
+	for _, entry := range []struct {
+		name string
+		send func() (*http.Response, error)
+	}{
+		{name: "data plane", send: func() (*http.Response, error) {
+			return send(t, running.dataPlane, "/v1/messages", dataPlaneToken, body)
+		}},
+		{name: "proxy", send: func() (*http.Response, error) {
+			request, err := http.NewRequest(http.MethodPost, "https://"+proxy.HostAnthropicAPI+"/v1/messages", strings.NewReader(body))
+			if err != nil {
+				return nil, err
+			}
+			request.Header.Set("Authorization", "Bearer vendor-token")
+			request.Header.Set("Content-Type", "application/json")
+			request.Header.Set("User-Agent", "claude-cli/2.1.335")
+			return client.Do(request)
+		}},
+	} {
+		t.Run(entry.name, func(t *testing.T) {
+			response, err := entry.send()
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = response.Body.Close() }()
+			answer, err := io.ReadAll(response.Body)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if response.StatusCode != http.StatusOK || !strings.Contains(string(answer), "OK") {
+				t.Fatalf("status = %d, body = %s", response.StatusCode, answer)
+			}
+			envBodies = append(envBodies, gateway.last.body)
+		})
+	}
+	for _, key := range []string{"messages", "tools", "tool_choice", "max_tokens", "stream"} {
+		if !reflect.DeepEqual(envBodies[0][key], envBodies[1][key]) {
+			t.Fatalf("%s differs between direct and proxy requests", key)
+		}
+	}
+	if vendor.calls.Load() != 0 {
+		t.Fatal("the intercept relayed the bound model to the vendor")
+	}
+	if !zenPromptSatisfiesGate(envBodies[0]) || !zenDeclares(zenItems(envBodies[0]["tools"]), "read") ||
+		!zenDeclares(zenItems(envBodies[0]["tools"]), "report_findings") ||
+		!zenDeclares(zenItems(envBodies[0]["tools"]), "schedule_wakeup") ||
+		zenField(envBodies[0]["tool_choice"], "function") == nil {
+		t.Fatalf("upstream request = %+v, want the gateway gates and client choice preserved", envBodies[0])
+	}
+	if gateway.last.body["max_tokens"] != float64(65536) {
+		t.Fatalf("max_tokens = %v, want the catalog ceiling", gateway.last.body["max_tokens"])
+	}
+	if gateway.last.path != "/v1/chat/completions" {
+		t.Fatalf("path = %q, want the model's chat wire", gateway.last.path)
 	}
 }
 

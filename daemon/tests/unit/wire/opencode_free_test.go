@@ -141,6 +141,24 @@ func TestOpenCodeFreeRequestAddsLaneToolsToAToolBearingTurn(t *testing.T) {
 	assertFreeLaneTools(t, got.Tools[1:])
 }
 
+func TestOpenCodeFreeRequestAddsEnvironmentToAToolBearingTurn(t *testing.T) {
+	got, _ := wire.OpenCodeFreeRequestWithToolCutoff(&inference.Request{
+		WorkingDirectory: "/client/project",
+		Messages: []inference.Message{{
+			Role:    inference.RoleSystem,
+			Content: []inference.ContentPart{{Type: inference.ContentTypeText, Text: "Review the change."}},
+		}},
+		Tools: []inference.Tool{{Name: "edit"}},
+	}, catalog.FormatOpenAIChat, "synthetic-conversation")
+	if !wire.HasOpenCodeSystemPrompt(got) {
+		t.Fatal("tools were added without the gateway's environment instruction")
+	}
+	if len(got.Messages[0].Content) != 2 || got.Messages[0].Content[0].Text != "Review the change." ||
+		!strings.Contains(got.Messages[0].Content[1].Text, "Working directory: /client/project\n") {
+		t.Fatalf("messages = %+v, want the client instruction and its workspace", got.Messages)
+	}
+}
+
 // assertFreeLaneTools checks the declarations the gateway inspects, in the
 // order it reads them.
 func assertFreeLaneTools(t *testing.T, got []inference.Tool) {

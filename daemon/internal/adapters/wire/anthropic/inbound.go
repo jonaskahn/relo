@@ -491,12 +491,16 @@ func (r inboundRequest) toCanonical() (*inference.Request, error) {
 	if system != "" {
 		messages = append([]inference.Message{systemMessage(system)}, messages...)
 	}
+	tools, err := decodeTools(r.Tools)
+	if err != nil {
+		return nil, err
+	}
 	return &inference.Request{
 		WorkingDirectory: r.GitState.Cwd,
 		Model:            r.Model,
 		Messages:         inference.MergeToolResults(messages),
 		Thread:           r.thread(),
-		Tools:            decodeTools(r.Tools),
+		Tools:            tools,
 		ToolChoice:       decodeToolChoice(r.ToolChoice),
 		Stream:           r.Stream,
 		MaxTokens:        tokenLimit(r.MaxTokens),
@@ -681,12 +685,17 @@ func systemMessage(text string) inference.Message {
 	return inference.Message{Role: inference.RoleSystem, Content: []inference.ContentPart{{Type: inference.ContentTypeText, Text: text}}}
 }
 
-func decodeTools(tools []wireTool) []inference.Tool {
+// decodeTools rejects a provider-hosted tool (a typed entry with no schema):
+// a function with null parameters would misstate it to every other provider.
+func decodeTools(tools []wireTool) ([]inference.Tool, error) {
 	decoded := make([]inference.Tool, 0, len(tools))
 	for _, tool := range tools {
+		if tool.Type != "" && tool.Type != "custom" && len(tool.InputSchema) == 0 {
+			return nil, fmt.Errorf("%w: hosted tool %q (%s) cannot be relayed", wire.ErrUnsupportedFeature, tool.Name, tool.Type)
+		}
 		decoded = append(decoded, inference.Tool{Name: tool.Name, Description: tool.Description, Parameters: tool.InputSchema})
 	}
-	return decoded
+	return decoded, nil
 }
 
 func decodeThinking(thinking *thinkingDef, output *outputConfig) *inference.ReasoningConfig {

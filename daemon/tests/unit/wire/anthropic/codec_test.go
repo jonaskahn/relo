@@ -993,6 +993,17 @@ func TestInboundDecode(t *testing.T) {
 		}
 	})
 
+	t.Run("a schema-less hosted tool is refused, a custom one kept", func(t *testing.T) {
+		hosted := []byte(`{"model":"m","max_tokens":8,"tools":[{"type":"web_search_20250305","name":"web_search"}],"messages":[]}`)
+		if _, err := decodeInbound(hosted); !errors.Is(err, wire.ErrUnsupportedFeature) {
+			t.Fatalf("error = %v, want ErrUnsupportedFeature", err)
+		}
+		custom := []byte(`{"model":"m","max_tokens":8,"tools":[{"type":"custom","name":"x","input_schema":{"type":"object"}},{"name":"y"}],"messages":[]}`)
+		if request := inboundRequest(t, custom); len(request.Tools) != 2 {
+			t.Fatalf("tools = %+v, want both kept", request.Tools)
+		}
+	})
+
 	t.Run("the tool list is preserved", func(t *testing.T) {
 		request := inboundRequest(t, readFixture(t, "anthropic/messages_request.json"))
 		if len(request.Tools) != 1 || request.Tools[0].Name != "get_weather" || request.Tools[0].Description != "look it up" {
