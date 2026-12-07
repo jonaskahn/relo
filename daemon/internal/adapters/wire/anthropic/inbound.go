@@ -23,6 +23,9 @@ const (
 	dataURLBase64    = ";base64,"
 	messageIDBytes   = 16
 	streamErrorCode  = "stream_error"
+	// emptyObjectToolSchema declares a tool whose declaration carried no schema,
+	// which is what a provider-hosted tool looks like on the wire.
+	emptyObjectToolSchema = `{"type":"object","properties":{}}`
 )
 
 // Inbound translates the Messages surface Claude Code speaks into canonical
@@ -689,17 +692,28 @@ func systemMessage(text string) inference.Message {
 	return inference.Message{Role: inference.RoleSystem, Content: []inference.ContentPart{{Type: inference.ContentTypeText, Text: text}}}
 }
 
-// decodeTools rejects a provider-hosted tool (a typed entry with no schema):
-// a function with null parameters would misstate it to every other provider.
+// decodeTools keeps every declared tool. A provider-hosted tool (a typed entry
+// whose work the vendor's own service does, such as web_search) carries no
+// schema, and a function with null parameters would misstate it to every other
+// provider, so it is declared with the empty object schema the Responses
+// inbound gives a toolless tool. Refusing the entry refused the whole turn:
+// Claude Desktop sends a search turn with no other tool, so the client read
+// Relo's 400 instead of an answer.
 func decodeTools(tools []wireTool) ([]inference.Tool, error) {
 	decoded := make([]inference.Tool, 0, len(tools))
 	for _, tool := range tools {
-		if tool.Type != "" && (len(tool.InputSchema) == 0 || bytes.Equal(bytes.TrimSpace(tool.InputSchema), []byte("null"))) {
-			return nil, fmt.Errorf("%w: hosted tool %q (%s) cannot be relayed", wire.ErrUnsupportedFeature, tool.Name, tool.Type)
-		}
-		decoded = append(decoded, inference.Tool{Name: tool.Name, Description: tool.Description, Parameters: tool.InputSchema})
+		decoded = append(decoded, inference.Tool{Name: tool.Name, Description: tool.Description, Parameters: toolSchema(tool.InputSchema)})
 	}
 	return decoded, nil
+}
+
+// toolSchema substitutes the empty object schema for a declaration that carries
+// none, so every relayed tool states an object its provider accepts.
+func toolSchema(schema json.RawMessage) json.RawMessage {
+	if len(schema) == 0 || bytes.Equal(bytes.TrimSpace(schema), []byte("null")) {
+		return json.RawMessage(emptyObjectToolSchema)
+	}
+	return schema
 }
 
 func decodeThinking(thinking *thinkingDef, output *outputConfig) *inference.ReasoningConfig {

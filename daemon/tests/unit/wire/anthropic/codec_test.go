@@ -993,14 +993,15 @@ func TestInboundDecode(t *testing.T) {
 		}
 	})
 
-	t.Run("a schema-less hosted tool is refused, a custom one kept", func(t *testing.T) {
+	t.Run("a schema-less hosted tool is kept with the empty object schema", func(t *testing.T) {
 		for _, hosted := range []string{
 			`{"model":"m","max_tokens":8,"tools":[{"type":"web_search_20250305","name":"web_search"}],"messages":[]}`,
 			`{"model":"m","max_tokens":8,"tools":[{"type":"web_search_20250305","name":"web_search","input_schema":null}],"messages":[]}`,
 			`{"model":"m","max_tokens":8,"tools":[{"type":"custom","name":"x"}],"messages":[]}`,
 		} {
-			if _, err := decodeInbound([]byte(hosted)); !errors.Is(err, wire.ErrUnsupportedFeature) {
-				t.Fatalf("error = %v, want ErrUnsupportedFeature for %s", err, hosted)
+			request := inboundRequest(t, []byte(hosted))
+			if len(request.Tools) != 1 || string(request.Tools[0].Parameters) != `{"type":"object","properties":{}}` {
+				t.Fatalf("tools = %+v, want the declaration kept with an empty object schema (%s)", request.Tools, hosted)
 			}
 		}
 		custom := []byte(`{"model":"m","max_tokens":8,"tools":[{"type":"custom","name":"x","input_schema":{"type":"object"}},{"name":"y"}],"messages":[]}`)
