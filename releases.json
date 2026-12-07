@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-07T01:10:01Z",
+  "generated": "2026-12-07T06:21:08Z",
   "latest": "v0.3.7",
-  "latest_beta": "v0.3.8-beta.212.f1adbaec",
+  "latest_beta": "v0.3.8-beta.213.dde2f84f",
   "install": {
     "stable": {
       "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh",
@@ -17,6 +17,86 @@
     }
   },
   "releases": [
+    {
+      "tag": "v0.3.8-beta.213.dde2f84f",
+      "version": "0.3.8-beta.213.dde2f84f",
+      "name": "v0.3.8-beta.213.dde2f84f",
+      "channel": "beta",
+      "draft": false,
+      "published_at": "2026-12-07T06:20:58Z",
+      "page": "https://github.com/jonaskahn/relo/releases/tag/v0.3.8-beta.213.dde2f84f",
+      "notes": "**Full Changelog**: https://github.com/jonaskahn/relo/compare/v0.3.8-beta.212.f1adbaec...v0.3.8-beta.213.dde2f84f",
+      "install": {
+        "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh -s -- --version 0.3.8-beta.213.dde2f84f",
+        "powershell": "& ([scriptblock]::Create((irm https://relo.ifelse.one/install.ps1))) -Version 0.3.8-beta.213.dde2f84f",
+        "npm": "npm i -g @jonaskahn/relo@0.3.8-beta.213.dde2f84f"
+      },
+      "files": [
+        {
+          "name": "checksums.txt",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8-beta.213.dde2f84f/checksums.txt",
+          "size": 690,
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt"
+        },
+        {
+          "name": "relo-0.3.8-beta.213.dde2f84f-darwin-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8-beta.213.dde2f84f/relo-0.3.8-beta.213.dde2f84f-darwin-amd64.tar.gz",
+          "size": 16114771,
+          "os": "macos",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-beta.213.dde2f84f-darwin-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8-beta.213.dde2f84f/relo-0.3.8-beta.213.dde2f84f-darwin-arm64.tar.gz",
+          "size": 15634579,
+          "os": "macos",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-beta.213.dde2f84f-linux-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8-beta.213.dde2f84f/relo-0.3.8-beta.213.dde2f84f-linux-amd64.tar.gz",
+          "size": 15785506,
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-beta.213.dde2f84f-linux-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8-beta.213.dde2f84f/relo-0.3.8-beta.213.dde2f84f-linux-arm64.tar.gz",
+          "size": 14936056,
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-beta.213.dde2f84f-windows-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8-beta.213.dde2f84f/relo-0.3.8-beta.213.dde2f84f-windows-amd64.tar.gz",
+          "size": 15746109,
+          "os": "windows",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-beta.213.dde2f84f-windows-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8-beta.213.dde2f84f/relo-0.3.8-beta.213.dde2f84f-windows-arm64.tar.gz",
+          "size": 14787434,
+          "os": "windows",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        }
+      ]
+    },
     {
       "tag": "v0.3.8-beta.212.f1adbaec",
       "version": "0.3.8-beta.212.f1adbaec",
