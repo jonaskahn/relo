@@ -654,7 +654,11 @@ func (s *Server) modelRequest(spec attemptSpec, template catalog.Template, templ
 	if templated && template.RefusesMaxOutputTokens {
 		copied.MaxTokens = 0
 	} else if maxOutput := spec.candidate.Model.MaxOutput; maxOutput != nil && *maxOutput > 0 {
-		copied.MaxTokens = int(*maxOutput)
+		if copied.MaxTokens <= 0 {
+			copied.MaxTokens = int(*maxOutput)
+		} else {
+			copied.MaxTokens = min(copied.MaxTokens, int(*maxOutput))
+		}
 	} else if copied.MaxTokens <= 0 && spec.candidate.Model.FactSources.MaxOutput == "" {
 		copied.MaxTokens = int(catalog.DefaultMaxOutput)
 	}

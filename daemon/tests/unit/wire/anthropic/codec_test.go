@@ -994,9 +994,14 @@ func TestInboundDecode(t *testing.T) {
 	})
 
 	t.Run("a schema-less hosted tool is refused, a custom one kept", func(t *testing.T) {
-		hosted := []byte(`{"model":"m","max_tokens":8,"tools":[{"type":"web_search_20250305","name":"web_search"}],"messages":[]}`)
-		if _, err := decodeInbound(hosted); !errors.Is(err, wire.ErrUnsupportedFeature) {
-			t.Fatalf("error = %v, want ErrUnsupportedFeature", err)
+		for _, hosted := range []string{
+			`{"model":"m","max_tokens":8,"tools":[{"type":"web_search_20250305","name":"web_search"}],"messages":[]}`,
+			`{"model":"m","max_tokens":8,"tools":[{"type":"web_search_20250305","name":"web_search","input_schema":null}],"messages":[]}`,
+			`{"model":"m","max_tokens":8,"tools":[{"type":"custom","name":"x"}],"messages":[]}`,
+		} {
+			if _, err := decodeInbound([]byte(hosted)); !errors.Is(err, wire.ErrUnsupportedFeature) {
+				t.Fatalf("error = %v, want ErrUnsupportedFeature for %s", err, hosted)
+			}
 		}
 		custom := []byte(`{"model":"m","max_tokens":8,"tools":[{"type":"custom","name":"x","input_schema":{"type":"object"}},{"name":"y"}],"messages":[]}`)
 		if request := inboundRequest(t, custom); len(request.Tools) != 2 {

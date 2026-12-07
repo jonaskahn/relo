@@ -1211,7 +1211,7 @@ func TestZenFreeForgesOpenCodePromptForCodexClient(t *testing.T) {
 }
 
 func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
-	gateway := newZenGateway(t, zenChatStream)
+	gateway := newZenGateway(t, zenAnswerToolTurn)
 	gateway.enforcePromptGate = true
 	running := startZenFreeDaemon(t, gateway.URL(), zenFreeModel{ID: "beam-free"})
 	dataPlane := waitForDataPlane(t, running.instance, inference.ProtocolAnthropic)
@@ -1247,14 +1247,16 @@ func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
 	client := &http.Client{Transport: &http.Transport{
 		Proxy: http.ProxyURL(proxyURL), TLSClientConfig: &tls.Config{RootCAs: roots, MinVersion: tls.VersionTLS12},
 	}}
-	body := `{"model":"` + model + `","max_tokens":65536,"stream":false,"system":[` +
+	body := `{"model":"` + model + `","max_tokens":32,"stream":false,"system":[` +
 		`{"type":"text","text":"You are Claude Code, Anthropic's official CLI for Claude."},` +
 		`{"type":"text","text":"Review the change."}],` +
-		`"messages":[{"role":"user","content":"Say OK."}],` +
+		`"messages":[{"role":"user","content":[{"type":"text","text":"Read notes.md."},` +
+		`{"type":"tool_result","tool_use_id":"call_zen_1","content":"hello"}]}],` +
 		`"tools":[{"name":"Read","description":"Read a file","input_schema":{"type":"object","properties":{}}},` +
 		`{"name":"ReportFindings","input_schema":{"type":"object","properties":{}}},` +
-		`{"name":"ScheduleWakeup","input_schema":{"type":"object","properties":{}}}],` +
-		`"tool_choice":{"type":"tool","name":"Read"}}`
+		`{"name":"ScheduleWakeup","input_schema":{"type":"object","properties":{}}},` +
+		`{"name":"DeferredToolPlaceholder","input_schema":{"type":"object","properties":{}},"defer_loading":true}],` +
+		`"tool_choice":{"type":"tool","name":"Read"},"thinking":{"type":"enabled","budget_tokens":1024}}`
 	var envBodies []map[string]any
 	for _, entry := range []struct {
 		name string
@@ -1290,7 +1292,7 @@ func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if response.StatusCode != http.StatusOK || !strings.Contains(string(answer), "OK") {
+			if response.StatusCode != http.StatusOK || !strings.Contains(string(answer), "It says hello") {
 				t.Fatalf("status = %d, body = %s", response.StatusCode, answer)
 			}
 			envBodies = append(envBodies, gateway.last.body)
@@ -1301,14 +1303,21 @@ func TestZenFreeServesClaudeMessagesThroughProxyAndDataPlane(t *testing.T) {
 			t.Fatalf("%s differs between direct and proxy requests", key)
 		}
 	}
+	if !zenCarriesResult(gateway.last, "call_zen_1", "hello") {
+		t.Fatalf("upstream messages = %v, want the result bound to its call", gateway.last.body["messages"])
+	}
 	if !zenPromptSatisfiesGate(envBodies[0]) || !zenDeclares(zenItems(envBodies[0]["tools"]), "read") ||
 		!zenDeclares(zenItems(envBodies[0]["tools"]), "report_findings") ||
 		!zenDeclares(zenItems(envBodies[0]["tools"]), "schedule_wakeup") ||
+		!zenDeclares(zenItems(envBodies[0]["tools"]), "deferred_tool_placeholder") ||
 		zenField(envBodies[0]["tool_choice"], "function") == nil {
 		t.Fatalf("upstream request = %+v, want the gateway gates and client choice preserved", envBodies[0])
 	}
-	if gateway.last.body["max_tokens"] != float64(65536) {
-		t.Fatalf("max_tokens = %v, want the catalog ceiling", gateway.last.body["max_tokens"])
+	if !strings.Contains(zenContentText(zenField(zenItems(envBodies[0]["messages"])[0], "content")), "Review the change.") {
+		t.Fatalf("upstream system prompt = %v, want the client's task preserved", envBodies[0]["messages"])
+	}
+	if gateway.last.body["max_tokens"] != float64(32) {
+		t.Fatalf("max_tokens = %v, want the client's smaller ceiling kept", gateway.last.body["max_tokens"])
 	}
 	if gateway.last.path != "/v1/chat/completions" {
 		t.Fatalf("path = %q, want the model's chat wire", gateway.last.path)

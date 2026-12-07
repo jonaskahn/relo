@@ -11,8 +11,8 @@ import (
 // TestModelRequestOutputDefault pins the wire-side ceiling for a client that
 // names no max tokens: when no fact layer described the model either, the
 // request carries the catalog default instead of letting the upstream gateway
-// quietly apply its own (often 32K). A stated client ceiling and a model a
-// layer described both keep today's pass-through.
+// quietly apply its own (often 32K). A stated client ceiling below the model's
+// maximum stays intact; one above it is clamped.
 func TestModelRequestOutputDefault(t *testing.T) {
 	silent := &attemptSpec{outcome: &requestOutcome{request: &inference.Request{}}}
 	ceiling := catalog.DefaultMaxOutput
@@ -39,8 +39,19 @@ func TestModelRequestOutputDefault(t *testing.T) {
 		}
 	})
 
-	t.Run("a provider ceiling replaces the client budget", func(t *testing.T) {
+	t.Run("a provider ceiling clamps only an oversized client budget", func(t *testing.T) {
+		stated.outcome.request.MaxTokens = int(ceiling) + 1
 		if sent, _ := (&Server{}).modelRequest(*stated, catalog.Template{}, false); sent.MaxTokens != int(ceiling) {
+			t.Fatalf("MaxTokens = %d, want the oversized budget clamped to %d", sent.MaxTokens, ceiling)
+		}
+		stated.outcome.request.MaxTokens = int(ceiling) - 1
+		if sent, _ := (&Server{}).modelRequest(*stated, catalog.Template{}, false); sent.MaxTokens != int(ceiling)-1 {
+			t.Fatalf("MaxTokens = %d, want the client's smaller budget kept", sent.MaxTokens)
+		}
+	})
+
+	t.Run("a provider ceiling supplies an omitted client budget", func(t *testing.T) {
+		if sent, _ := (&Server{}).modelRequest(*silent, catalog.Template{}, false); sent.MaxTokens != int(ceiling) {
 			t.Fatalf("MaxTokens = %d, want the provider's %d", sent.MaxTokens, ceiling)
 		}
 	})

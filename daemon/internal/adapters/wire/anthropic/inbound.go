@@ -2,6 +2,7 @@
 package anthropic
 
 import (
+	"bytes"
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
@@ -672,13 +673,16 @@ func imageURL(source *imageSource) string {
 }
 
 func textOfBlocks(blocks []inboundBlock) string {
-	var builder strings.Builder
+	texts := make([]string, 0, len(blocks))
 	for _, block := range blocks {
 		if block.Type == blockText {
-			builder.WriteString(block.Text)
+			texts = append(texts, block.Text)
 		}
 	}
-	return builder.String()
+	// Block boundaries must survive canonicalization: the free-lane identity
+	// rewrite stops at a newline, so joining without one lets an identity block
+	// consume the client's task in the next block.
+	return strings.Join(texts, "\n")
 }
 
 func systemMessage(text string) inference.Message {
@@ -690,7 +694,7 @@ func systemMessage(text string) inference.Message {
 func decodeTools(tools []wireTool) ([]inference.Tool, error) {
 	decoded := make([]inference.Tool, 0, len(tools))
 	for _, tool := range tools {
-		if tool.Type != "" && tool.Type != "custom" && len(tool.InputSchema) == 0 {
+		if tool.Type != "" && (len(tool.InputSchema) == 0 || bytes.Equal(bytes.TrimSpace(tool.InputSchema), []byte("null"))) {
 			return nil, fmt.Errorf("%w: hosted tool %q (%s) cannot be relayed", wire.ErrUnsupportedFeature, tool.Name, tool.Type)
 		}
 		decoded = append(decoded, inference.Tool{Name: tool.Name, Description: tool.Description, Parameters: tool.InputSchema})
