@@ -16,6 +16,21 @@ Use the formatters and checks described in the
 
 `make ci` runs the first five checks before a push.
 
+**Backend checks that depend on the host belong in a container.** CI runs
+`ubuntu-latest`, so a check that reads the machine's own installs passes there
+and can fail on a developer's macOS. The `codingclients` tests are the clearest
+case: they assert that no launcher is reachable, which a real
+`/opt/homebrew/bin/opencode` contradicts.
+
+- `make test-backend-docker` — the race suite in a Linux container
+- `make ci-backend-docker` — dependency verification, build, formatting, vet, lint, race tests, and the coverage gate in a Linux container
+- `make ci-coverage-docker` — the per-package coverage gate in a Linux container
+- `make ci-docker` — `ci-backend-docker`, `ci-console`, and `ci-assets`
+
+The container mounts the whole repository and runs as the invoking user, because
+the config test reads `config.example.toml` four directories above the module
+and a test that locks a directory to `0555` is silently satisfied as root.
+
 ## models.dev build seed
 
 Release binaries embed a models.dev dataset so a fresh install can price and

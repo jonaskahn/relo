@@ -27,6 +27,7 @@ DEV_URL  ?= http://127.0.0.1:$(DEV_PORT)
 	fmt fmt-check vet lint lint-backend lint-console tidy \
 	test test-backend test-console test-race cover \
 	ci ci-backend ci-console ci-assets ci-coverage ci-cross-build ci-package-linux \
+	ci-backend-docker test-backend-docker ci-coverage-docker ci-docker \
 	package-linux package-macos package-windows package-all package-clean \
 	test-npm npm-pack ci-npm \
 	release-tag release-check release-current version-bump update-secrets \
@@ -181,6 +182,53 @@ ci-cross-build: build-all
 
 ## .deb and .rpm, needs nfpm
 ci-package-linux: package-linux
+
+
+# === docker: the backend gate on the Linux the CI runs, not the host's ===
+#
+# Several codingclient tests assert that no launcher is reachable, which a
+# developer machine with a real install under a well-known bin directory
+# contradicts. CI runs ubuntu-latest; running the same image locally is what
+# makes that class of failure visible here instead of on the pull request.
+
+GO_IMAGE   ?= golang:1.26
+# The repo is mounted whole and the workdir is the module inside it: one test
+# reads ../../../../config.example.toml, so a mount of daemon alone would not
+# resolve. The container runs as the invoking user, because tests that lock a
+# directory to 0555 are silently satisfied when the process is root.
+GO_RUN     := docker run --rm \
+	--user "$(shell id -u):$(shell id -g)" \
+	-e HOME=/tmp \
+	-e GOCACHE=/tmp/go-build \
+	-e GOMODCACHE=/tmp/go/pkg/mod \
+	-v "$(CURDIR)":/src \
+	-w /src/$(BACKEND) $(GO_IMAGE) /usr/local/go/bin/go
+
+## Go tests in a Linux container, as CI runs them
+test-backend-docker:
+	$(GO_RUN) test -race -count=1 ./...
+
+## the coverage gate in a Linux container
+ci-coverage-docker:
+	docker run --rm \
+		--user "$(shell id -u):$(shell id -g)" \
+		-e HOME=/tmp \
+		-e GOCACHE=/tmp/go-build \
+		-e GOMODCACHE=/tmp/go/pkg/mod \
+		-e PATH=/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+		-v "$(CURDIR)":/src -w /src $(GO_IMAGE) \
+		/src/scripts/check-coverage.sh
+
+## deps, build, vet, tests, and coverage in a Linux container
+ci-backend-docker: seed
+	$(GO_RUN) mod verify
+	$(GO_RUN) build ./...
+	$(MAKE) fmt-check vet
+	$(MAKE) test-backend-docker
+	$(MAKE) ci-coverage-docker
+
+## the backend gate on the Linux CI uses, never the host's
+ci-docker: ci-backend-docker ci-console ci-assets
 
 # === package: installers and the npm tarball, all pure and offline ===
 
