@@ -728,3 +728,7 @@ other = "Ingen registrerad leverantörsfelrespons för denna begäran."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Alla konfigurerade proxys kyls; försök igen om en stund."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Ta med varje konto i anslutningen exakt en gång. Läs in kontona igen och försök på nytt."

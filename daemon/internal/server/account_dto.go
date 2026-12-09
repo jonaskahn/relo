@@ -12,6 +12,7 @@ type accountResponse struct {
 	Label          string `json:"label"`
 	Status         string `json:"status"`
 	Priority       int    `json:"priority"`
+	OrderPosition  *int   `json:"order_position"`
 	SecretMask     string `json:"secret_mask,omitempty"`
 	LimitState     string `json:"limit_state"`
 	LimitedUntilMs int64  `json:"limited_until_ms,omitempty"`
@@ -25,8 +26,15 @@ func toAccountResponse(account appaccount.Account) accountResponse {
 		Label: account.Label, Status: account.Status, Priority: account.Priority,
 		SecretMask: account.SecretMask, LimitState: account.LimitState,
 		LimitedUntilMs: account.LimitedUntilMs, ModelsKnown: account.ModelsKnown,
-		ModelsCount: account.ModelsCount,
+		ModelsCount: account.ModelsCount, OrderPosition: accountOrderPosition(account.OrderPosition),
 	}
+}
+
+func accountOrderPosition(position int) *int {
+	if position == 0 {
+		return nil
+	}
+	return &position
 }
 
 func toAccountList(accounts []appaccount.Account) []accountResponse {

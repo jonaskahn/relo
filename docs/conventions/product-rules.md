@@ -84,7 +84,11 @@ message travels with it.
 that account and its route to that member, so the next request starts where the last one
 worked instead of rotating onto another. A conversation that named itself still wins over
 both, and a pool strategy the operator picked to spread load — round-robin, random — is
-left to spread it.
+left to spread it. Manual order is a separate opt-in strategy: new conversations
+follow the saved account order instead of quota or connection-wide last success.
+Existing eligible conversation pins still win. Saving an order selects Manual order;
+switching strategies retains the saved positions. Accounts added later follow those
+positions, and a successful fallback never changes the operator’s order.
 
 **A model a connection failed everywhere for cools down alone.** When every account of a
 connection has failed one request for one model, that model waits out its next failover step

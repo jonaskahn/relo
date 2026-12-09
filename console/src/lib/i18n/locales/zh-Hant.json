@@ -759,7 +759,11 @@
           "modelsUnknown": "尚未讀取模型列表",
           "readModels": "讀取模型",
           "modelsRead": "已從 {label} 讀取 {count} 個模型。",
-          "modelsReadFailed": "無法讀取賬號的模型：{detail}"
+          "modelsReadFailed": "無法讀取賬號的模型：{detail}",
+          "orderHint": "儲存後啟用手動順序路由。新對話使用第一個可用帳戶；現有對話保留原帳戶。",
+          "saveOrder": "儲存順序",
+          "moveEarlier": "將 {label} 前移",
+          "moveLater": "將 {label} 後移"
         },
         "settings": {
           "title": "設定",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "工具超過 128 個就精簡",
           "toolCutoffHint": "先保留用戶端原生的工具，再排入程式碼工具，剩下的名額就用這段對話固定的隨機選擇補滿。",
           "modelPrefixesLabel": "模型系列",
-          "modelPrefixesHint": "清單會保留的前綴，以逗號分隔，例如 claude、gemini。"
+          "modelPrefixesHint": "清單會保留的前綴，以逗號分隔，例如 claude、gemini。",
+          "strategyManualOrder": "手動順序"
         },
         "add": {
           "title": "新增連線",

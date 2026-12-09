@@ -522,6 +522,7 @@ export interface Account {
 	readonly label: string;
 	readonly status: 'active' | 'paused' | 'needs_reauth' | string;
 	readonly priority: number;
+	readonly order_position?: number | null;
 	readonly secret_mask?: string;
 	// limit_state is the credential breaker's live state: ready, limited
 	// while a backoff runs, or probing on the half-open trial.

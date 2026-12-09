@@ -15,6 +15,7 @@ const (
 	StrategyRoundRobin  = "round-robin"
 	StrategyLeastLoaded = "least-loaded"
 	StrategyRandom      = "random"
+	StrategyManualOrder = "manual-order"
 )
 
 // StrategyNamed builds the strategy one name selects. An empty name is the
@@ -28,6 +29,8 @@ func StrategyNamed(name string) (PoolStrategy, error) {
 		return &RoundRobinStrategy{}, nil
 	case StrategyRandom:
 		return &RandomStrategy{}, nil
+	case StrategyManualOrder:
+		return &ManualOrderStrategy{}, nil
 	default:
 		return nil, fmt.Errorf("%s: %w", name, ErrUnknownStrategy)
 	}
@@ -43,6 +46,8 @@ func StrategyName(strategy PoolStrategy) string {
 		return StrategyRoundRobin
 	case *RandomStrategy:
 		return StrategyRandom
+	case *ManualOrderStrategy:
+		return StrategyManualOrder
 	default:
 		return ""
 	}

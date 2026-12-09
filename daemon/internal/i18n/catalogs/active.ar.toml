@@ -728,3 +728,7 @@ other = "لا يوجد تسجيل لخطأ موفر لهذا الطلب."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "كل الوكلاء المهيئين قيد التبريد؛ حاول مرة أخرى بعد قليل."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "أدرج كل حساب لهذا الاتصال مرة واحدة فقط. أعد تحميل الحسابات وحاول مجددًا."

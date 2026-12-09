@@ -728,3 +728,7 @@ other = "Pro tento požadavek není zachycena chyba poskytovatele."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Všechny nakonfigurované proxy chladnou; zkuste to za chvíli."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Zahrňte každý účet tohoto připojení právě jednou. Načtěte účty znovu a opakujte akci."

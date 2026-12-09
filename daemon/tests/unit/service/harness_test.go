@@ -204,6 +204,7 @@ func (h *harness) buildServiceWith(cat *catalog.Catalog, pools *account.Manager,
 	// waits at cleanup, before the temporary directories are removed.
 	h.t.Cleanup(h.refreshes.wait)
 	h.accounts = appaccount.New(appaccount.Options{
+		Orders:  sqlite.NewCredentialStore(h.db),
 		Entries: sqlite.NewCredentialStore(h.db), Secrets: quiet,
 		Pools: pools, Catalog: cat, Facts: sqlite.NewAccountFactStore(h.db),
 		Providers: edges, Discover: edges, Refresh: h.refreshes.track(edges.RefreshAfterCredential),

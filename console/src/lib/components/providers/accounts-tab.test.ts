@@ -121,3 +121,24 @@ describe('the account card', () => {
 		expect(html).not.toContain('0%');
 	});
 });
+
+it('shows named keyboard controls and numbered positions in the saved order', () => {
+	const html = render(AccountsTab, {
+		props: {
+			provider,
+			accounts: [
+				accountOf({ id: 'a', label: 'Personal', order_position: 2 }),
+				accountOf({ id: 'b', label: 'Work', order_position: 1 })
+			],
+			onreload: () => {},
+			onremoved: () => {}
+		}
+	}).body;
+	expect(html).toContain('Move Work earlier');
+	expect(html).toContain('Move Personal later');
+	expect(html).toContain('New conversations use the first available account');
+	expect(html.indexOf('data-account-order="b"')).toBeLessThan(
+		html.indexOf('data-account-order="a"')
+	);
+	expect(html).not.toContain('>Save order<');
+});

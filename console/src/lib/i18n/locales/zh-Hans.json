@@ -759,7 +759,11 @@
           "modelsUnknown": "未读取模型列表",
           "readModels": "读取模型",
           "modelsRead": "已从 {label} 读取 {count} 个模型。",
-          "modelsReadFailed": "无法读取该账号的模型：{detail}"
+          "modelsReadFailed": "无法读取该账号的模型：{detail}",
+          "orderHint": "保存后启用手动顺序路由。新对话使用第一个可用账户；现有对话保留原账户。",
+          "saveOrder": "保存顺序",
+          "moveEarlier": "将 {label} 前移",
+          "moveLater": "将 {label} 后移"
         },
         "settings": {
           "title": "设置",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "超过 128 个工具时裁剪",
           "toolCutoffHint": "先保留客户端自带的工具，再保留代码工具，剩余名额按本次对话稳定随机补足。",
           "modelPrefixesLabel": "模型系列",
-          "modelPrefixesHint": "保留的模型前缀，用逗号分隔，例如 claude、gemini。"
+          "modelPrefixesHint": "保留的模型前缀，用逗号分隔，例如 claude、gemini。",
+          "strategyManualOrder": "手动顺序"
         },
         "add": {
           "title": "添加连接",

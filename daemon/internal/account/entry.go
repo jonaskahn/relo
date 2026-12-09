@@ -21,8 +21,10 @@ var (
 	// an account-level entitlement means.
 	ErrNoModelAccount = errors.New("no account of this provider can serve the model")
 	ErrNotFound       = errors.New("credential not found in pool")
-	ErrNoSecretStore  = errors.New("no secret store is configured")
-	ErrNoSecretRef    = errors.New("credential has no secret reference")
+	// ErrInvalidOrder reports an order that is not the connection's complete live account set.
+	ErrInvalidOrder  = errors.New("account order must include every account of this connection exactly once")
+	ErrNoSecretStore = errors.New("no secret store is configured")
+	ErrNoSecretRef   = errors.New("credential has no secret reference")
 )
 
 // ModelAccess answers which models one credential can serve. A pool without
@@ -41,6 +43,10 @@ type PoolEntry struct {
 	SecretRef  string
 	Status     string
 	Priority   int
+	// OrderPosition is one-based; zero means no manual position was saved.
+	OrderPosition int
+	// InsertionOrder breaks manual-order ties without using credential identifiers.
+	InsertionOrder int64
 }
 
 // Selection carries the per-request hints account selection needs, so a pool

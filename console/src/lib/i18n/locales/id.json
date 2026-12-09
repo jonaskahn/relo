@@ -759,7 +759,11 @@
           "modelsUnknown": "Daftar model belum dibaca",
           "readModels": "Baca model",
           "modelsRead": "{count} model dibaca dari {label}.",
-          "modelsReadFailed": "Gagal membaca model akun: {detail}"
+          "modelsReadFailed": "Gagal membaca model akun: {detail}",
+          "orderHint": "Menyimpan mengaktifkan perutean urutan manual. Percakapan baru memakai akun pertama yang tersedia; percakapan lama tetap memakai akunnya.",
+          "saveOrder": "Simpan urutan",
+          "moveEarlier": "Majukan {label}",
+          "moveLater": "Mundurkan {label}"
         },
         "settings": {
           "title": "Pengaturan",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Pangkas alat di atas 128",
           "toolCutoffHint": "Mengutamakan alat asli klien, lalu alat kode, lalu mengisi sisa slot dengan pilihan acak yang stabil untuk percakapan ini.",
           "modelPrefixesLabel": "Keluarga model",
-          "modelPrefixesHint": "Awalan yang dipisah koma dan dipertahankan daftar, misalnya claude, gemini."
+          "modelPrefixesHint": "Awalan yang dipisah koma dan dipertahankan daftar, misalnya claude, gemini.",
+          "strategyManualOrder": "Urutan manual"
         },
         "add": {
           "title": "Tambah koneksi",

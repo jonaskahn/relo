@@ -728,3 +728,7 @@ other = "Nu există o captură de eroare a furnizorului pentru această cerere."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Toate proxy-urile configurate se răcesc; încearcă din nou în curând."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Include fiecare cont al acestei conexiuni exact o dată. Reîncarcă conturile și încearcă din nou."

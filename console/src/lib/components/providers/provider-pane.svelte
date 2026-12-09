@@ -84,6 +84,7 @@
 	let refreshing = $state(false);
 	let quotaRevision = $state(0);
 	let overrideBusy = $state(false);
+	let orderSaving = $state(false);
 
 	const status = $derived(providerStatus(provider));
 	const paidFree = $derived(splitsPaidFree(models));
@@ -207,8 +208,8 @@
 		}
 	}
 
-	function reloadAccounts() {
-		void loadAccounts(provider.id);
+	async function reloadAccounts() {
+		await loadAccounts(provider.id);
 		reloadModels();
 	}
 
@@ -319,7 +320,7 @@
 </script>
 
 <div class="flex flex-col">
-	<header class="flex flex-col py-3">
+	<header class="flex flex-col py-3" inert={orderSaving}>
 		<div class="flex min-w-0 items-start gap-3">
 			<ProviderLogo id={provider.template_id || provider.id} label={provider.label} />
 			<div class="min-w-0">
@@ -385,7 +386,7 @@
 		</div>
 	</header>
 
-	<ProviderBanner {provider} onaction={(name) => onBanner(name)} />
+	<div inert={orderSaving}><ProviderBanner {provider} onaction={(name) => onBanner(name)} /></div>
 
 	{#if sunsetKey}
 		<div
@@ -403,7 +404,7 @@
 	{/if}
 
 	<Tabs.Root value={tab} onValueChange={ontab} class="flex flex-col">
-		<div class="provider-toolbar" data-tab={tab}>
+		<div class="provider-toolbar" data-tab={tab} inert={orderSaving}>
 			<Button variant="outline" onclick={onback} class="pt-back shrink-0">
 				<Icon name="arrow-left" size={14} />
 				{$t('ui.pages.providersPage.pane.back')}
@@ -605,6 +606,8 @@
 				loading={accountsLoading}
 				failed={accountsFailed}
 				onreload={reloadAccounts}
+				onordered={onchanged}
+				onorderbusy={(busy) => (orderSaving = busy)}
 				onremoved={ondeleted}
 				onquotas={() => onquotas?.()}
 			/>

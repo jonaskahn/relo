@@ -727,3 +727,7 @@ other = "Não há captura de erro do provedor para esta solicitação."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Todos os proxies configurados estão esfriando; tente novamente em instantes."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Inclua cada conta desta conexão exatamente uma vez. Recarregue as contas e tente novamente."

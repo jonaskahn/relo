@@ -759,7 +759,11 @@
           "modelsUnknown": "मॉडल सूची नहीं पढ़ी गई",
           "readModels": "मॉडल पढ़ें",
           "modelsRead": "{label} से {count} मॉडल पढ़े गए।",
-          "modelsReadFailed": "खाते के मॉडल पढ़े नहीं जा सके: {detail}"
+          "modelsReadFailed": "खाते के मॉडल पढ़े नहीं जा सके: {detail}",
+          "orderHint": "क्रम सहेजने से मैन्युअल रूटिंग चालू होती है। नई बातचीत पहले उपलब्ध खाते का उपयोग करती है; मौजूदा बातचीत अपना खाता बनाए रखती है।",
+          "saveOrder": "क्रम सहेजें",
+          "moveEarlier": "{label} को पहले करें",
+          "moveLater": "{label} को बाद में करें"
         },
         "settings": {
           "title": "सेटिंग्स",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "128 से ऊपर के टूल हटाएँ",
           "toolCutoffHint": "क्लाइंट के अपने टूल पहले रखता है, फिर कोड टूल, और बाकी जगह इस बातचीत के लिए एक स्थिर यादृच्छिक चुनाव से भरता है।",
           "modelPrefixesLabel": "मॉडल परिवार",
-          "modelPrefixesHint": "सूची में रखे जाने वाले कॉमा से अलग किए गए प्रीफ़िक्स, जैसे claude, gemini।"
+          "modelPrefixesHint": "सूची में रखे जाने वाले कॉमा से अलग किए गए प्रीफ़िक्स, जैसे claude, gemini।",
+          "strategyManualOrder": "मैन्युअल क्रम"
         },
         "add": {
           "title": "कनेक्शन जोड़ें",

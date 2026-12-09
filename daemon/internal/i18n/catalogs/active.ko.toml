@@ -726,3 +726,7 @@ other = "이 요청에 대한 공급자 오류 캡처가 없습니다."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "구성된 모든 프록시가 냉각 중입니다. 잠시 후 다시 시도하세요."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "이 연결의 모든 계정을 정확히 한 번씩 포함하세요. 계정을 새로고침한 후 다시 시도하세요."

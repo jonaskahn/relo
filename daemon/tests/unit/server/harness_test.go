@@ -467,6 +467,7 @@ func (h *harness) newService(models *catalog.Catalog, pools *account.Manager) *a
 	quiet := platform.NewQuietSecrets(store)
 	edges := &platform.AccountEdges{}
 	h.accounts = appaccount.New(appaccount.Options{
+		Orders:  sqlite.NewCredentialStore(h.db),
 		Entries: sqlite.NewCredentialStore(h.db), Secrets: quiet, Pools: pools, Catalog: models,
 		Facts: sqlite.NewAccountFactStore(h.db), Providers: edges, Discover: edges,
 		Refresh: edges.RefreshAfterCredential, Logger: h.logger,

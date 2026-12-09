@@ -759,7 +759,11 @@
           "modelsUnknown": "Modele necitite",
           "readModels": "Citește modelele",
           "modelsRead": "S-au citit {count} modele de la {label}.",
-          "modelsReadFailed": "Modelele contului nu au putut fi citite: {detail}"
+          "modelsReadFailed": "Modelele contului nu au putut fi citite: {detail}",
+          "orderHint": "Salvarea activează rutarea în ordine manuală. Conversațiile noi folosesc primul cont disponibil; cele existente își păstrează contul.",
+          "saveOrder": "Salvează ordinea",
+          "moveEarlier": "Mută {label} mai devreme",
+          "moveLater": "Mută {label} mai târziu"
         },
         "settings": {
           "title": "Setări",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Elimină instrumentele peste 128",
           "toolCutoffHint": "Păstrează întâi uneltele native ale clientului, apoi pe cele de cod, iar locurile rămase le umple cu o alegere aleatorie stabilă pentru conversația asta.",
           "modelPrefixesLabel": "Familii de modele",
-          "modelPrefixesHint": "Prefixe separate prin virgulă pe care le păstrează lista, de exemplu claude, gemini."
+          "modelPrefixesHint": "Prefixe separate prin virgulă pe care le păstrează lista, de exemplu claude, gemini.",
+          "strategyManualOrder": "Ordine manuală"
         },
         "add": {
           "title": "Adaugă conexiune",

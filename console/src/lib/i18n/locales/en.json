@@ -759,7 +759,11 @@
           "modelsUnknown": "Model list not read",
           "readModels": "Read models",
           "modelsRead": "Read {count} models from {label}.",
-          "modelsReadFailed": "Couldn’t read the account’s models: {detail}"
+          "modelsReadFailed": "Couldn’t read the account’s models: {detail}",
+          "orderHint": "Saving this order enables Manual order routing. New conversations use the first available account; existing conversations keep their account.",
+          "saveOrder": "Save order",
+          "moveEarlier": "Move {label} earlier",
+          "moveLater": "Move {label} later"
         },
         "settings": {
           "title": "Settings",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Trim tools above 128",
           "toolCutoffHint": "Keeps the client's native tools first, then code tools, then fills the remaining slots with a stable random choice for this conversation.",
           "modelPrefixesLabel": "Model families",
-          "modelPrefixesHint": "Comma-separated prefixes the roster keeps, e.g. claude, gemini."
+          "modelPrefixesHint": "Comma-separated prefixes the roster keeps, e.g. claude, gemini.",
+          "strategyManualOrder": "Manual order"
         },
         "add": {
           "title": "Add connection",

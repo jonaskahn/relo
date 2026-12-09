@@ -759,7 +759,11 @@
           "modelsUnknown": "Chưa đọc danh sách mô hình",
           "readModels": "Đọc mô hình",
           "modelsRead": "Đã đọc {count} mô hình từ {label}.",
-          "modelsReadFailed": "Không thể đọc mô hình của tài khoản: {detail}"
+          "modelsReadFailed": "Không thể đọc mô hình của tài khoản: {detail}",
+          "orderHint": "Lưu thứ tự sẽ bật định tuyến thủ công. Cuộc trò chuyện mới dùng tài khoản khả dụng đầu tiên; cuộc trò chuyện hiện tại giữ nguyên tài khoản.",
+          "saveOrder": "Lưu thứ tự",
+          "moveEarlier": "Chuyển {label} lên trước",
+          "moveLater": "Chuyển {label} ra sau"
         },
         "settings": {
           "title": "Cài đặt",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Tự cắt tool vượt 128",
           "toolCutoffHint": "Giữ công cụ gốc của ứng dụng khách trước, rồi tới công cụ mã, phần còn lại lấp bằng một lựa chọn ngẫu nhiên cố định cho cuộc trò chuyện này.",
           "modelPrefixesLabel": "Nhóm model",
-          "modelPrefixesHint": "Các tiền tố cách nhau bằng dấu phẩy mà danh sách giữ, ví dụ claude, gemini."
+          "modelPrefixesHint": "Các tiền tố cách nhau bằng dấu phẩy mà danh sách giữ, ví dụ claude, gemini.",
+          "strategyManualOrder": "Thứ tự thủ công"
         },
         "add": {
           "title": "Thêm kết nối",

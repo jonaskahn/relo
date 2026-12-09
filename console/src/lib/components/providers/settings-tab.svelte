@@ -43,7 +43,7 @@
 
 	let { provider, allFormats, onchanged, onmodelschanged }: Props = $props();
 
-	const strategies = ['least-loaded', 'round-robin', 'random'] as const;
+	const strategies = ['least-loaded', 'manual-order', 'round-robin', 'random'] as const;
 
 	// The form holds a draft of the connection, seeded from the connection
 	// itself. A re-fetch hands the pane a new row, and the key the pane mounts
@@ -114,6 +114,8 @@
 	}
 
 	function strategyName(strategy: string): string {
+		if (strategy === 'manual-order')
+			return $t('ui.pages.providersPage.settings.strategyManualOrder');
 		if (strategy === 'least-loaded')
 			return $t('ui.pages.providersPage.settings.strategyLeastLoaded');
 		if (strategy === 'round-robin') return $t('ui.pages.providersPage.settings.strategyRoundRobin');

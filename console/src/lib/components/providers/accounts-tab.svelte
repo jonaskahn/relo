@@ -3,6 +3,7 @@
 	import { fade, scale } from 'svelte/transition';
 	import { t } from 'svelte-i18n';
 	import { ApiError, api } from '$lib/api';
+	import { AccountOrder } from '$lib/account-order.svelte';
 	import { consoleState } from '$lib/console-state.svelte';
 	import { accountNeedsSignIn } from '$lib/provider-status';
 	import { coalesceReload } from '$lib/refresh';
@@ -33,7 +34,9 @@
 		// the next probe or live response replaces it.
 		windows?: QuotaWindow[];
 		quotaRevision?: number;
-		onreload: () => void;
+		onreload: () => void | Promise<void>;
+		onordered?: (updated: Provider) => void;
+		onorderbusy?: (busy: boolean) => void;
 		onremoved: () => void;
 		onquotas?: () => void;
 	}
@@ -46,11 +49,31 @@
 		windows = [],
 		quotaRevision = 0,
 		onreload,
+		onordered,
+		onorderbusy,
 		onremoved,
 		onquotas
 	}: Props = $props();
 
 	let working = $state(false);
+	const order = new AccountOrder();
+	const shownAccounts = $derived(order.accounts(provider.id, accounts));
+	const orderDirty = $derived(order.dirty(provider.id));
+	const accountBusy = $derived(working || order.busy || orderDirty);
+
+	async function saveOrder() {
+		const id = provider.id;
+		onorderbusy?.(true);
+		try {
+			await order.save(id, async (updated) => {
+				if (provider.id !== id) return;
+				onordered?.(updated);
+				await onreload();
+			});
+		} finally {
+			onorderbusy?.(false);
+		}
+	}
 	let notice = $state('');
 	// editing is the account whose name is open, and draft is what the field holds
 	// until Enter writes it or Escape throws it away.
@@ -299,6 +322,27 @@
 	{:else if accounts.length === 0}
 		<p class="text-sm text-muted-foreground">{$t('ui.pages.providersPage.accounts.empty')}</p>
 	{:else}
+		{#if accounts.length > 1 || orderDirty}
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<p class="text-sm text-muted-foreground">
+					{$t('ui.pages.providersPage.accounts.orderHint')}
+				</p>
+				{#if orderDirty}
+					<div class="flex items-center gap-2">
+						<Button variant="ghost" disabled={order.busy} onclick={() => order.cancel()}>
+							<Icon name="x" size={14} />{$t('ui.common.cancel')}
+						</Button>
+						<Button disabled={order.busy} onclick={saveOrder}>
+							<Icon name={order.busy ? 'loader' : 'check'} size={14} spin={order.busy} />
+							{$t('ui.pages.providersPage.accounts.saveOrder')}
+						</Button>
+					</div>
+				{/if}
+			</div>
+		{/if}
+		{#if order.error}
+			<p role="alert" class="text-sm text-destructive">{order.error}</p>
+		{/if}
 		{#snippet kindBadge(account: Account)}
 			{#if account.kind === 'oauth'}
 				<span
@@ -329,9 +373,38 @@
 		{/snippet}
 
 		<div class={cardLayoutGrid(consoleState.settings.cardLayout)}>
-			{#each accounts as account (account.id)}
+			{#each shownAccounts as account, index (account.id)}
 				<Card class="section-surface {cardLayoutCard(consoleState.settings.cardLayout)} gap-3 py-3">
 					<CardHeader class="relative shrink-0 gap-1.5">
+						{#if accounts.length > 1}
+							<div class="flex items-center gap-2" data-account-order={account.id}>
+								<span class="mono-data text-xs text-muted-foreground">{index + 1}</span>
+								<IconAction
+									icon="arrow-up"
+									label={$t('ui.pages.providersPage.accounts.moveEarlier', {
+										values: { label: account.label }
+									})}
+									disabled={working ||
+										order.busy ||
+										editing !== '' ||
+										signingIn !== '' ||
+										index === 0}
+									onclick={() => order.move(provider.id, accounts, index, -1)}
+								/>
+								<IconAction
+									icon="arrow-down"
+									label={$t('ui.pages.providersPage.accounts.moveLater', {
+										values: { label: account.label }
+									})}
+									disabled={working ||
+										order.busy ||
+										editing !== '' ||
+										signingIn !== '' ||
+										index === shownAccounts.length - 1}
+									onclick={() => order.move(provider.id, accounts, index, 1)}
+								/>
+							</div>
+						{/if}
 						{#if editing === account.id}
 							<!-- The field covers the whole header, so it gets the room the
 							     badges and the secret line leave without moving the card. -->
@@ -407,7 +480,12 @@
 								>
 									{#snippet empty()}
 										{#if needsSignIn(account)}
-											<Button type="button" size="sm" onclick={() => (signingIn = account.id)}>
+											<Button
+												type="button"
+												size="sm"
+												disabled={accountBusy}
+												onclick={() => (signingIn = account.id)}
+											>
 												<Icon name="refresh" size={14} />
 												{$t('ui.pages.providersPage.accounts.statusReauth')}
 											</Button>
@@ -437,12 +515,12 @@
 									variant="outline"
 									icon="pencil"
 									label={$t('ui.pages.providersPage.accounts.edit')}
-									disabled={working}
+									disabled={accountBusy}
 									onclick={() => startEdit(account)}
 								/>
 								<AccountContextControl
 									{account}
-									disabled={working}
+									disabled={accountBusy}
 									onnotify={(message) => (notice = message)}
 								/>
 								<IconAction
@@ -451,7 +529,7 @@
 									label={account.status === 'active'
 										? $t('ui.pages.providersPage.accounts.pause')
 										: $t('ui.pages.providersPage.accounts.resume')}
-									disabled={working}
+									disabled={accountBusy}
 									onclick={() =>
 										setStatus(account, account.status === 'active' ? 'paused' : 'active')}
 								/>
@@ -461,7 +539,7 @@
 											variant="outline"
 											icon="refresh"
 											label={$t('ui.pages.providersPage.accounts.readModels')}
-											disabled={working}
+											disabled={accountBusy}
 											onclick={() => readModels(account)}
 										/>
 									{/if}
@@ -470,7 +548,7 @@
 										icon="trash"
 										tone="destructive"
 										label={$t('ui.pages.providersPage.accounts.remove')}
-										disabled={working}
+										disabled={accountBusy}
 										onclick={() => {
 											removeFailed = '';
 											removing = account;
@@ -485,7 +563,7 @@
 										icon="check"
 										variant="outline"
 										label={$t('ui.common.save')}
-										disabled={working}
+										disabled={accountBusy}
 										onclick={() => rename(account)}
 									/>
 								</div>

@@ -104,9 +104,18 @@ func (p *Pool) Add(entry PoolEntry) {
 	defer p.mu.Unlock()
 	for index := range p.entries {
 		if p.entries[index].ID == entry.ID {
+			if entry.InsertionOrder == 0 {
+				entry.InsertionOrder = p.entries[index].InsertionOrder
+			}
 			p.entries[index] = entry
 			return
 		}
+	}
+	if entry.InsertionOrder == 0 {
+		for _, existing := range p.entries {
+			entry.InsertionOrder = max(entry.InsertionOrder, existing.InsertionOrder)
+		}
+		entry.InsertionOrder++
 	}
 	p.entries = append(p.entries, entry)
 }

@@ -759,7 +759,11 @@
           "modelsUnknown": "Model listesi okunmadı",
           "readModels": "Modelleri oku",
           "modelsRead": "{count} model {label} kaynağından okundu.",
-          "modelsReadFailed": "Hesabın modelleri okunamadı: {detail}"
+          "modelsReadFailed": "Hesabın modelleri okunamadı: {detail}",
+          "orderHint": "Kaydetmek manuel sıralı yönlendirmeyi etkinleştirir. Yeni konuşmalar ilk kullanılabilir hesabı kullanır; mevcut konuşmalar hesaplarını korur.",
+          "saveOrder": "Sıralamayı kaydet",
+          "moveEarlier": "{label} daha önce",
+          "moveLater": "{label} daha sonra"
         },
         "settings": {
           "title": "Ayarlar",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "128 üzerindeki araçları kırp",
           "toolCutoffHint": "Önce istemcinin yerel araçlarını, sonra kod araçlarını tutar, kalan yerleri bu sohbet için sabit bir rastgele seçimle doldurur.",
           "modelPrefixesLabel": "Model aileleri",
-          "modelPrefixesHint": "Listenin tuttuğu, virgülle ayrılmış önekler, örn. claude, gemini."
+          "modelPrefixesHint": "Listenin tuttuğu, virgülle ayrılmış önekler, örn. claude, gemini.",
+          "strategyManualOrder": "Manuel sıralama"
         },
         "add": {
           "title": "Bağlantı ekle",

@@ -759,7 +759,11 @@
           "modelsUnknown": "Elenco modelli non letto",
           "readModels": "Leggi i modelli",
           "modelsRead": "Letti {count} modelli da {label}.",
-          "modelsReadFailed": "Impossibile leggere i modelli dell’account: {detail}"
+          "modelsReadFailed": "Impossibile leggere i modelli dell’account: {detail}",
+          "orderHint": "Il salvataggio attiva l’instradamento per ordine manuale. Le nuove conversazioni usano il primo account disponibile; quelle esistenti mantengono il proprio account.",
+          "saveOrder": "Salva ordine",
+          "moveEarlier": "Anticipa {label}",
+          "moveLater": "Posticipa {label}"
         },
         "settings": {
           "title": "Impostazioni",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Taglia gli strumenti oltre 128",
           "toolCutoffHint": "Tiene prima gli strumenti nativi del client, poi quelli per il codice, e riempie i posti rimanenti con una scelta casuale stabile per questa conversazione.",
           "modelPrefixesLabel": "Famiglie di modelli",
-          "modelPrefixesHint": "Prefissi separati da virgole che l’elenco tiene, ad es. claude, gemini."
+          "modelPrefixesHint": "Prefissi separati da virgole che l’elenco tiene, ad es. claude, gemini.",
+          "strategyManualOrder": "Ordine manuale"
         },
         "add": {
           "title": "Aggiungi connessione",

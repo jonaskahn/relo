@@ -193,6 +193,7 @@ func (w *wiring) catalogLayer() error {
 	if err := models.Reload(context.WithoutCancel(w.ctx)); err != nil {
 		return err
 	}
+	restoreManualOrders(models, w.built.pools)
 	flows := oauth.DefaultRegistry(oauth.WithHeadless(w.cfg.System.Headless))
 	credentials := upstream.New(upstream.Options{
 		Pools: NewCredentialPools(w.built.pools), Secrets: w.built.secrets,
@@ -227,6 +228,7 @@ func (w *wiring) templateID(providerID string) string {
 func (w *wiring) services() {
 	edges := &AccountEdges{}
 	accounts := appaccount.New(appaccount.Options{
+		Orders:  w.credRepo,
 		Entries: w.credRepo, Secrets: NewQuietSecrets(w.built.secrets), Pools: w.built.pools, Catalog: w.models,
 		Facts:     sqlite.NewAccountFactStore(w.db),
 		Providers: edges, Discover: edges, Refresh: edges.RefreshAfterCredential,

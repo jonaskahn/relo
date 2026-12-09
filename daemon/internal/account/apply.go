@@ -8,7 +8,10 @@ func (m *Manager) ApplyStrategy(providerID, name string) error {
 	if err != nil {
 		return err
 	}
-	if name == "" {
+	m.mu.RLock()
+	configured := m.options.Strategy
+	m.mu.RUnlock()
+	if name == "" || name == StrategyName(configured) {
 		m.mu.RLock()
 		strategy = m.options.Strategy
 		m.mu.RUnlock()

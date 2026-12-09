@@ -57,13 +57,14 @@ var (
 
 // Account is one stored credential as every surface reports it.
 type Account struct {
-	ID         string
-	ProviderID string
-	Kind       string
-	Label      string
-	Status     string
-	Priority   int
-	SecretMask string
+	ID            string
+	ProviderID    string
+	Kind          string
+	Label         string
+	Status        string
+	Priority      int
+	OrderPosition int
+	SecretMask    string
 	// LimitState is the credential breaker's live state: ready, limited
 	// while a backoff runs, or probing on the half-open trial.
 	LimitState     string
@@ -115,6 +116,7 @@ type Discoverer interface {
 
 // Options configure the account use cases.
 type Options struct {
+	Orders    OrderStore
 	Entries   pool.CredentialRepository
 	Secrets   SecretStore
 	Pools     *pool.Manager
@@ -131,6 +133,7 @@ type Options struct {
 
 // Service is the account use cases.
 type Service struct {
+	orders      OrderStore
 	entries     pool.CredentialRepository
 	secrets     SecretStore
 	pools       *pool.Manager
@@ -158,7 +161,7 @@ func New(options Options) *Service {
 		logger = slog.New(slog.DiscardHandler)
 	}
 	return &Service{
-		entries: options.Entries, secrets: options.Secrets, pools: options.Pools,
+		orders: options.Orders, entries: options.Entries, secrets: options.Secrets, pools: options.Pools,
 		catalog: options.Catalog, facts: options.Facts, providers: options.Providers,
 		discover: options.Discover, refresh: options.Refresh, logger: logger,
 		afterChange: options.AfterChange,
@@ -341,6 +344,7 @@ func (s *Service) Accounts(ctx context.Context, providerID string) ([]Account, e
 	if err != nil {
 		return nil, err
 	}
+	pool.SortManualOrder(rows)
 	accounts := make([]Account, 0, len(rows))
 	for _, row := range rows {
 		if providerID != "" && row.ProviderID != providerID {
@@ -430,6 +434,8 @@ func (s *Service) ResumeAccount(ctx context.Context, id string) error {
 // RenameAccount changes the name a console shows for one credential. A blank
 // name falls back to the same default a new account gets.
 func (s *Service) RenameAccount(ctx context.Context, id, label string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	entry, err := s.lookup(ctx, id)
 	if err != nil {
 		return err
@@ -439,6 +445,8 @@ func (s *Service) RenameAccount(ctx context.Context, id, label string) error {
 
 // SetAccountPriority changes how the pool ranks a credential.
 func (s *Service) SetAccountPriority(ctx context.Context, id string, priority int) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	if priority < MinPriority || priority > MaxPriority {
 		return fmt.Errorf("%d: %w", priority, ErrPriorityRange)
 	}
@@ -450,6 +458,8 @@ func (s *Service) SetAccountPriority(ctx context.Context, id string, priority in
 }
 
 func (s *Service) setStatus(ctx context.Context, id, status string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
 	entry, err := s.lookup(ctx, id)
 	if err != nil {
 		return err
@@ -607,7 +617,7 @@ func (s *Service) describe(entry pool.PoolEntry) Account {
 	out := Account{
 		ID: entry.ID, ProviderID: entry.ProviderID, Kind: entry.Kind,
 		Label: entry.Label, Status: entry.Status, Priority: entry.Priority,
-		LimitState: "ready",
+		LimitState: "ready", OrderPosition: entry.OrderPosition,
 	}
 	out.SecretMask = s.mask(entry.SecretRef)
 	if s.pools != nil {

@@ -125,7 +125,11 @@ func (w *managementWiring) catalog() error {
 	w.models = catalog.New(freeGate{CatalogReader: sqlite.NewCatalogReader(w.db)}, NewPoolDirectory(w.pools), wireformats.New()).WithFreeConnections(func() bool {
 		return config.ReadFreeConnections(config.ConfigPath(w.home))
 	})
-	return w.models.Reload(w.ctx)
+	if err := w.models.Reload(w.ctx); err != nil {
+		return err
+	}
+	restoreManualOrders(w.models, w.pools)
+	return nil
 }
 
 func (w *managementWiring) services() {
@@ -136,6 +140,7 @@ func (w *managementWiring) services() {
 	})
 	edges := &AccountEdges{}
 	w.accounts = appaccount.New(appaccount.Options{
+		Orders:  w.credRepo,
 		Entries: w.credRepo, Secrets: NewQuietSecrets(w.secrets), Pools: w.pools, Catalog: w.models,
 		Facts:     sqlite.NewAccountFactStore(w.db),
 		Providers: edges, Discover: edges, Refresh: edges.RefreshAfterCredential,

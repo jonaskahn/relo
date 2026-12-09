@@ -11,11 +11,11 @@ import (
 )
 
 const (
-	listCredentialsSQL = `SELECT id, provider_id, kind, COALESCE(label, ''), COALESCE(secret_ref, ''), status, priority
+	listCredentialsSQL = `SELECT id, provider_id, kind, COALESCE(label, ''), COALESCE(secret_ref, ''), status, priority, COALESCE(order_position, 0), rowid
 	FROM credentials WHERE deleted_at IS NULL ORDER BY provider_id, priority, id`
 	insertCredentialSQL = `INSERT INTO credentials (
-	id, provider_id, kind, label, secret_ref, status, priority, generation, created_at, updated_at
-) VALUES (?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`
+	id, provider_id, kind, label, secret_ref, status, priority, order_position, generation, created_at, updated_at
+) VALUES (?, ?, ?, ?, ?, ?, ?, NULLIF(?, 0), 0, ?, ?)`
 	updateCredentialPrioritySQL = `UPDATE credentials SET priority = ?, updated_at = ?
 	WHERE id = ? AND deleted_at IS NULL`
 	updateCredentialStatusSQL = `UPDATE credentials SET status = ?, updated_at = ?
@@ -55,7 +55,7 @@ func (r *CredentialRepo) List(ctx context.Context) ([]CredentialRow, error) {
 func (r *CredentialRepo) Insert(ctx context.Context, row CredentialRow) error {
 	now := time.Now().Unix()
 	_, err := r.db.sql.ExecContext(ctx, insertCredentialSQL,
-		row.ID, row.ProviderID, row.Kind, row.Label, row.SecretRef, row.Status, row.Priority, now, now)
+		row.ID, row.ProviderID, row.Kind, row.Label, row.SecretRef, row.Status, row.Priority, row.OrderPosition, now, now)
 	if err != nil {
 		return fmt.Errorf("insert credential %s: %w", row.ID, err)
 	}
@@ -159,7 +159,7 @@ func scanCredentials(rows *sql.Rows) ([]CredentialRow, error) {
 	var credentials []CredentialRow
 	for rows.Next() {
 		var row CredentialRow
-		if err := rows.Scan(&row.ID, &row.ProviderID, &row.Kind, &row.Label, &row.SecretRef, &row.Status, &row.Priority); err != nil {
+		if err := rows.Scan(&row.ID, &row.ProviderID, &row.Kind, &row.Label, &row.SecretRef, &row.Status, &row.Priority, &row.OrderPosition, &row.InsertionOrder); err != nil {
 			return nil, fmt.Errorf("scan credential: %w", err)
 		}
 		credentials = append(credentials, row)

@@ -726,3 +726,7 @@ other = "Für diese Anfrage gibt es keine Provider-Fehleraufzeichnung."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Alle konfigurierten Proxys kühlen ab; versuche es gleich noch einmal."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Geben Sie jedes Konto dieser Verbindung genau einmal an. Laden Sie die Konten neu und versuchen Sie es erneut."

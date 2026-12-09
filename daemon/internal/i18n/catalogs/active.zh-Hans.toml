@@ -726,3 +726,7 @@ other = "此请求没有提供商错误捕获。"
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "所有已配置的代理都在冷却中；请稍后再试。"
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "请将此连接的每个账户包含且仅包含一次。重新加载账户后重试。"

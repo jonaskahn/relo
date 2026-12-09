@@ -724,3 +724,7 @@ other = "Для цього запиту немає запису помилки �
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Усі налаштовані проксі охолоджуються; спробуйте ще раз трохи згодом."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Включіть кожен обліковий запис цього підключення рівно один раз. Оновіть список і спробуйте ще раз."

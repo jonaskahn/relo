@@ -728,3 +728,7 @@ other = "Bu istek için sağlayıcı hata kaydı yok."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Yapılandırılmış tüm proxy'ler soğuyor; birazdan tekrar deneyin."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Bu bağlantının her hesabını tam bir kez ekleyin. Hesapları yeniden yükleyip tekrar deneyin."

@@ -707,3 +707,7 @@ other = "इस अनुरोध के लिए प्रदाता त्
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "सभी कॉन्फ़िगर किए गए प्रॉक्सी कूलिंग में हैं; थोड़ी देर में फिर प्रयास करें।"
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "इस कनेक्शन के हर खाते को ठीक एक बार शामिल करें। खाते फिर लोड करें और दोबारा प्रयास करें।"

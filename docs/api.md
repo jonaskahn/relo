@@ -1,5 +1,18 @@
 # Management API Conventions
 
+**Accounts can be manually ordered within a connection.** `PUT
+/api/v1/connections/{id}/account-order` accepts `{"account_ids": ["first", "second"]}`
+with every live account of that connection exactly once, including paused accounts.
+Duplicate, missing, foreign, unknown, or deleted accounts return `400
+invalid_account_order` without saving anything; a missing connection returns 404.
+The order and `pool_strategy: "manual-order"` are committed atomically and the
+updated connection is returned. Account reads include nullable, one-based
+`order_position`; null means the account has no saved position. New accounts
+follow positioned accounts in insertion order. Switching strategy preserves the
+saved order. Existing eligible conversation pins and in-flight requests are not
+moved; new conversations use the first eligible account, with normal retries,
+model eligibility, cooldowns, and failover.
+
 The management API lives under `/api/v1` and is read by the console, the tray
 app, and scripts.
 

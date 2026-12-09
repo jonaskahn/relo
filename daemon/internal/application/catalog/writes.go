@@ -107,6 +107,16 @@ type ProviderPatch struct {
 // PatchProvider applies an operator's edits to one connection, so a label,
 // timeout, or failover choice changes without re-entering the credential.
 func (s *Service) PatchProvider(ctx context.Context, id string, patch ProviderPatch) (Provider, error) {
+	if s.accounts == nil {
+		return s.patchProvider(ctx, id, patch)
+	}
+	var updated Provider
+	var err error
+	s.accounts.WithLock(func() { updated, err = s.patchProvider(ctx, id, patch) })
+	return updated, err
+}
+
+func (s *Service) patchProvider(ctx context.Context, id string, patch ProviderPatch) (Provider, error) {
 	row, err := s.store.GetProvider(ctx, id)
 	if err != nil {
 		return Provider{}, err
@@ -120,11 +130,21 @@ func (s *Service) PatchProvider(ctx context.Context, id string, patch ProviderPa
 	if err := s.store.SaveProvider(ctx, row); err != nil {
 		return Provider{}, err
 	}
+	if patch.PoolStrategy != nil && s.pools != nil {
+		if err := s.pools.ApplyStrategy(id, row.PoolStrategy); err != nil {
+			return Provider{}, err
+		}
+	}
 	_ = s.reload(ctx)
 	return s.Provider(ctx, id)
 }
 
 func validateProviderPatch(patch ProviderPatch) error {
+	if patch.PoolStrategy != nil {
+		if _, err := account.StrategyNamed(*patch.PoolStrategy); err != nil {
+			return err
+		}
+	}
 	if patch.TimeoutSeconds.Set && patch.TimeoutSeconds.Value != nil {
 		if err := config.ValidateUpstreamTimeout(int(*patch.TimeoutSeconds.Value)); err != nil {
 			return fmt.Errorf("%w: %v", ErrInvalidCatalogRow, err)

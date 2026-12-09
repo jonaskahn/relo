@@ -759,7 +759,11 @@
           "modelsUnknown": "モデル一覧は未取得",
           "readModels": "モデルを読み取る",
           "modelsRead": "{label}：{count}件のモデルを読み取りました",
-          "modelsReadFailed": "アカウントのモデルを読み取れませんでした（{detail}）"
+          "modelsReadFailed": "アカウントのモデルを読み取れませんでした（{detail}）",
+          "orderHint": "保存すると手動順序でルーティングします。新しい会話は最初の利用可能なアカウントを使用し、既存の会話は現在のアカウントを維持します。",
+          "saveOrder": "順序を保存",
+          "moveEarlier": "{label} を前へ",
+          "moveLater": "{label} を後ろへ"
         },
         "settings": {
           "title": "設定",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "128超のツールを間引く",
           "toolCutoffHint": "クライアント本来のツールを先に、次にコードツールを残し、残りの枠はこの会話で変わらないランダムな順で埋めます。",
           "modelPrefixesLabel": "モデルファミリー",
-          "modelPrefixesHint": "残すモデルのプレフィックスをカンマ区切りで指定します（例: claude, gemini）。"
+          "modelPrefixesHint": "残すモデルのプレフィックスをカンマ区切りで指定します（例: claude, gemini）。",
+          "strategyManualOrder": "手動順序"
         },
         "add": {
           "title": "接続を追加",

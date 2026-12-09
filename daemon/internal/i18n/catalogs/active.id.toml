@@ -707,3 +707,7 @@ other = "Tidak ada rekaman kesalahan penyedia untuk permintaan ini."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Semua proxy yang dikonfigurasi sedang mendingin; coba lagi sebentar lagi."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Sertakan setiap akun koneksi ini tepat satu kali. Muat ulang akun lalu coba lagi."

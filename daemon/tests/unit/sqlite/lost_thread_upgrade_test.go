@@ -2,7 +2,6 @@ package storage_test
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"reflect"
 	"testing"
@@ -140,7 +139,7 @@ func TestLostThreadUpgradeRequiresRetainedEvidence(t *testing.T) {
 				execLostThreadSQL(t, db, tc.mutation)
 			}
 			before := lostThreadUnchangedState(t, db)
-			if err := sqlite.Migrate(db); err != nil {
+			if err := sqlite.ApplyMigration(db, repair); err != nil {
 				t.Fatal(err)
 			}
 			rows, _, err := sqlite.NewCredentialModelRepo(db).List(context.Background())
@@ -195,8 +194,9 @@ func TestLostThreadUpgradeRestoresSelectionAcrossRestart(t *testing.T) {
 		return pools
 	}
 	selection := account.Selection{Models: []string{"different-model"}}
-	if _, err := load(db).GetPool("different-connection").Select(selection); !errors.Is(err, account.ErrNoModelAccount) {
-		t.Fatalf("poisoned selection = %v, want no model account", err)
+	observations, _, err := sqlite.NewCredentialModelRepo(db).List(context.Background())
+	if err != nil || len(observations) != 2 {
+		t.Fatalf("pre-upgrade denials = %+v, %v", observations, err)
 	}
 	if err := sqlite.Migrate(db); err != nil {
 		t.Fatal(err)

@@ -759,7 +759,11 @@
           "modelsUnknown": "لم تُقرأ قائمة النماذج",
           "readModels": "قراءة النماذج",
           "modelsRead": "تمت قراءة {count} نموذج من {label}.",
-          "modelsReadFailed": "تعذّرت قراءة نماذج الحساب: {detail}"
+          "modelsReadFailed": "تعذّرت قراءة نماذج الحساب: {detail}",
+          "orderHint": "يؤدي حفظ الترتيب إلى تفعيل التوجيه اليدوي. تستخدم المحادثات الجديدة أول حساب متاح، وتحتفظ المحادثات الحالية بحسابها.",
+          "saveOrder": "حفظ الترتيب",
+          "moveEarlier": "تقديم {label}",
+          "moveLater": "تأخير {label}"
         },
         "settings": {
           "title": "الإعدادات",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "قلّم الأدوات فوق 128",
           "toolCutoffHint": "يُبقي أدوات العميل الأصلية أولًا، ثم أدوات الشيفرة، ثم يملأ الخانات المتبقية باختيار عشوائي ثابت لهذه المحادثة.",
           "modelPrefixesLabel": "عائلات النماذج",
-          "modelPrefixesHint": "بادئات مفصولة بفواصل تحتفظ بها القائمة، مثل claude، gemini."
+          "modelPrefixesHint": "بادئات مفصولة بفواصل تحتفظ بها القائمة، مثل claude، gemini.",
+          "strategyManualOrder": "ترتيب يدوي"
         },
         "add": {
           "title": "إضافة اتصال",

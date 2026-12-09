@@ -53,6 +53,9 @@ func TestCredentialRepo(t *testing.T) {
 		if err != nil {
 			t.Fatalf("List() error = %v", err)
 		}
+		if len(rows) == 1 {
+			row.InsertionOrder = rows[0].InsertionOrder
+		}
 		if len(rows) != 1 || rows[0] != row {
 			t.Fatalf("List() = %+v, want %+v", rows, row)
 		}

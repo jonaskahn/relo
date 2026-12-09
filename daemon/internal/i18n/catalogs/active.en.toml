@@ -728,3 +728,7 @@ other = "No provider error capture exists for this request."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Every configured proxy is cooling down; try again shortly."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Include every account of this connection exactly once. Reload accounts and try again."

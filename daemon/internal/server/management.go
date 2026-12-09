@@ -77,6 +77,7 @@ func (s *Server) registerAccessKeyRoutes(mux *http.ServeMux) {
 }
 
 func (s *Server) registerConnectionRoutes(mux *http.ServeMux) {
+	mux.HandleFunc("PUT "+apiPrefix+"connections/{id}/account-order", s.handleSaveAccountOrder)
 	mux.HandleFunc("GET "+apiPrefix+"connections", s.handleListProviders)
 	mux.HandleFunc("GET "+apiPrefix+"connections/{id}/template-settings", s.handleGetTemplateSettings)
 	mux.HandleFunc("PATCH "+apiPrefix+"connections/{id}/template-settings", s.handlePatchTemplateSettings)

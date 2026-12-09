@@ -726,3 +726,7 @@ other = "ไม่มีบันทึกข้อผิดพลาดผู�
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "พร็อกซีที่กำหนดค่าไว้ทั้งหมดกำลังพัก; ลองอีกครั้งในอีกสักครู่"
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "ระบุทุกบัญชีของการเชื่อมต่อนี้เพียงครั้งเดียว โหลดบัญชีใหม่แล้วลองอีกครั้ง"

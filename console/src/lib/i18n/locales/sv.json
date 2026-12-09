@@ -759,7 +759,11 @@
           "modelsUnknown": "Modellistan är inte inläst",
           "readModels": "Läs modeller",
           "modelsRead": "Läste {count} modeller från {label}.",
-          "modelsReadFailed": "Kunde inte läsa kontots modeller: {detail}"
+          "modelsReadFailed": "Kunde inte läsa kontots modeller: {detail}",
+          "orderHint": "Spara aktiverar manuell routning. Nya konversationer använder det första tillgängliga kontot; befintliga behåller sitt konto.",
+          "saveOrder": "Spara ordning",
+          "moveEarlier": "Flytta {label} tidigare",
+          "moveLater": "Flytta {label} senare"
         },
         "settings": {
           "title": "Inställningar",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Begränsa antalet verktyg till 128",
           "toolCutoffHint": "Behåller klientens egna verktyg först, sedan kodverktyg, och fyller resten av platserna med ett fast slumpurval för den här konversationen.",
           "modelPrefixesLabel": "Modellfamiljer",
-          "modelPrefixesHint": "Kommaseparerade prefix som listan behåller, till exempel claude, gemini."
+          "modelPrefixesHint": "Kommaseparerade prefix som listan behåller, till exempel claude, gemini.",
+          "strategyManualOrder": "Manuell ordning"
         },
         "add": {
           "title": "Lägg till anslutning",

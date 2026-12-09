@@ -726,3 +726,7 @@ other = "このリクエストのプロバイダーエラー記録はありま�
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "設定済みのプロキシはすべてクールダウン中です。しばらくしてから再試行してください。"
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "この接続の各アカウントを1回ずつ含めてください。アカウントを再読み込みして、やり直してください。"

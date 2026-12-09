@@ -759,7 +759,11 @@
           "modelsUnknown": "Seznam modelů nenačten",
           "readModels": "Načíst modely",
           "modelsRead": "Načteno z {label} · modely: {count}",
-          "modelsReadFailed": "Modely účtu se nepodařilo načíst: {detail}"
+          "modelsReadFailed": "Modely účtu se nepodařilo načíst: {detail}",
+          "orderHint": "Uložení zapne směrování podle ručního pořadí. Nové konverzace použijí první dostupný účet; stávající si ponechají svůj účet.",
+          "saveOrder": "Uložit pořadí",
+          "moveEarlier": "Přesunout {label} dříve",
+          "moveLater": "Přesunout {label} později"
         },
         "settings": {
           "title": "Nastavení",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Oříznout nástroje nad 128",
           "toolCutoffHint": "Nechá první nativní nástroje klienta, pak kódové nástroje a zbývající místa doplní stabilním náhodným výběrem pro tuto konverzaci.",
           "modelPrefixesLabel": "Modelové rodiny",
-          "modelPrefixesHint": "Předpony oddělené čárkou, které soupis drží, např. claude, gemini."
+          "modelPrefixesHint": "Předpony oddělené čárkou, které soupis drží, např. claude, gemini.",
+          "strategyManualOrder": "Ruční pořadí"
         },
         "add": {
           "title": "Přidat připojení",

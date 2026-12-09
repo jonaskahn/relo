@@ -272,3 +272,13 @@ but disabled with `aria-disabled` and the description "This free connection is
 already added." A paid key/cloud connection with at least one free model wears
 the `Free available` chip beside its billing chip; keyless free lanes, sign-in
 plans, local endpoints, and custom endpoints do not.
+
+### Manual account order
+
+A connection with multiple accounts shows numbered positions and keyboard-accessible
+Move earlier / Move later controls in Accounts. Changes stay local until Save order;
+Cancel restores the saved order. The explanation states that saving selects Manual
+order routing for new conversations, while existing eligible conversations keep their
+account. Boundary controls are disabled. Saving disables conflicting actions; a
+failure keeps the draft and shows the error. Routing settings also offer Manual order
+and retain the saved positions when another strategy is selected.

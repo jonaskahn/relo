@@ -759,7 +759,11 @@
           "modelsUnknown": "Nie odczytano listy modeli",
           "readModels": "Odczytaj modele",
           "modelsRead": "Odczytano modele z {label}: {count}",
-          "modelsReadFailed": "Nie udało się odczytać modeli konta: {detail}"
+          "modelsReadFailed": "Nie udało się odczytać modeli konta: {detail}",
+          "orderHint": "Zapisanie włącza routing według ręcznej kolejności. Nowe rozmowy używają pierwszego dostępnego konta; istniejące zachowują swoje konto.",
+          "saveOrder": "Zapisz kolejność",
+          "moveEarlier": "Przesuń {label} wcześniej",
+          "moveLater": "Przesuń {label} później"
         },
         "settings": {
           "title": "Ustawienia",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Przycinaj narzędzia powyżej 128",
           "toolCutoffHint": "Zostawia najpierw natywne narzędzia klienta, potem narzędzia kodowe, a resztę miejsc wypełnia stałym losowym wyborem dla tej konwersacji.",
           "modelPrefixesLabel": "Rodziny modeli",
-          "modelPrefixesHint": "Prefiksy rozdzielone przecinkami, które zostają w liście modeli, np. claude, gemini."
+          "modelPrefixesHint": "Prefiksy rozdzielone przecinkami, które zostają w liście modeli, np. claude, gemini.",
+          "strategyManualOrder": "Kolejność ręczna"
         },
         "add": {
           "title": "Dodaj połączenie",

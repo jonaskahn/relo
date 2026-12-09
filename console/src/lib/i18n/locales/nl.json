@@ -759,7 +759,11 @@
           "modelsUnknown": "Modellijst niet gelezen",
           "readModels": "Modellen lezen",
           "modelsRead": "{count} modellen gelezen van {label}.",
-          "modelsReadFailed": "Modellen van het account lezen mislukt: {detail}"
+          "modelsReadFailed": "Modellen van het account lezen mislukt: {detail}",
+          "orderHint": "Opslaan schakelt handmatige routering in. Nieuwe gesprekken gebruiken het eerste beschikbare account; bestaande gesprekken behouden hun account.",
+          "saveOrder": "Volgorde opslaan",
+          "moveEarlier": "{label} naar voren",
+          "moveLater": "{label} naar achteren"
         },
         "settings": {
           "title": "Instellingen",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Tools boven 128 inkorten",
           "toolCutoffHint": "Houdt de eigen tools van de client vooraan, dan de codetools, en vult de overige plekken met een vaste willekeurige keuze voor dit gesprek.",
           "modelPrefixesLabel": "Modelfamilies",
-          "modelPrefixesHint": "Door komma's gescheiden prefixes die op de lijst blijven staan, bijv. claude, gemini."
+          "modelPrefixesHint": "Door komma's gescheiden prefixes die op de lijst blijven staan, bijv. claude, gemini.",
+          "strategyManualOrder": "Handmatige volgorde"
         },
         "add": {
           "title": "Verbinding toevoegen",

@@ -728,3 +728,7 @@ other = "Geen providerfout vastgelegd voor dit verzoek."
 [api.settings.proxies.all_cooling]
 description = "Refusal when every enabled proxy is cooling down"
 other = "Alle geconfigureerde proxys koelen af; probeer het zo opnieuw."
+
+[api.accounts.order_invalid]
+description = "An account order is stale or does not name every account exactly once"
+other = "Neem elk account van deze verbinding precies één keer op. Laad de accounts opnieuw en probeer het nogmaals."

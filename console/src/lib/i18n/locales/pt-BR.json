@@ -759,7 +759,11 @@
           "modelsUnknown": "Lista de modelos não lida",
           "readModels": "Ler modelos",
           "modelsRead": "{count} modelos lidos de {label}.",
-          "modelsReadFailed": "Não foi possível ler os modelos da conta: {detail}"
+          "modelsReadFailed": "Não foi possível ler os modelos da conta: {detail}",
+          "orderHint": "Salvar ativa o roteamento por ordem manual. Novas conversas usam a primeira conta disponível; as existentes mantêm sua conta.",
+          "saveOrder": "Salvar ordem",
+          "moveEarlier": "Antecipar {label}",
+          "moveLater": "Adiar {label}"
         },
         "settings": {
           "title": "Configurações",
@@ -831,7 +835,8 @@
           "toolCutoffLabel": "Cortar ferramentas acima de 128",
           "toolCutoffHint": "Mantém primeiro as ferramentas nativas do cliente, depois as de código, e preenche o que sobrar com uma escolha aleatória estável para esta conversa.",
           "modelPrefixesLabel": "Famílias de modelos",
-          "modelPrefixesHint": "Prefixos separados por vírgula que a lista mantém, como claude, gemini."
+          "modelPrefixesHint": "Prefixos separados por vírgula que a lista mantém, como claude, gemini.",
+          "strategyManualOrder": "Ordem manual"
         },
         "add": {
           "title": "Adicionar conexão",
