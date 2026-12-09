@@ -21,7 +21,12 @@ var openCodeSession = regexp.MustCompile(`^ses_[0-9a-f]{12}[0-9A-Za-z]{14}$`)
 // opencode client. The gateway refuses a turn whose User-Agent carries no
 // "opencode/" marker, so a request that arrives without one cannot go out
 // without one either; a real client's own agent is always preferred.
-const freeClientUserAgent = "opencode/latest/2.0.27/cli"
+//
+// The version is gate-sensitive: the gateway began refusing the pinned 2.0.27
+// (429 FreeUsageLimitError) on 2026-12-08 while a real 2.4.4 client kept being
+// served. Re-learn this value from `opencode --version` when a foreign client
+// starts 429-ing again; the pin test below is what flags it.
+const freeClientUserAgent = "opencode/latest/2.4.4/cli"
 
 // OpenCodeFreeHeaders returns the signed-out CLI headers, with one session
 // per conversation lane and a fresh message identifier for each attempt. The
