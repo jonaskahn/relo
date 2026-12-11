@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -56,6 +57,7 @@ type wired struct {
 }
 
 type deps struct {
+	workers          *sync.WaitGroup
 	config           *config.Config
 	db               *sqlite.DB
 	logger           *slog.Logger
@@ -118,6 +120,7 @@ type wiring struct {
 
 func buildDeps(ctx context.Context, cfg *config.Config, options Options, db *sqlite.DB, logger *slog.Logger) (wired, error) {
 	w := &wiring{ctx: ctx, cfg: cfg, options: options, db: db, logger: logger}
+	w.built.workers = &sync.WaitGroup{}
 	w.built.config, w.built.db, w.built.logger = cfg, db, logger
 	w.built.home, w.built.language, w.built.version = options.Home, options.Language, options.Version
 	w.built.onReady, w.built.instanceID, w.built.shutdown = options.OnReady, options.instanceID, options.shutdown
@@ -539,11 +542,11 @@ func startRefreshing(ctx context.Context, built deps) {
 		NewOAuthCredentials(built.db, built.secrets, built.pools),
 		oauth.GuardianOptions{Clock: built.clock, Logger: built.logger, Policy: sqlite.NewTemplateSettings(built.db)},
 	)
-	go guardian.Run(ctx, refreshInterval)
+	built.workers.Go(func() { guardian.Run(ctx, refreshInterval) })
 }
 
 func startDiscovery(ctx context.Context, built deps) {
-	go func() {
+	built.workers.Go(func() {
 		if !sleep(ctx, discoveryDelay) {
 			return
 		}
@@ -560,7 +563,7 @@ func startDiscovery(ctx context.Context, built deps) {
 				discoverEveryConfigured(ctx, built)
 			}
 		}
-	}()
+	})
 }
 
 // downloadModelsDev saves a fresh models.dev copy before the rosters are read,
@@ -608,7 +611,7 @@ func startMaintenance(ctx context.Context, daemon *server.Server, built deps) {
 	})
 	refreshTrafficBudget(ctx, built, retention)
 	threadWindow := sqlite.NewThreadRetention(built.db, built.clock)
-	go func() {
+	built.workers.Go(func() {
 		retention.MaintainOnce(ctx)
 		sweepThreads := func() { sweepThreadWindow(ctx, built.logger, threadWindow) }
 		sweepThreads()
@@ -618,7 +621,7 @@ func startMaintenance(ctx context.Context, daemon *server.Server, built deps) {
 		}); err != nil {
 			built.logger.Warn("retention stopped", "error", err)
 		}
-	}()
+	})
 }
 
 // sweepThreadWindow applies the stored thread window to the turns table.
@@ -847,7 +850,7 @@ func startQuota(ctx context.Context, built deps) {
 	if built.quotaWorker == nil {
 		return
 	}
-	go built.quotaWorker.Run(ctx)
+	built.workers.Go(func() { built.quotaWorker.Run(ctx) })
 }
 
 func quotaProbers(models *catalog.Catalog, clk clock.Clock) map[string]activity.QuotaProber {

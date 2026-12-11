@@ -140,12 +140,14 @@ func executeServe(ctx context.Context, options Options, cfg *config.Config, logg
 	backfillLegacyProxy(ctx, wired.deps.proxies, options.Home, logger)
 	// Proxy mode's intercepts live as long as the daemon does, so they are
 	// closed with it rather than left holding a loopback port.
-	defer func() {
-		if wired.deps.integrations != nil {
-			wired.deps.integrations.Shutdown()
-		}
-	}()
+	defer wired.deps.integrations.Shutdown()
+	defer stopServeWorkers(stop, wired.deps)
 	return serveWired(ctx, wired, cfg, logger, cause)
+}
+
+func stopServeWorkers(stop context.CancelFunc, built deps) {
+	stop()
+	built.workers.Wait()
 }
 
 func legacyProxyURL(home string) string {
@@ -262,7 +264,7 @@ func startServeWorkers(ctx context.Context, wired wired) {
 // daemon stopped. A picker that is off costs nothing and starts nothing.
 func startDesktopPicker(ctx context.Context, built deps) {
 	if built.picker != nil {
-		go built.picker.Run(ctx)
+		built.workers.Go(func() { built.picker.Run(ctx) })
 	}
 }
 
@@ -270,7 +272,7 @@ func startDesktopPicker(ctx context.Context, built deps) {
 // first run of a new build needs no catalog change to do it.
 func refreshOutdatedFiles(ctx context.Context, built deps) {
 	if built.integrations != nil {
-		go built.integrations.RefreshOutdatedFiles(ctx)
+		built.workers.Go(func() { built.integrations.RefreshOutdatedFiles(ctx) })
 	}
 }
 

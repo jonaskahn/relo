@@ -1,9 +1,44 @@
 package platform
 
 import (
+	"context"
+	"sync"
 	"testing"
 	"time"
 )
+
+func TestServeShutdownWaitsForCancelledWorkers(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	workers := &sync.WaitGroup{}
+	release := make(chan struct{})
+	defer close(release)
+	workers.Go(func() {
+		<-ctx.Done()
+		<-release
+	})
+	stopped := make(chan struct{})
+	go func() {
+		stopServeWorkers(cancel, deps{workers: workers})
+		close(stopped)
+	}()
+	select {
+	case <-ctx.Done():
+	case <-time.After(time.Second):
+		t.Fatal("shutdown did not cancel the workers")
+	}
+	select {
+	case <-stopped:
+		t.Fatal("shutdown returned before the worker finished")
+	default:
+	}
+	release <- struct{}{}
+	select {
+	case <-stopped:
+	case <-time.After(time.Second):
+		t.Fatal("shutdown did not join the finished worker")
+	}
+}
 
 func TestStopCancelsBeforeLifecycleActionFinishes(t *testing.T) {
 	supervisor := NewSupervisor(SupervisorOptions{})
