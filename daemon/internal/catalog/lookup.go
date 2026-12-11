@@ -88,6 +88,15 @@ type Requirements struct {
 
 // SkipReason names why a request cannot go to a model, empty when it can.
 func (s *Snapshot) SkipReason(model Model, needs Requirements) string {
+	if reason := s.ConfiguredSkipReason(model); reason != "" {
+		return reason
+	}
+	host, _ := s.Provider(model.ProviderID)
+	return s.accountSkipReason(host, model)
+}
+
+// ConfiguredSkipReason checks configuration without treating temporary account cooldowns as disabled models.
+func (s *Snapshot) ConfiguredSkipReason(model Model) string {
 	host, found := s.byProvider[model.ProviderID]
 	if !found {
 		return "the provider is not in the catalog"
@@ -110,7 +119,7 @@ func (s *Snapshot) SkipReason(model Model, needs Requirements) string {
 	if model.Available != nil && !*model.Available {
 		return "the provider no longer lists the model"
 	}
-	return s.accountSkipReason(host, model)
+	return ""
 }
 
 func (s *Snapshot) accountSkipReason(host Provider, model Model) string {

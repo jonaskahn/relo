@@ -16,6 +16,19 @@ model eligibility, cooldowns, and failover.
 The management API lives under `/api/v1` and is read by the console, the tray
 app, and scripts.
 
+**Claude proxy bindings include automatic defaults.** The Claude Code and Desktop
+integration `bindings` reads return `automatic`, explicit `bindings`, and every
+known native model in `official`. Each official row includes nullable
+`default_target` and `effective_target`, plus a routing `reason`. Writes accept
+`automatic`, `set`, and `remove`. A target with `kind: "native"` explicitly keeps
+that model on the client's native Claude connection; removing the override restores
+automatic matching. Automatic matches use enabled, configured Claude.ai connections
+in catalog order and match normalized model identifiers, never just a family.
+Temporary account cooldowns do not release an automatic mapping to native Claude.
+Legacy version-one binding documents retain automatic routing off; integrations
+without a saved binding document default to on. Proxy pickers omit direct Claude.ai
+duplicates while keeping native entries, other connections, and named routes.
+
 **The resources are `connections`, `routes`, `clients/keys`, and
 `activity`**; `accounts`, `models`, `modelsdev`, `catalog`, `templates`,
 `settings`, `status`, and `doctor` answer on paths of their own. `POST

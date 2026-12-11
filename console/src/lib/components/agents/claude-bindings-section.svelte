@@ -13,17 +13,18 @@
 	import Button from '$lib/components/ui/button.svelte';
 	import Icon from '$lib/components/ui/icon.svelte';
 	import Select from '$lib/components/ui/select.svelte';
+	import FieldSwitch from '$lib/components/ui/field-switch.svelte';
 	import { integrationPath } from '$lib/integration-actions';
 	import type {
 		ClaudeBinding,
 		ClaudeBindingEntry,
 		ClaudeBindings,
 		ClaudeBindingsUpdate,
+		ClaudeOfficialModel,
 		IntegrationView
 	} from '$lib/types';
 
-	// Which Relo model or route answers a Claude model while Claude Code runs in proxy
-	// mode. A model with no binding still reaches Anthropic with the caller's own login.
+	// Both Claude clients use the daemon's effective mappings in proxy mode.
 	interface Props {
 		agent: IntegrationView;
 	}
@@ -38,9 +39,16 @@
 	let pickTarget = $state('');
 
 	const entries = $derived(loaded?.bindings ?? []);
-	const targetOptions = $derived(
-		(loaded?.targets ?? []).map((option) => ({ value: targetValue(option), label: option.label }))
-	);
+	const targetOptions = $derived([
+		{
+			value: targetValue({ kind: 'native' }),
+			label: $t('ui.pages.integrationsPage.claudeBindingsNative')
+		},
+		...(loaded?.targets ?? []).map((option) => ({
+			value: targetValue(option),
+			label: option.label
+		}))
+	]);
 	const modelOptions = $derived(
 		unboundOfficial(loaded?.official ?? [], entries).map((model) => ({
 			value: model.id,
@@ -102,6 +110,45 @@
 		});
 	}
 
+	function setDefault(model: ClaudeOfficialModel, value: string) {
+		if (value === 'automatic') {
+			void write({ remove: [model.id] });
+			return;
+		}
+		const target = targetFromValue(value);
+		if (target) {
+			const existing = entries.find((entry) => entry.native_id === model.id);
+			void write({
+				set: [
+					existing
+						? bindingBody({ ...existing, target, enabled: true })
+						: newBinding(model.id, target)
+				]
+			});
+		}
+	}
+
+	function effectiveLabel(model: ClaudeOfficialModel): string {
+		const target = model.effective_target;
+		if (!target) return $t('ui.pages.integrationsPage.claudeBindingsNative');
+		return (
+			loaded?.targets.find((option) => targetValue(option) === targetValue(target))?.label ??
+			model.default_target?.label ??
+			targetValue(target)
+		);
+	}
+
+	function mappingOptions(binding: ClaudeBindingEntry | undefined) {
+		const options = [
+			{ value: 'automatic', label: $t('ui.pages.integrationsPage.claudeBindingsDefault') },
+			...targetOptions
+		];
+		if (binding && !options.some((option) => option.value === targetValue(binding.target))) {
+			options.push({ value: targetValue(binding.target), label: targetValue(binding.target) });
+		}
+		return options;
+	}
+
 	function stateKey(state: ClaudeBindingEntry['state']): string {
 		switch (state) {
 			case 'dangling':
@@ -114,12 +161,9 @@
 	}
 </script>
 
-<section class="space-y-3 border-t border-border pt-4">
+<section class="space-y-3 pt-4">
 	<div class="min-w-0">
 		<h3 class="text-sm font-semibold">{$t('ui.pages.integrationsPage.claudeBindingsTitle')}</h3>
-		<p class="text-xs text-muted-foreground">
-			{$t('ui.pages.integrationsPage.claudeBindingsHint')}
-		</p>
 	</div>
 
 	{#if loading}
@@ -128,60 +172,60 @@
 			{$t('ui.common.loading')}
 		</p>
 	{:else if loaded}
-		{#if entries.length === 0}
-			<p class="text-xs text-muted-foreground">
-				{$t('ui.pages.integrationsPage.claudeBindingsEmpty')}
-			</p>
-		{/if}
-
-		{#each entries as entry (entry.native_id)}
+		<FieldSwitch
+			id={`${agent.id}-automatic-bindings`}
+			label={$t('ui.pages.integrationsPage.claudeBindingsAutomatic')}
+			description={$t('ui.pages.integrationsPage.claudeBindingsAutomaticHint')}
+			checked={loaded.automatic}
+			disabled={saving}
+			onCheckedChange={(automatic) => void write({ automatic })}
+		/>
+		{#each loaded.official as model (model.id)}
+			{@const binding = entries.find((entry) => entry.native_id === model.id)}
 			<div class="space-y-2 rounded-lg border border-border p-3">
-				<div class="flex flex-wrap items-center justify-between gap-2">
-					<code class="min-w-0 break-all text-xs font-medium">{entry.native_id}</code>
-					<span
-						class="text-xs {entry.state === 'bound' ? 'text-muted-foreground' : 'text-warning'}"
-					>
-						{$t(stateKey(entry.state))}
-					</span>
-				</div>
-				<div class="grid gap-2 sm:grid-cols-2">
-					<Select
-						options={targetOptions}
-						value={targetValue(entry.target)}
-						disabled={saving}
-						ariaLabel={$t('ui.pages.integrationsPage.claudeBindingsTarget')}
-						onValueChange={(next) => {
-							const target = targetFromValue(next);
-							if (target) change(entry, { target });
-						}}
-					/>
-					<Select
-						options={directionOptions}
-						value={entry.direction}
-						disabled={saving}
-						ariaLabel={$t('ui.pages.integrationsPage.claudeBindingsDirection')}
-						onValueChange={(next) =>
-							change(entry, { direction: next === 'fallback' ? 'fallback' : 'replace' })}
-					/>
-					{#if entry.direction === 'replace'}
-						<Select
-							options={failureOptions}
-							value={entry.on_failure}
-							disabled={saving}
-							ariaLabel={$t('ui.pages.integrationsPage.claudeBindingsOnFailure')}
-							onValueChange={(next) =>
-								change(entry, { on_failure: next === 'native' ? 'native' : 'none' })}
-						/>
-					{/if}
-				</div>
-				<Button
-					size="sm"
-					variant="ghost"
+				<code class="block break-all text-xs" title={model.id}>{model.id}</code>
+				<Select
+					options={mappingOptions(binding)}
+					value={binding ? targetValue(binding.target) : 'automatic'}
 					disabled={saving}
-					onclick={() => void write({ remove: [entry.native_id] })}
-				>
-					{$t('ui.common.remove')}
-				</Button>
+					ariaLabel={`${model.id}: ${$t('ui.pages.integrationsPage.claudeBindingsTarget')}`}
+					onValueChange={(value) => setDefault(model, value)}
+				/>
+				<p class="break-all text-xs text-muted-foreground">
+					{$t('ui.pages.integrationsPage.claudeBindingsDefault')}: {model.default_target?.label ??
+						$t('ui.pages.integrationsPage.claudeBindingsNative')}
+				</p>
+				<p class="break-all text-xs text-muted-foreground">{effectiveLabel(model)}</p>
+				{#if binding && binding.target.kind !== 'native'}
+					<FieldSwitch
+						id={`${agent.id}-${model.id}-binding`}
+						label={$t('ui.pages.integrationsPage.claudeBindingsReplace')}
+						checked={binding.enabled}
+						disabled={saving}
+						onCheckedChange={(enabled) => change(binding, { enabled })}
+					/>
+					<span class="text-xs text-muted-foreground">{$t(stateKey(binding.state))}</span>
+					<div class="grid gap-2 sm:grid-cols-2">
+						<Select
+							options={directionOptions}
+							value={binding.direction}
+							disabled={saving}
+							ariaLabel={$t('ui.pages.integrationsPage.claudeBindingsDirection')}
+							onValueChange={(next) =>
+								change(binding, { direction: next === 'fallback' ? 'fallback' : 'replace' })}
+						/>
+						{#if binding.direction === 'replace'}
+							<Select
+								options={failureOptions}
+								value={binding.on_failure}
+								disabled={saving}
+								ariaLabel={$t('ui.pages.integrationsPage.claudeBindingsOnFailure')}
+								onValueChange={(next) =>
+									change(binding, { on_failure: next === 'native' ? 'native' : 'none' })}
+							/>
+						{/if}
+					</div>
+				{/if}
 			</div>
 		{/each}
 

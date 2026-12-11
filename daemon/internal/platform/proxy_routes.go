@@ -20,6 +20,9 @@ func proxyRouteClaim(models *catalog.Catalog) func(model string) bool {
 		if catalog.ClaudeAlias(model) {
 			return true
 		}
+		if catalog.NativeClaudeID(model) {
+			return false
+		}
 		snapshot, found := models.Snapshot()
 		if !found {
 			return false

@@ -90,6 +90,19 @@ func TestInboundKeepsTheClientsOwnBody(t *testing.T) {
 	}
 }
 
+func TestNativeRetargetingPreservesPromptCacheBoundaries(t *testing.T) {
+	body := `{"model":"claude-sonnet-4-6","system":[{"type":"text","text":"stable system","cache_control":{"type":"ephemeral","ttl":"1h"}}],"tools":[{"name":"read","input_schema":{"type":"object"},"cache_control":{"type":"ephemeral"}}],"messages":[{"role":"user","content":[{"type":"text","text":"cached history","cache_control":{"type":"ephemeral"}}]}]}`
+	request := httptest.NewRequest(http.MethodPost, "/v1/messages", strings.NewReader(body))
+	inbound := NewInbound()
+	if _, err := inbound.DecodeRequest(request); err != nil {
+		t.Fatal(err)
+	}
+	rebased, ok := rebaseNativeBody(inbound.NativeBody(), "claude-sonnet-4-6", nil, nativeOverride{})
+	if !ok || string(rebased) != body {
+		t.Fatalf("native cache boundaries changed: %s", rebased)
+	}
+}
+
 // TestRebaseNativeBodyDropsMetadataWithoutAnAccount pins that an attempt with
 // no account attribution carries none, rather than the client's own.
 func TestRebaseNativeBodyDropsMetadataWithoutAnAccount(t *testing.T) {

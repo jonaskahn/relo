@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"sync"
 
 	"github.com/jonaskahn/relo/internal/application/docstore"
 	"github.com/jonaskahn/relo/internal/catalog"
@@ -26,6 +27,7 @@ type Options struct {
 
 // Service reads and writes the bindings of the integrations that have them.
 type Service struct {
+	writeMu   sync.Mutex
 	documents *docstore.Collection[Document]
 	catalog   Snapshots
 	onChange  func(ctx context.Context, integrationID string)
@@ -52,8 +54,11 @@ func (s *Service) Reload(ctx context.Context) error {
 // on every write.
 func (s *Service) Resolve(integrationID, model string) Resolution {
 	document, found, err := s.documents.Get(context.Background(), integrationID)
-	if err != nil || !found {
+	if err != nil {
 		return Resolution{}
+	}
+	if !found {
+		document = NewDocument(nil)
 	}
 	var snapshot *catalog.Snapshot
 	if s.catalog != nil {
@@ -66,8 +71,9 @@ func (s *Service) Resolve(integrationID, model string) Resolution {
 
 // Change is one write: the bindings to set, and the native ids to remove.
 type Change struct {
-	Set    []Binding
-	Remove []string
+	Set       []Binding
+	Remove    []string
+	Automatic *bool
 }
 
 // State is where one binding stands against the live catalog.
@@ -92,7 +98,9 @@ type Official struct {
 	Family string
 	// Source says where the id was learned: seed, connection, or binding for an
 	// id the operator typed.
-	Source string
+	Source     string
+	Default    *TargetOption
+	Resolution Resolution
 }
 
 // TargetOption is one Relo route or model a binding can point at, with the
@@ -104,9 +112,10 @@ type TargetOption struct {
 
 // View is everything the bindings screen shows for one integration.
 type View struct {
-	Entries  []Entry
-	Official []Official
-	Targets  []TargetOption
+	Automatic bool
+	Entries   []Entry
+	Official  []Official
+	Targets   []TargetOption
 }
 
 // Sources an official id is learned from.
@@ -118,12 +127,20 @@ const (
 
 // View answers the bindings of one integration and the ids offered for more.
 func (s *Service) View(ctx context.Context, integrationID string) (View, error) {
-	document, _, err := s.documents.Get(ctx, integrationID)
+	document, found, err := s.documents.Get(ctx, integrationID)
 	if err != nil {
 		return View{}, err
 	}
+	if !found {
+		document = NewDocument(nil)
+	}
 	snapshot := s.snapshot()
-	view := View{Official: s.official(snapshot, document), Targets: targets(snapshot)}
+	view := View{Automatic: document.Automatic, Official: s.official(snapshot, document), Targets: targets(snapshot)}
+	for index := range view.Official {
+		model := &view.Official[index]
+		model.Default = automaticTarget(snapshot, model.ID)
+		model.Resolution = resolve(document, snapshot, model.ID)
+	}
 	for _, binding := range document.Bindings {
 		view.Entries = append(view.Entries, Entry{Binding: binding, State: stateOf(snapshot, binding)})
 	}
@@ -133,15 +150,25 @@ func (s *Service) View(ctx context.Context, integrationID string) (View, error) 
 // Apply validates a change against the live catalog and stores the resulting
 // document whole.
 func (s *Service) Apply(ctx context.Context, integrationID string, change Change) error {
-	document, _, err := s.documents.Get(ctx, integrationID)
+	s.writeMu.Lock()
+	defer s.writeMu.Unlock()
+	document, found, err := s.documents.Get(ctx, integrationID)
 	if err != nil {
 		return err
+	}
+	if !found {
+		document = NewDocument(nil)
 	}
 	merged, err := s.merge(document, change)
 	if err != nil {
 		return err
 	}
-	if err := s.documents.Put(ctx, integrationID, NewDocument(merged)); err != nil {
+	updated := NewDocument(merged)
+	updated.Automatic = document.Automatic
+	if change.Automatic != nil {
+		updated.Automatic = *change.Automatic
+	}
+	if err := s.documents.Put(ctx, integrationID, updated); err != nil {
 		return err
 	}
 	if s.onChange != nil {
@@ -165,7 +192,7 @@ func (s *Service) merge(document Document, change Change) ([]Binding, error) {
 		if err != nil {
 			return nil, err
 		}
-		if snapshot != nil && binding.Enabled {
+		if snapshot != nil && binding.Enabled && binding.Target.Kind != TargetNative {
 			if _, reachable := spell(snapshot, binding.Target, false); !reachable {
 				return nil, fmt.Errorf("%s: %w (%s is not available)", binding.NativeID, ErrInvalidTarget, describe(binding.Target))
 			}
@@ -195,7 +222,7 @@ func (s *Service) snapshot() *catalog.Snapshot {
 }
 
 func stateOf(snapshot *catalog.Snapshot, binding Binding) State {
-	if !binding.Enabled {
+	if !binding.Enabled || binding.Target.Kind == TargetNative {
 		return StateDisabled
 	}
 	if snapshot == nil {
@@ -236,9 +263,8 @@ func (s *Service) official(snapshot *catalog.Snapshot, document Document) []Offi
 				continue
 			}
 			for _, model := range snapshot.Models(host.ID) {
-				if strings.HasPrefix(strings.ToLower(model.ID), catalog.ClaudePrefix) {
-					add(model.ID, SourceConnection)
-				}
+				add(model.UpstreamID, SourceConnection)
+				add(model.ID, SourceConnection)
 			}
 		}
 	}

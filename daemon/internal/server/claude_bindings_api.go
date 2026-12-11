@@ -35,9 +35,12 @@ type bindingEntryDTO struct {
 }
 
 type officialModelDTO struct {
-	ID     string `json:"id"`
-	Family string `json:"family"`
-	Source string `json:"source"`
+	ID        string            `json:"id"`
+	Family    string            `json:"family"`
+	Source    string            `json:"source"`
+	Default   *targetOptionDTO  `json:"default_target"`
+	Effective *bindingTargetDTO `json:"effective_target"`
+	Reason    string            `json:"reason"`
 }
 
 type targetOptionDTO struct {
@@ -46,21 +49,24 @@ type targetOptionDTO struct {
 }
 
 type bindingsResponse struct {
-	Bindings []bindingEntryDTO  `json:"bindings"`
-	Official []officialModelDTO `json:"official"`
-	Targets  []targetOptionDTO  `json:"targets"`
+	Automatic bool               `json:"automatic"`
+	Bindings  []bindingEntryDTO  `json:"bindings"`
+	Official  []officialModelDTO `json:"official"`
+	Targets   []targetOptionDTO  `json:"targets"`
 }
 
 type bindingsRequest struct {
-	Set    []bindingDTO `json:"set"`
-	Remove []string     `json:"remove"`
+	Automatic *bool        `json:"automatic"`
+	Set       []bindingDTO `json:"set"`
+	Remove    []string     `json:"remove"`
 }
 
 func toBindingsResponse(view claudebindings.View) bindingsResponse {
 	response := bindingsResponse{
-		Bindings: make([]bindingEntryDTO, 0, len(view.Entries)),
-		Official: make([]officialModelDTO, 0, len(view.Official)),
-		Targets:  make([]targetOptionDTO, 0, len(view.Targets)),
+		Automatic: view.Automatic,
+		Bindings:  make([]bindingEntryDTO, 0, len(view.Entries)),
+		Official:  make([]officialModelDTO, 0, len(view.Official)),
+		Targets:   make([]targetOptionDTO, 0, len(view.Targets)),
 	}
 	for _, option := range view.Targets {
 		response.Targets = append(response.Targets, targetOptionDTO{
@@ -76,11 +82,25 @@ func toBindingsResponse(view claudebindings.View) bindingsResponse {
 		})
 	}
 	for _, official := range view.Official {
-		response.Official = append(response.Official, officialModelDTO{
-			ID: official.ID, Family: official.Family, Source: official.Source,
-		})
+		response.Official = append(response.Official, toOfficialDTO(official))
 	}
 	return response
+}
+
+func toOfficialDTO(official claudebindings.Official) officialModelDTO {
+	row := officialModelDTO{ID: official.ID, Family: official.Family, Source: official.Source, Reason: official.Resolution.Reason}
+	if official.Default != nil {
+		row.Default = &targetOptionDTO{bindingTargetDTO: targetDTO(official.Default.Target), Label: official.Default.Label}
+	}
+	if official.Resolution.Target != nil {
+		target := targetDTO(*official.Resolution.Target)
+		row.Effective = &target
+	}
+	return row
+}
+
+func targetDTO(target claudebindings.Target) bindingTargetDTO {
+	return bindingTargetDTO{Kind: target.Kind, GroupID: target.GroupID, ProviderID: target.ProviderID, ModelID: target.ModelID}
 }
 
 func toBindingDTO(binding claudebindings.Binding) bindingDTO {
@@ -94,7 +114,7 @@ func toBindingDTO(binding claudebindings.Binding) bindingDTO {
 }
 
 func toChange(request bindingsRequest) claudebindings.Change {
-	change := claudebindings.Change{Remove: request.Remove}
+	change := claudebindings.Change{Remove: request.Remove, Automatic: request.Automatic}
 	for _, binding := range request.Set {
 		change.Set = append(change.Set, claudebindings.Binding{
 			NativeID: binding.NativeID, Direction: binding.Direction, OnFailure: binding.OnFailure, Enabled: binding.Enabled,

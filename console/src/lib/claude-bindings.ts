@@ -25,6 +25,7 @@ export function targetFromValue(value: string): ClaudeBindingTarget | null {
 	}
 	if (!Array.isArray(parts) || parts.length !== 4) return null;
 	const [kind, groupId, providerId, modelId] = parts as string[];
+	if (kind === 'native' && !groupId && !providerId && !modelId) return { kind };
 	if (kind === 'route' && groupId) return { kind, group_id: groupId };
 	if (kind === 'model' && providerId && modelId) {
 		return { kind, provider_id: providerId, model_id: modelId };

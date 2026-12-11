@@ -6,9 +6,11 @@ import (
 
 // Why a request was or was not bound.
 const (
-	ReasonBound    = "binding"
-	ReasonDangling = "dangling"
-	ReasonDisabled = "disabled"
+	ReasonBound     = "binding"
+	ReasonDangling  = "dangling"
+	ReasonDisabled  = "disabled"
+	ReasonNative    = "native"
+	ReasonAutomatic = "automatic"
 )
 
 // Resolution is what one request's model resolves to under the bindings.
@@ -21,6 +23,7 @@ type Resolution struct {
 	OnFailure string
 	// Reason names why an unmatched request that had a binding was left alone.
 	Reason string
+	Target *Target
 }
 
 // resolve applies one document to a model over a catalog snapshot. A binding
@@ -29,7 +32,10 @@ type Resolution struct {
 func resolve(document Document, snapshot *catalog.Snapshot, model string) Resolution {
 	binding, found := document.Lookup(model)
 	if !found {
-		return Resolution{}
+		return resolveAutomatic(document, snapshot, model)
+	}
+	if binding.Target.Kind == TargetNative {
+		return Resolution{Reason: ReasonNative}
 	}
 	if !binding.Enabled {
 		return Resolution{Reason: ReasonDisabled}
@@ -43,7 +49,7 @@ func resolve(document Document, snapshot *catalog.Snapshot, model string) Resolu
 	}
 	return Resolution{
 		Matched: true, Rewrite: spelling,
-		Direction: binding.Direction, OnFailure: binding.OnFailure, Reason: ReasonBound,
+		Direction: binding.Direction, OnFailure: binding.OnFailure, Reason: ReasonBound, Target: &binding.Target,
 	}
 }
 

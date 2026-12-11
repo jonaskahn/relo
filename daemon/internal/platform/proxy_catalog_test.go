@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	appintegration "github.com/jonaskahn/relo/internal/application/integration"
+	"github.com/jonaskahn/relo/internal/catalog"
+	"github.com/jonaskahn/relo/tests/testkit"
 )
 
 func TestProxyCatalogRowsCarryThePickerIDNameAndWindow(t *testing.T) {
@@ -18,10 +20,37 @@ func TestProxyCatalogRowsCarryThePickerIDNameAndWindow(t *testing.T) {
 			{ID: "claude-relo-openai--alpha", Name: "Alpha", ContextWindow: &window},
 			{ID: "claude-reloc-cheap", Name: "Cheap"},
 		}
-	})()
+	}, nil)()
 	if len(rows) != 2 || rows[0].ID != "claude-relo-openai--alpha" || rows[0].ContextWindow != window ||
 		rows[1].ID != "claude-reloc-cheap" || rows[1].ContextWindow != 0 || rows[0].Name == "" {
 		t.Fatalf("rows = %+v, want one row per model with the window when known", rows)
+	}
+}
+
+func TestProxyCatalogHidesOnlySubscriptionModels(t *testing.T) {
+	db := testkit.OpenTestDB(t)
+	testkit.CustomProvider(t, db, testkit.Upstream{
+		ID: "subscription", Label: "Claude.ai", APIFormat: catalog.FormatAnthropic,
+		BaseURL: "https://api.anthropic.com/v1", Auth: catalog.AuthNone,
+		ModelsFormat: catalog.ModelsNone, Models: []string{"claude-sonnet-4-6"},
+	})
+	if _, err := db.SQL().Exec("UPDATE providers SET template_id = 'claude' WHERE id = 'subscription'"); err != nil {
+		t.Fatal(err)
+	}
+	models := testkit.ReloadCatalog(t, db, nil)
+	rows := proxyCatalogRows(func() []appintegration.ModelRef {
+		return []appintegration.ModelRef{
+			{ID: "claude-relo-subscription--claude-sonnet-4-6", Name: "Claude.ai"},
+			{ID: "claude-relo-api--claude-sonnet-4-6", Name: "API Claude"},
+			{ID: "claude-reloc-coding", Name: "Coding route"},
+		}
+	}, models)()
+	if len(rows) != 2 || rows[0].ID != "claude-relo-api--claude-sonnet-4-6" || rows[1].ID != "claude-reloc-coding" {
+		t.Fatalf("picker rows = %+v", rows)
+	}
+	claim := proxyRouteClaim(models)
+	if claim("claude-sonnet-4-6") || !claim("claude-relo-subscription--claude-sonnet-4-6") {
+		t.Fatal("native selections and existing Relo aliases must remain distinct")
 	}
 }
 

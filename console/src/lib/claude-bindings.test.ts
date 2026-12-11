@@ -13,8 +13,11 @@ describe('claude bindings', () => {
 	it('round-trips a route and a model through the selector value', () => {
 		const route = { kind: 'route', group_id: 'cheap' } as const;
 		const model = { kind: 'model', provider_id: 'a/b', model_id: 'm::1' } as const;
+		const native = { kind: 'native' } as const;
 		expect(targetFromValue(targetValue(route))).toEqual(route);
 		expect(targetFromValue(targetValue(model))).toEqual(model);
+		expect(targetFromValue(targetValue(native))).toEqual(native);
+		expect(targetFromValue('["native","unexpected","",""]')).toBeNull();
 	});
 
 	it('reads nothing out of a value that names no target', () => {

@@ -291,7 +291,7 @@ func (w *wiring) claudeBindings(onChange func(context.Context, string)) *claudeb
 func (w *wiring) proxyRuntime(bindings *claudebindings.Service, dropCatalog func(), models func() []appintegration.ModelRef) *ProxyRuntime {
 	return NewProxyRuntime(ProxyRuntimeOptions{
 		Home: w.options.Home, Logger: w.logger, Routes: proxyRouteClaim(w.models),
-		Bind: proxyBinding(bindings), Catalog: proxyCatalogRows(models), Invalidate: dropCatalog,
+		Bind: proxyBinding(bindings), Catalog: proxyCatalogRows(models, w.models), Invalidate: dropCatalog,
 	})
 }
 
@@ -316,7 +316,7 @@ func (w *wiring) integrations() {
 	store := NewIntegrationStore(w.db)
 	picker := newDesktopPicker(desktopPickerParts{
 		home: w.options.Home, paths: clientPaths, runtime: proxyRuntime, store: store, logger: w.logger,
-		catalog: proxyCatalogRows(func() []appintegration.ModelRef { return pickerModels() }),
+		catalog: proxyCatalogRows(func() []appintegration.ModelRef { return pickerModels() }, w.models),
 	})
 	w.built.picker = picker
 	integrationSvc := appintegration.NewService(appintegration.ServiceOptions{

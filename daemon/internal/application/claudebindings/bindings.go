@@ -19,7 +19,7 @@ import (
 const Namespace = "claude.bindings"
 
 // SchemaVersion is the shape the documents are written in.
-const SchemaVersion = 1
+const SchemaVersion = 2
 
 // How a binding sends a request.
 const (
@@ -43,6 +43,8 @@ const (
 const (
 	TargetRoute = "route"
 	TargetModel = "model"
+	// TargetNative keeps a native selection on the client's own Claude connection.
+	TargetNative = "native"
 )
 
 const (
@@ -78,18 +80,20 @@ type Binding struct {
 // Document is every binding of one integration, with the index a request is
 // resolved through. The index is built when the document is read.
 type Document struct {
-	Bindings []Binding
-	byID     map[string]Binding
+	Bindings  []Binding
+	Automatic bool
+	byID      map[string]Binding
 }
 
 type wireDocument struct {
-	Bindings []Binding `json:"bindings"`
+	Bindings  []Binding `json:"bindings"`
+	Automatic bool      `json:"automatic"`
 }
 
-// NewDocument returns a document over the bindings, dropping any that are not
+// NewDocument enables automatic defaults over the bindings, dropping any that are not
 // well formed and keeping the first of two that name the same id.
 func NewDocument(bindings []Binding) Document {
-	document := Document{byID: make(map[string]Binding, len(bindings))}
+	document := Document{Automatic: true, byID: make(map[string]Binding, len(bindings))}
 	for _, binding := range bindings {
 		normalized, err := normalize(binding)
 		if err != nil {
@@ -114,19 +118,21 @@ func (d Document) Lookup(model string) (Binding, bool) {
 // Decode reads a stored document. A version this build does not write is
 // refused, so a newer build's document is never half-read.
 func Decode(version int, body []byte) (Document, error) {
-	if version != SchemaVersion {
+	if version != 1 && version != SchemaVersion {
 		return Document{}, fmt.Errorf("claude bindings schema %d is not supported", version)
 	}
 	var stored wireDocument
 	if err := json.Unmarshal(body, &stored); err != nil {
 		return Document{}, err
 	}
-	return NewDocument(stored.Bindings), nil
+	document := NewDocument(stored.Bindings)
+	document.Automatic = stored.Automatic
+	return document, nil
 }
 
 // Encode writes a document in the current shape.
 func Encode(document Document) ([]byte, int, error) {
-	body, err := json.Marshal(wireDocument{Bindings: document.Bindings})
+	body, err := json.Marshal(wireDocument{Bindings: document.Bindings, Automatic: document.Automatic})
 	return body, SchemaVersion, err
 }
 
@@ -174,6 +180,10 @@ func validID(id string) error {
 
 func validTargetShape(target Target) error {
 	switch target.Kind {
+	case TargetNative:
+		if target.GroupID != "" || target.ProviderID != "" || target.ModelID != "" {
+			return fmt.Errorf("%w (native routing has no target)", ErrInvalidTarget)
+		}
 	case TargetRoute:
 		if strings.TrimSpace(target.GroupID) == "" {
 			return fmt.Errorf("%w (a route is required)", ErrInvalidTarget)

@@ -106,6 +106,27 @@ func TestBindingsAreListedWithTheOfficialIDsAnOperatorCanBind(t *testing.T) {
 	}
 }
 
+func TestAutomaticPolicyAndNativeOverrideRoundTrip(t *testing.T) {
+	h, served := bindingsServer(t)
+	base := "/api/v1/integrations/claude-code"
+	if status, body := call(t, h, served, http.MethodPost, base+"/enable", `{"mode":"proxy"}`); status != http.StatusOK {
+		t.Fatalf("enable = %d %s", status, body)
+	}
+	status, body := call(t, h, served, http.MethodPost, base+"/bindings",
+		`{"automatic":false,"set":[{"native_id":"claude-sonnet-4-6","target":{"kind":"native"},"enabled":true}]}`)
+	if status != http.StatusOK || !strings.Contains(body, `"automatic":false`) || !strings.Contains(body, `"kind":"native"`) {
+		t.Fatalf("save policy = %d %s", status, body)
+	}
+	status, body = call(t, h, served, http.MethodGet, base+"/bindings", "")
+	if status != http.StatusOK || !strings.Contains(body, `"automatic":false`) || !strings.Contains(body, `"reason":"native"`) {
+		t.Fatalf("read policy = %d %s", status, body)
+	}
+	status, body = call(t, h, served, http.MethodPost, base+"/bindings", `{"automatic":true,"remove":["claude-sonnet-4-6"]}`)
+	if status != http.StatusOK || !strings.Contains(body, `"automatic":true`) || !strings.Contains(body, `"bindings":[]`) {
+		t.Fatalf("restore automatic = %d %s", status, body)
+	}
+}
+
 func TestBindingsBelongToTheTwoProxyClientsOnly(t *testing.T) {
 	h, served := bindingsServer(t)
 	for _, method := range []string{http.MethodGet, http.MethodPost} {

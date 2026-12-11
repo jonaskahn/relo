@@ -748,7 +748,7 @@ export interface ClaudeModelConfigUpdate {
 
 /** What a Claude model binding points at: a Relo route, or one connection's model. */
 export interface ClaudeBindingTarget {
-	readonly kind: 'route' | 'model';
+	readonly kind: 'route' | 'model' | 'native';
 	readonly group_id?: string;
 	readonly provider_id?: string;
 	readonly model_id?: string;
@@ -773,6 +773,9 @@ export interface ClaudeOfficialModel {
 	readonly id: string;
 	readonly family: string;
 	readonly source: string;
+	readonly default_target?: ClaudeTargetOption | null;
+	readonly effective_target?: ClaudeBindingTarget | null;
+	readonly reason?: string;
 }
 
 /** One route or model a binding can point at, with the label an operator reads. */
@@ -782,6 +785,7 @@ export interface ClaudeTargetOption extends ClaudeBindingTarget {
 
 /** Everything the bindings section shows. */
 export interface ClaudeBindings {
+	readonly automatic: boolean;
 	readonly bindings: readonly ClaudeBindingEntry[];
 	readonly official: readonly ClaudeOfficialModel[];
 	readonly targets: readonly ClaudeTargetOption[];
@@ -831,6 +835,7 @@ export interface DesktopPickerManual {
 
 /** The body that sets or removes bindings. */
 export interface ClaudeBindingsUpdate {
+	readonly automatic?: boolean;
 	readonly set?: readonly ClaudeBinding[];
 	readonly remove?: readonly string[];
 }

@@ -16,6 +16,11 @@ import (
 
 type accounts struct{}
 
+type coolingAccounts struct{ accounts }
+
+func (coolingAccounts) ServesModel(string, catalog.Model) bool { return false }
+func (coolingAccounts) CooldownUntil(string) time.Time         { return time.Now().Add(time.Hour) }
+
 func (accounts) Active(string) int                         { return 1 }
 func (accounts) Available(string) bool                     { return true }
 func (accounts) CooldownUntil(string) time.Time            { return time.Time{} }
@@ -392,5 +397,147 @@ func TestAClaudeConnectionAddsTheIDsItLists(t *testing.T) {
 	}
 	if _, listed := sources["not-a-claude-id"]; listed {
 		t.Fatal("a model that is not a Claude id was offered for binding")
+	}
+}
+
+func addSubscription(t *testing.T, f *fixture) {
+	t.Helper()
+	testkit.CustomProvider(t, f.db, testkit.Upstream{
+		ID: "claude", Label: "Claude.ai", APIFormat: catalog.FormatAnthropic,
+		BaseURL: "https://api.anthropic.com/v1", Auth: catalog.AuthOAuth,
+		ModelsFormat: catalog.ModelsNone, Models: []string{"claude-sonnet-4-6"},
+	})
+	if _, err := f.db.SQL().Exec("UPDATE providers SET template_id = 'claude' WHERE id = 'claude'"); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.catalog.Reload(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestAutomaticSubscriptionMappingAndOverrides(t *testing.T) {
+	f := newFixture(t)
+	addSubscription(t, f)
+	for _, client := range []string{"claude-code", "claude-desktop"} {
+		resolution := f.service.Resolve(client, "Claude-Sonnet-4-6-20260101[1m]")
+		if !resolution.Matched || resolution.Reason != claudebindings.ReasonAutomatic || resolution.Target.ProviderID != "claude" {
+			t.Fatalf("automatic mapping for %s = %+v", client, resolution)
+		}
+		if !strings.HasSuffix(resolution.Rewrite, "[1m]") || resolution.OnFailure != claudebindings.OnFailureNone {
+			t.Fatalf("automatic controls = %+v", resolution)
+		}
+	}
+	apply(t, f, claudebindings.Binding{NativeID: "claude-sonnet-4-6", Enabled: true, Target: claudebindings.Target{Kind: claudebindings.TargetNative}})
+	if result := f.service.Resolve("claude-code", "claude-sonnet-4-6"); result.Matched || result.Reason != claudebindings.ReasonNative {
+		t.Fatalf("native override = %+v", result)
+	}
+	if !f.service.Resolve("claude-desktop", "claude-sonnet-4-6").Matched {
+		t.Fatal("Code override changed Desktop")
+	}
+	if err := f.service.Apply(context.Background(), "claude-code", claudebindings.Change{Remove: []string{"claude-sonnet-4-6"}}); err != nil {
+		t.Fatal(err)
+	}
+	if !f.service.Resolve("claude-code", "claude-sonnet-4-6").Matched {
+		t.Fatal("removing override did not restore automatic routing")
+	}
+	disabled := false
+	if err := f.service.Apply(context.Background(), "claude-code", claudebindings.Change{Automatic: &disabled}); err != nil {
+		t.Fatal(err)
+	}
+	if f.service.Resolve("claude-code", "claude-sonnet-4-6").Matched {
+		t.Fatal("automatic routing stayed enabled")
+	}
+}
+
+func TestAutomaticMappingTracksModelConfiguration(t *testing.T) {
+	f := newFixture(t)
+	addSubscription(t, f)
+	for _, enabled := range []bool{false, true} {
+		if _, err := f.db.SQL().Exec("UPDATE models SET enabled = ? WHERE provider_id = 'claude'", enabled); err != nil {
+			t.Fatal(err)
+		}
+		if err := f.catalog.Reload(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		view, err := f.service.View(context.Background(), "claude-code")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if result := f.service.Resolve("claude-code", "claude-sonnet-4-6"); result.Matched != enabled {
+			t.Fatalf("enabled=%v: %+v", enabled, result)
+		}
+		for _, model := range view.Official {
+			if model.ID == "claude-sonnet-4-6" && (model.Default != nil) != enabled {
+				t.Fatalf("settings disagree with routing: %+v", model)
+			}
+		}
+	}
+}
+
+func TestAutomaticMappingKeepsTemporaryCooldownInsideRelo(t *testing.T) {
+	f := newFixture(t)
+	addSubscription(t, f)
+	cooling := testkit.ReloadCatalog(t, f.db, coolingAccounts{})
+	service := claudebindings.New(claudebindings.Options{Documents: f.docs, Catalog: snapshots{cooling}})
+	result := service.Resolve("claude-code", "claude-sonnet-4-6")
+	if !result.Matched || result.OnFailure != claudebindings.OnFailureNone {
+		t.Fatalf("cooldown released automatic routing: %+v", result)
+	}
+}
+
+func TestLegacyDocumentDoesNotEnableAutomaticRouting(t *testing.T) {
+	document, err := claudebindings.Decode(1, []byte(`{"bindings":[]}`))
+	if err != nil || document.Automatic {
+		t.Fatalf("legacy document = %+v, %v", document, err)
+	}
+	body, version, err := claudebindings.Encode(document)
+	if err != nil {
+		t.Fatal(err)
+	}
+	restored, err := claudebindings.Decode(version, body)
+	if err != nil || restored.Automatic {
+		t.Fatalf("restored policy = %+v, %v", restored, err)
+	}
+}
+
+func TestAutomaticMappingIgnoresAPIKeyConnectionsAndHonorsCustomBindings(t *testing.T) {
+	f := newFixture(t)
+	testkit.CustomProvider(t, f.db, testkit.Upstream{
+		ID: "api", Label: "Claude API", APIFormat: catalog.FormatAnthropic,
+		BaseURL: "https://api.anthropic.com/v1", Auth: catalog.AuthAPIKey,
+		ModelsFormat: catalog.ModelsNone, Models: []string{"claude-sonnet-4-6"},
+	})
+	if err := f.catalog.Reload(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if f.service.Resolve("claude-code", "claude-sonnet-4-6").Matched {
+		t.Fatal("an API-key connection was selected automatically")
+	}
+	addSubscription(t, f)
+	apply(t, f, modelBinding("claude-sonnet-4-6"))
+	if result := f.service.Resolve("claude-code", "claude-sonnet-4-6"); result.Reason != claudebindings.ReasonBound || result.Target.ProviderID != "openai" {
+		t.Fatalf("custom override = %+v", result)
+	}
+	if f.service.Resolve("claude-code", "claude-opus-5").Matched {
+		t.Fatal("automatic matching substituted a different model")
+	}
+}
+
+func TestAutomaticMappingReleasesDisabledOrRemovedConnections(t *testing.T) {
+	f := newFixture(t)
+	addSubscription(t, f)
+	for _, statement := range []string{
+		"UPDATE providers SET enabled = 0 WHERE id = 'claude'",
+		"DELETE FROM providers WHERE id = 'claude'",
+	} {
+		if _, err := f.db.SQL().Exec(statement); err != nil {
+			t.Fatal(err)
+		}
+		if err := f.catalog.Reload(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		if f.service.Resolve("claude-code", "claude-sonnet-4-6").Matched {
+			t.Fatalf("connection still selected after %s", statement)
+		}
 	}
 }
