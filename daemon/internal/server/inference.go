@@ -817,9 +817,10 @@ func (d *sendDriver) recordSpentAccount(candidate routing.Candidate, allowance i
 // connectionSpent reports a failure that means the connection cannot serve
 // this model right now: a rate limit or a server fault. A refusal about the
 // request or the model says nothing about the connection, so it never parks
-// it.
+// it. A send that never left this machine's network is neither: the provider
+// was never asked.
 func connectionSpent(result Result) bool {
-	return result.Status == 429 || result.Status >= 500
+	return !result.LocalNetwork && (result.Status == 429 || result.Status >= 500)
 }
 
 func (s *Server) modelCooldown(providerID, modelID string) time.Time {
@@ -1140,7 +1141,7 @@ func sameProviderRetry(result Result) bool {
 }
 
 func (s *Server) markCandidateFailed(candidate routing.Candidate, result Result) {
-	if s == nil || s.opts.Router == nil {
+	if s == nil || s.opts.Router == nil || result.LocalNetwork {
 		return
 	}
 	if result.Status != 0 && result.Status != 429 && result.Status < 500 {

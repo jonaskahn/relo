@@ -9,9 +9,11 @@ import (
 	"github.com/jonaskahn/relo/internal/inference"
 	"log/slog"
 	"maps"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/jonaskahn/relo/internal/activity"
@@ -206,6 +208,10 @@ type Result struct {
 	// TransportFailure reports a send that failed before any response arrived,
 	// so the failure belongs to the proxy when one was in use.
 	TransportFailure bool
+	// LocalNetwork reports a send that never left this machine's network, such
+	// as a failed DNS lookup or no route out. It says nothing about the
+	// provider, so it must not cool the connection.
+	LocalNetwork bool
 	// ProxyFailure reports a status a proxy itself answers, such as 407.
 	ProxyFailure bool
 }
@@ -378,7 +384,23 @@ func (e *Executor) failDispatchSend(att attempt, clock *headerClock, ctx context
 	result, err := e.failDispatch(att, http.StatusBadGateway, "upstream_unavailable",
 		fmt.Errorf("%w: %w", ErrUpstreamFailed, err))
 	result.TransportFailure = true
+	result.LocalNetwork = localNetworkError(err)
 	return result, err
+}
+
+// localNetworkError reports a send error that arose on this machine's network
+// rather than at the provider: a DNS failure, or no network, route or local
+// address to send from.
+//
+// Simplification: Windows reports these as Winsock errnos that the syscall
+// constants below do not match, so only the DNS case is caught there. Match
+// the WSA errnos through golang.org/x/sys/windows to cover it.
+func localNetworkError(err error) bool {
+	var dnsErr *net.DNSError
+	return errors.As(err, &dnsErr) ||
+		errors.Is(err, syscall.ENETUNREACH) ||
+		errors.Is(err, syscall.ENETDOWN) ||
+		errors.Is(err, syscall.EADDRNOTAVAIL)
 }
 
 func (e *Executor) settleDispatchPass(ctx context.Context, pass dispatchPass, num int) (bool, bool, Result, error) {

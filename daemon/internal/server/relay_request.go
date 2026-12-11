@@ -619,8 +619,9 @@ func retryCurable(status int) bool {
 func (s *Server) reportCredential(ctx context.Context, candidate routing.Candidate, credentialID string, result Result) {
 	// A completion that counted no tokens is the relay's own synthetic rate
 	// limit: it says nothing about the account, and counting it would open
-	// the breaker in the middle of the short retries.
-	if result.ZeroTokens {
+	// the breaker in the middle of the short retries. A send that never left
+	// this machine's network says nothing about the account either.
+	if result.ZeroTokens || result.LocalNetwork {
 		return
 	}
 	err := s.opts.Relay.Report(ctx, Outcome{

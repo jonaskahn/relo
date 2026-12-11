@@ -221,6 +221,21 @@ func TestExecuteFailures(t *testing.T) {
 		}
 	})
 
+	t.Run("a failed lookup is a local network failure, a refused connection is not", func(t *testing.T) {
+		origin := newUpstream(t, upstreamOptions{fixture: "openai/chat_nonstreaming.json"})
+		refused := origin.URL
+		origin.Close()
+		for address, local := range map[string]bool{"http://relo-test.invalid": true, refused: false} {
+			result, err := newExecutor(t).Execute(context.Background(), completeExchange(address), httptest.NewRecorder())
+			if !errors.Is(err, upstream.ErrUpstreamFailed) || !result.TransportFailure {
+				t.Fatalf("%s: err = %v, transport = %v, want a transport failure", address, err, result.TransportFailure)
+			}
+			if result.LocalNetwork != local {
+				t.Fatalf("%s: LocalNetwork = %v, want %v", address, result.LocalNetwork, local)
+			}
+		}
+	})
+
 	t.Run("a missing credential is refused before the network", func(t *testing.T) {
 		exchange := completeExchange("https://example.invalid")
 		exchange.Options.CredentialRef = ""

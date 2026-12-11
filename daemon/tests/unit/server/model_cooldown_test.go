@@ -3,6 +3,7 @@ package server_test
 import (
 	"context"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -88,6 +89,44 @@ func TestRateLimitedModelKeepsItsConnectionServing(t *testing.T) {
 	}
 	if got := h.upstream.requestCount(); got != before+1 {
 		t.Fatalf("upstream requests = %d, want the other model asked", got)
+	}
+}
+
+// TestLocalNetworkFailureDoesNotParkTheModel pins that a send that never left
+// this machine, here a lookup that fails, is not a rate limit: once the
+// network is back the very next request is served instead of waiting out a
+// cooldown the provider never earned. A real upstream fault still parks.
+func TestLocalNetworkFailureDoesNotParkTheModel(t *testing.T) {
+	ask := func(h *harness) *httptest.ResponseRecorder {
+		return h.dataPlane(http.MethodPost, "/v1/chat/completions", dataPlaneToken,
+			strings.NewReader(`{"model":"gpt-4o","stream":true,"messages":[{"role":"user","content":"hi"}]}`))
+	}
+	setBase := func(h *harness, base string) {
+		t.Helper()
+		repo := sqlite.NewCatalogRepo(h.db)
+		row, err := repo.GetProvider(context.Background(), "openai")
+		if err != nil {
+			t.Fatalf("GetProvider() error = %v", err)
+		}
+		row.BaseURL = base
+		if err := repo.SaveProvider(context.Background(), row); err != nil {
+			t.Fatalf("SaveProvider() error = %v", err)
+		}
+	}
+
+	h := newHarness(t)
+	h.saveMockProvider()
+	setBase(h, "http://relo-test.invalid")
+	h.server = h.newServerWithCredentials(h.cfg.Server.Port, defaultEntry())
+	for attempt := 0; attempt < 3; attempt++ {
+		if response := ask(h); response.Code != http.StatusBadGateway {
+			t.Fatalf("status = %d, body = %s, want the failed lookup answered 502", response.Code, response.Body.String())
+		}
+	}
+	setBase(h, h.upstream.URL())
+	h.server = h.newServerWithCredentials(h.cfg.Server.Port, defaultEntry())
+	if response := ask(h); response.Code != http.StatusOK {
+		t.Fatalf("status = %d, body = %s, want the model served once the network is back", response.Code, response.Body.String())
 	}
 }
 

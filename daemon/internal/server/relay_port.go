@@ -190,6 +190,9 @@ type Result struct {
 	RotateWire bool
 	// TransportFailure reports a send that failed before any response arrived.
 	TransportFailure bool
+	// LocalNetwork reports a send that never left this machine's network, so
+	// the failure says nothing about the provider and cools nothing.
+	LocalNetwork bool
 	// ProxyFailure reports a proxy-issued status such as 407.
 	ProxyFailure bool
 	// ProxyID names the pool entry the attempt rode, empty when it went direct.
