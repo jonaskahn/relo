@@ -49,6 +49,7 @@
 		"tailwind-variants": "^4.0.2"
 	},
 	"overrides": {
+		"acorn": "8.18.0",
 		"@babel/parser@7": "7.29.15",
 		"@babel/types@7": "7.29.15",
 		"@sveltejs/kit": "^3.2.0"
