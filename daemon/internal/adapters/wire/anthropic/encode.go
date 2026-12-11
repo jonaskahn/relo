@@ -143,8 +143,29 @@ func newPayload(req *inference.Request, oauth bool, opts wire.CodecOpts) request
 	if len(payload.Tools) == 0 {
 		payload.ToolChoice = nil
 	}
+	if oauth {
+		markLastMessage(payload.Messages)
+	}
 	applyThinking(&payload, req, opts)
 	return payload
+}
+
+// markLastMessage puts a cache breakpoint on the last block a request ends
+// with, so the conversation so far is read from the prompt cache on the next
+// turn. A rebuilt thread carries no client breakpoints of its own. It sets the
+// default TTL: the 1h system blocks before it must not follow a shorter one.
+// One breakpoint is enough while a turn adds fewer than 20 blocks.
+func markLastMessage(messages []wireMessage) {
+	if len(messages) == 0 {
+		return
+	}
+	blocks := messages[len(messages)-1].Content
+	for i := len(blocks) - 1; i >= 0; i-- {
+		if blocks[i].Type != blockThinking {
+			blocks[i].CacheControl = &cacheControlDef{Type: "ephemeral"}
+			return
+		}
+	}
 }
 
 // encodeToolChoice renders the canonical choice the way the Messages wire names
