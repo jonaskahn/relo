@@ -23,6 +23,7 @@ func TestManualOrderStrategy(t *testing.T) {
 	}{
 		{"saved positions beat priority", []account.PoolEntry{{ID: "a", OrderPosition: 2, Priority: 100}, {ID: "b", OrderPosition: 1, Priority: -100}}, "b"},
 		{"saved accounts precede new accounts", []account.PoolEntry{{ID: "new", InsertionOrder: 1}, {ID: "saved", OrderPosition: 1, InsertionOrder: 2}}, "saved"},
+		{"unsaved candidate after saved loses", []account.PoolEntry{{ID: "saved", OrderPosition: 1, InsertionOrder: 1}, {ID: "new", InsertionOrder: 2}}, "saved"},
 		{"insertion breaks unset positions", []account.PoolEntry{{ID: "a", InsertionOrder: 2}, {ID: "z", InsertionOrder: 1}}, "z"},
 		{"equal positions keep candidate order", []account.PoolEntry{{ID: "first"}, {ID: "second"}}, "first"},
 	}
@@ -35,6 +36,22 @@ func TestManualOrderStrategy(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestSortManualOrder(t *testing.T) {
+	entries := []account.PoolEntry{
+		{ID: "b", ProviderID: "p", OrderPosition: 2, InsertionOrder: 1},
+		{ID: "a", ProviderID: "q", OrderPosition: 1, InsertionOrder: 2},
+		{ID: "c", ProviderID: "p", OrderPosition: 1, InsertionOrder: 3},
+		{ID: "d", ProviderID: "q", InsertionOrder: 4},
+	}
+	account.SortManualOrder(entries)
+	want := []string{"c", "b", "a", "d"} // provider p: c(pos1) then b(pos2); provider q: a(pos1) then d(insertion)
+	for index, e := range entries {
+		if e.ID != want[index] {
+			t.Fatalf("sorted[%d] = %s, want %s; full = %v", index, e.ID, want[index], entries)
+		}
 	}
 }
 

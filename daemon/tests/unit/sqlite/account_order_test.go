@@ -10,6 +10,22 @@ import (
 	"github.com/jonaskahn/relo/tests/testkit"
 )
 
+func TestStrategiesIncludeManualOrder(t *testing.T) {
+	got := sqlite.Strategies()
+	found := false
+	for _, name := range got {
+		if name == account.StrategyManualOrder {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("strategies = %v, want %s", got, account.StrategyManualOrder)
+	}
+	if err := sqlite.CheckStrategy(account.StrategyManualOrder); err != nil {
+		t.Fatalf("CheckStrategy(%s) = %v", account.StrategyManualOrder, err)
+	}
+}
+
 func TestAccountOrderIsAtomic(t *testing.T) {
 	db := testkit.OpenTestDB(t)
 	seedProvider(t, db, "p")
@@ -96,6 +112,33 @@ func TestAccountOrderRollsBackOnStrategyFailure(t *testing.T) {
 	}
 	if err := store.SaveAccountOrder(ctx, "p", []string{"b", "a"}); err == nil {
 		t.Fatal("want failed strategy write")
+	}
+	rows, err := store.List(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range rows {
+		if row.OrderPosition != 0 {
+			t.Fatalf("rollback left position on %s", row.ID)
+		}
+	}
+}
+
+func TestAccountOrderFailsOnCredentialWrite(t *testing.T) {
+	db := testkit.OpenTestDB(t)
+	seedProvider(t, db, "p")
+	store := sqlite.NewCredentialStore(db)
+	ctx := context.Background()
+	for _, id := range []string{"a", "b"} {
+		if err := store.Insert(ctx, account.PoolEntry{ID: id, ProviderID: "p", Kind: "api_key", Status: account.StatusActive}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := db.SQL().Exec("CREATE TRIGGER refuse_credential_write BEFORE UPDATE ON credentials BEGIN SELECT RAISE(ABORT, 'forced credential write failure'); END"); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.SaveAccountOrder(ctx, "p", []string{"b", "a"}); err == nil {
+		t.Fatal("want failed credential write")
 	}
 	rows, err := store.List(ctx)
 	if err != nil {
