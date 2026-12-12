@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-12T02:11:15Z",
-  "latest": "v0.3.7",
+  "generated": "2026-12-12T04:55:42Z",
+  "latest": "v0.3.8",
   "latest_beta": "v0.3.8-beta.220.e6900fa1",
   "install": {
     "stable": {
@@ -17,6 +17,86 @@
     }
   },
   "releases": [
+    {
+      "tag": "v0.3.8",
+      "version": "0.3.8",
+      "name": "v0.3.8 - Circle K ☕",
+      "channel": "stable",
+      "draft": false,
+      "published_at": "2026-12-12T04:55:32Z",
+      "page": "https://github.com/jonaskahn/relo/releases/tag/v0.3.8",
+      "notes": "# 🚀 v0.3.8 — 2026-12-12\r\n\r\n### ✨ Improvements\r\n\r\n- Added **Manual order** account routing with saved account positions and console reordering controls.\r\n- Claude native proxy models are mapped automatically.\r\n\r\n### 🐛 Fixes\r\n\r\n- Fixed hosted tool declarations being rejected on the Messages surface.\r\n- Restored conversation caching on rebuilt Claude subscription requests.\r\n- Local network outages no longer trigger model cooldowns.\r\n- Shutdown waits for background workers to finish.\r\n- Updated the OpenCode Zen Free fallback agent version and pinned a compatible console parser.",
+      "install": {
+        "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh -s -- --version 0.3.8",
+        "powershell": "& ([scriptblock]::Create((irm https://relo.ifelse.one/install.ps1))) -Version 0.3.8",
+        "npm": "npm i -g @jonaskahn/relo@0.3.8"
+      },
+      "files": [
+        {
+          "name": "checksums.txt",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8/checksums.txt",
+          "size": 582,
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt"
+        },
+        {
+          "name": "relo-0.3.8-darwin-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8/relo-0.3.8-darwin-amd64.tar.gz",
+          "size": 16153773,
+          "os": "macos",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-darwin-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8/relo-0.3.8-darwin-arm64.tar.gz",
+          "size": 15673560,
+          "os": "macos",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-linux-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8/relo-0.3.8-linux-amd64.tar.gz",
+          "size": 15826598,
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-linux-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8/relo-0.3.8-linux-arm64.tar.gz",
+          "size": 14976433,
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-windows-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8/relo-0.3.8-windows-amd64.tar.gz",
+          "size": 15789544,
+          "os": "windows",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.8-windows-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.8/relo-0.3.8-windows-arm64.tar.gz",
+          "size": 14824677,
+          "os": "windows",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        }
+      ]
+    },
     {
       "tag": "v0.3.8-beta.220.e6900fa1",
       "version": "0.3.8-beta.220.e6900fa1",
