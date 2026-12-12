@@ -12,6 +12,23 @@ describe('NAV_SECTIONS', () => {
 	});
 });
 
+describe('NAV_SECTIONS order', () => {
+	it('opens with the dashboard and ends with settings', () => {
+		const hrefs = NAV_SECTIONS.flatMap((section) => section.links.map((link) => link.href));
+		expect(hrefs).toEqual([
+			'/',
+			'/connections',
+			'/groups',
+			'/keys',
+			'/agent-harness',
+			'/chat',
+			'/logs',
+			'/usage',
+			'/settings'
+		]);
+	});
+});
+
 describe('isNavLinkActive', () => {
 	it('marks only the root for the dashboard', () => {
 		expect(isNavLinkActive('/', '/')).toBe(true);

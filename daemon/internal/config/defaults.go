@@ -19,7 +19,7 @@ const (
 	DefaultUITheme      = "system"
 	// The radar's default colour, kept from the accent older builds shipped
 	// as red so a fresh home looks the way it did before the 2026 board.
-	DefaultUIAccent        = "#c8102e"
+	DefaultUIAccent        = "#0071e3"
 	DefaultUpdatesURL      = "https://jonaskahn.github.io/relo/appcast.xml"
 	DefaultUpdatesDownload = "https://github.com/jonaskahn/relo/releases/latest"
 	ReloHomeEnv            = "RELO_HOME"

@@ -27,7 +27,7 @@ tag and reload keep their own jobs; **Back** returns to the grid and restores fi
    exactly one card column of the grid below and re-width with the layout control, the filter select taking the first
    third of that column and search the remaining two thirds; below 640px the search takes its own row. Pressing the
    layout control re-solves the grid with the shared morph; the page adds no motion of its own.
-4. **Grid** of connection cards (vertical default, four per wide row; horizontal, three wider). The last cell is the
+4. **Grid** of connection cards (18px gap; vertical default, four per wide row; horizontal, three wider). Cards use 20px side padding and 16px between head, account row, quota panel and footer. The last cell is the
    dashed **Add connection** tile ("Account, API key or endpoint"), which opens the add flow.
 
 An empty installation shows the empty panel: title, one line and the **Add connection** button, no grid.
@@ -43,7 +43,7 @@ Top to bottom:
 2. **Account row**: person icon and the selected account's label, then numbered 26px circles — one per account, selected
    filled `--accent`. An account needing a new sign-in marks its number warn. An account that reached its own limit marks
    its number with the ban icon in `--danger`. A connection that never needs one shows a single neutral number.
-3. **Quota panel** (`--sunken`, `--radius-panel`, padding 14) reserving four rows whether windows exist or not. Window
+3. **Quota panel** (`--sunken`, `--radius-panel`, padding 14, set apart by 16px of space and no rule) reserving four rows whether windows exist or not. Window
    rows: name 13px 500 and "4h 49m left" `.mono-data` 11.5px `--muted`; 7px bar on `--accent-100`; percentage
    `.mono-data` 12.5px 500, 38px, right-aligned. Under 90% `--accent`, 90–99% `--warn`, 100% `--danger` — with the
    status pill saying Near limit or Limit reached. Balance and Spent show label and `.mono-data` value; no reading shows
@@ -68,7 +68,7 @@ report reads, a connection's chip and its spend bucket never disagree.
 
 ## Connection pane
 
-Header: 46px logo tile, name with the curated **Open dashboard** chip beside it when the template has a known
+Header: a `--surface` card (`.section-surface`, no hover) holding the 46px logo tile, name 18px 600 with the curated **Open dashboard** chip beside it when the template has a known
 dashboard address, and (640px and up) the status word with its refresh age, e.g. `Ready (Refreshed 54
 minutes ago)`; the chip wraps below the name on a narrow pane and never appears for a custom or local connection. A
 stale quota reading shows its clock beside the status, opening Accounts. One toolbar row: **Back**

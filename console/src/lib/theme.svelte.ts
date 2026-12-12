@@ -35,9 +35,8 @@ export type PresetAccent = (typeof ACCENTS)[number];
 export type Accent = PresetAccent | HexColour;
 
 /** The colour the board's 20th slot holds before an operator has picked one:
- *  the accent older builds shipped as red, so a fresh console looks the way it
- *  did before the 2026 board. */
-export const DEFAULT_ACCENT: HexColour = '#c8102e';
+ *  Apple blue. A console that already chose an accent keeps it. */
+export const DEFAULT_ACCENT: HexColour = '#0071e3';
 
 /** Reports whether an accent name is one the picker still offers, so a choice saved before a
  *  rename, or a value no surface writes, is dropped instead of applied as a colour nothing
@@ -72,18 +71,18 @@ export function isCardLayout(value: string): value is CardLayout {
 /** The grid class one card density lays out with. */
 export function cardLayoutGrid(layout: CardLayout): string {
 	return layout === 'horizontal'
-		? 'grid gap-3 sm:grid-cols-2 xl:grid-cols-3'
-		: 'grid gap-3 sm:grid-cols-2 xl:grid-cols-4';
+		? 'grid gap-4.5 sm:grid-cols-2 xl:grid-cols-3'
+		: 'grid gap-4.5 sm:grid-cols-2 xl:grid-cols-4';
 }
 
-/** Sizes a toolbar group to one card column of cardLayoutGrid: gap 0.75rem between tracks, 2
+/** Sizes a toolbar group to one card column of cardLayoutGrid: gap 1.125rem between tracks, 2
  *  tracks at sm, 3 or 4 at xl.
  *  100% resolves against the same container as the grid, so the group always matches one card's
  *  width. */
 export function cardLayoutSlot(layout: CardLayout): string {
 	return layout === 'horizontal'
-		? 'sm:w-[calc((100%-0.75rem)/2)] xl:w-[calc((100%-2*0.75rem)/3)]'
-		: 'sm:w-[calc((100%-0.75rem)/2)] xl:w-[calc((100%-3*0.75rem)/4)]';
+		? 'sm:w-[calc((100%-1.125rem)/2)] xl:w-[calc((100%-2*1.125rem)/3)]'
+		: 'sm:w-[calc((100%-1.125rem)/2)] xl:w-[calc((100%-3*1.125rem)/4)]';
 }
 
 /** Cards fill the grid cell so a row matches the tallest card on the page. */

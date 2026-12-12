@@ -112,15 +112,15 @@
 </script>
 
 <Card
-	class="section-surface {cardLayoutCard(layout)} gap-0 py-3 transition-colors card-press {atLimit
+	class="section-surface {cardLayoutCard(layout)} gap-0 py-5 transition-colors card-press {atLimit
 		? 'card-limit'
 		: ''}"
 	onclick={(event) => {
 		if (isCardOpenClick(event)) onopen(provider.id);
 	}}
 >
-	<div class="flex min-w-0 flex-col">
-		<div class="flex items-start gap-2 px-4">
+	<div class="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+		<div class="flex items-start gap-3 px-5">
 			<span class={provider.enabled ? '' : 'opacity-60'}>
 				<ProviderLogo id={provider.template_id || provider.id} label={provider.label} />
 			</span>
@@ -132,7 +132,7 @@
 				aria-label={$t('ui.common.openCard', { values: { name: provider.label } })}
 				onclick={() => onopen(provider.id)}
 			>
-				<CardTitle class="flex min-w-0 items-center gap-1.5 text-sm">
+				<CardTitle class="flex min-w-0 items-center gap-1.5 text-[0.9375rem]">
 					<span class="min-w-0 truncate">{provider.label}</span>
 					<BillingChip {provider} hover />
 					<FreeAvailableChip {provider} />
@@ -145,7 +145,7 @@
 						</span>
 					{/if}
 				</CardTitle>
-				<CardDescription class="truncate font-mono text-xs">{provider.id}</CardDescription>
+				<CardDescription class="mt-1 truncate font-mono text-xs">{provider.id}</CardDescription>
 			</button>
 			<span
 				data-status-pill={pillName}
@@ -168,7 +168,7 @@
 		<span
 			data-account-line
 			data-selected-account={current?.label}
-			class="mt-1.5 flex h-5 min-w-0 items-center gap-1.5 px-4 text-sm font-medium"
+			class="flex h-5 min-w-0 items-center gap-1.5 px-5 text-sm font-medium"
 		>
 			<Icon name="user" size={13} class="shrink-0 text-faint" />
 			<span class="truncate">{current?.label || '\u00a0'}</span>
@@ -183,7 +183,7 @@
 			onpick={(next) => (picked = next)}
 			{onreload}
 		/>
-		<div class="mt-2 flex min-w-0 items-center gap-2 px-4 pt-3 text-xs">
+		<div class="mt-auto flex min-w-0 items-center gap-2 px-5 text-xs">
 			<span
 				class="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-accent-line"
 				aria-hidden="true"

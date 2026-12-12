@@ -39,7 +39,7 @@
 		onreload
 	}: Props = $props();
 
-	const gutter = $derived(layout === 'horizontal' ? 'px-6' : 'px-4');
+	const gutter = $derived(layout === 'horizontal' ? 'px-6' : 'px-5');
 	// More packs four narrower cards, so eight numbers stay in view. Less packs
 	// three wider cards, so ten stay in view. One more and this row scrolls.
 	const visibleDots = $derived(layout === 'horizontal' ? 10 : 8);
@@ -80,7 +80,7 @@
 	}
 </script>
 
-<div class="mt-2 flex min-h-0 flex-col border-t border-border pt-2 text-xs">
+<div class="flex min-h-0 flex-col gap-3 text-xs">
 	<div class="flex min-h-7 w-full min-w-0 shrink-0 items-center {gutter}">
 		<div
 			class="flex w-max shrink-0 items-center gap-1.5 overflow-x-auto overflow-y-hidden overscroll-x-contain"
@@ -112,7 +112,7 @@
 		</div>
 	</div>
 
-	<div class="{gutter} pt-2">
+	<div class={gutter}>
 		{#if currentNeedsSignIn && signingIn}
 			<div class="w-full">
 				<SignInPanel
@@ -127,35 +127,39 @@
 				/>
 			</div>
 		{:else}
-			<QuotaMeterRows windows={current && needsCredentials && !currentNeedsSignIn ? reported : []}>
-				{#snippet empty()}
-					{#if !needsCredentials && !currentNeedsSignIn}
-						<p
-							class="font-mono text-3xl leading-none text-muted-foreground"
-							aria-label={$t('ui.pages.providersPage.accounts.quotaUnlimited')}
-						>
-							∞
-						</p>
-					{:else if !current}
-						<p
-							class="rounded-lg border border-dashed border-border px-3 py-1.5 text-muted-foreground"
-						>
-							{$t('ui.pages.providersPage.accounts.empty')}
-						</p>
-					{:else if currentNeedsSignIn}
-						<Button type="button" size="sm" onclick={() => (signingIn = true)}>
-							<Icon name="refresh" size={14} />
-							{$t('ui.pages.providersPage.accounts.statusReauth')}
-						</Button>
-					{:else}
-						<p
-							class="rounded-lg border border-dashed border-border px-3 py-1.5 text-muted-foreground"
-						>
-							{$t('ui.pages.providersPage.accounts.quotaNone')}
-						</p>
-					{/if}
-				{/snippet}
-			</QuotaMeterRows>
+			<div class="rounded-panel bg-sunken p-3.5">
+				<QuotaMeterRows
+					windows={current && needsCredentials && !currentNeedsSignIn ? reported : []}
+				>
+					{#snippet empty()}
+						{#if !needsCredentials && !currentNeedsSignIn}
+							<p
+								class="font-mono text-3xl leading-none text-muted-foreground"
+								aria-label={$t('ui.pages.providersPage.accounts.quotaUnlimited')}
+							>
+								∞
+							</p>
+						{:else if !current}
+							<p
+								class="rounded-lg border border-dashed border-border px-3 py-1.5 text-muted-foreground"
+							>
+								{$t('ui.pages.providersPage.accounts.empty')}
+							</p>
+						{:else if currentNeedsSignIn}
+							<Button type="button" size="sm" onclick={() => (signingIn = true)}>
+								<Icon name="refresh" size={14} />
+								{$t('ui.pages.providersPage.accounts.statusReauth')}
+							</Button>
+						{:else}
+							<p
+								class="rounded-lg border border-dashed border-border px-3 py-1.5 text-muted-foreground"
+							>
+								{$t('ui.pages.providersPage.accounts.quotaNone')}
+							</p>
+						{/if}
+					{/snippet}
+				</QuotaMeterRows>
+			</div>
 		{/if}
 	</div>
 </div>

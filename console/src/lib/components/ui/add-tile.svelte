@@ -21,7 +21,7 @@
 	data-plain
 	{onclick}
 	class={cn(
-		'flex min-h-56 w-full flex-col items-center justify-center gap-3 rounded-card border-[1.5px] border-dashed border-accent-border p-5 text-center transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+		'flex min-h-60 w-full flex-col items-center justify-center gap-3 rounded-card border-[1.5px] border-dashed border-accent-border p-5 text-center transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
 		className
 	)}
 >

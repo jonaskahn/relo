@@ -120,9 +120,9 @@ describe('shared appearance', () => {
 	});
 
 	it('sizes a toolbar group to one card column of the same grid', () => {
-		expect(cardLayoutSlot('vertical')).toContain('sm:w-[calc((100%-0.75rem)/2)]');
-		expect(cardLayoutSlot('vertical')).toContain('xl:w-[calc((100%-3*0.75rem)/4)]');
-		expect(cardLayoutSlot('horizontal')).toContain('xl:w-[calc((100%-2*0.75rem)/3)]');
+		expect(cardLayoutSlot('vertical')).toContain('sm:w-[calc((100%-1.125rem)/2)]');
+		expect(cardLayoutSlot('vertical')).toContain('xl:w-[calc((100%-3*1.125rem)/4)]');
+		expect(cardLayoutSlot('horizontal')).toContain('xl:w-[calc((100%-2*1.125rem)/3)]');
 	});
 
 	it.each([

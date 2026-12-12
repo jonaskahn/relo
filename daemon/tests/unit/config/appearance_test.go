@@ -55,7 +55,7 @@ func TestAppearancePreservesOtherConfig(t *testing.T) {
 func TestAppearanceDefaultsAndInvalidValues(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.toml")
 	got, err := config.ReadAppearance(path)
-	if err != nil || got.Theme != "system" || got.Accent != "#c8102e" {
+	if err != nil || got.Theme != "system" || got.Accent != "#0071e3" {
 		t.Fatalf("default = %+v, %v", got, err)
 	}
 	bad := "magenta"

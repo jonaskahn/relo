@@ -181,7 +181,7 @@
 	<Dialog.Portal>
 		<Dialog.Overlay
 			forceMount
-			class={cn('fixed inset-0 bg-[var(--scrim)]', layerClass, chrome.overlay)}
+			class={cn('fixed inset-0 bg-[var(--scrim)] backdrop-blur-[6px]', layerClass, chrome.overlay)}
 		>
 			{#snippet child({ props, open: overlayOpen })}
 				{#if overlayOpen}

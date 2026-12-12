@@ -320,11 +320,13 @@
 </script>
 
 <div class="flex flex-col">
-	<header class="flex flex-col py-3" inert={orderSaving}>
-		<div class="flex min-w-0 items-start gap-3">
+	<header class="section-surface flat-surface mb-4 flex flex-col px-5 py-4" inert={orderSaving}>
+		<div class="flex min-w-0 items-start gap-3.5">
 			<ProviderLogo id={provider.template_id || provider.id} label={provider.label} />
 			<div class="min-w-0">
-				<h2 class="flex min-w-0 flex-wrap items-center gap-1.5 text-base font-semibold">
+				<h2
+					class="flex min-w-0 flex-wrap items-center gap-1.5 text-lg font-semibold tracking-tight"
+				>
 					<span class="truncate">{provider.label}</span>
 					<BillingChip {provider} />
 					<FreeAvailableChip {provider} />

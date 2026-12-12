@@ -45,7 +45,7 @@
 
 <header
 	class={cn(
-		'chrome sticky top-0 z-30 flex h-[60px] shrink-0 items-center gap-3 rounded-b-control px-[var(--gutter)]'
+		'chrome sticky top-0 z-30 flex h-[60px] shrink-0 items-center gap-3 px-[var(--gutter)]'
 	)}
 >
 	<Button

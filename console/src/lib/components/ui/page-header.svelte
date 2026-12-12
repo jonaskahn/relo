@@ -20,12 +20,12 @@
 <header class="page-frame flex flex-wrap items-start justify-between gap-x-6 gap-y-3 pt-8 pb-5">
 	<div class="min-w-0 space-y-2">
 		<div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-			<h1 class="page-title text-[1.875rem] leading-[1.1] font-semibold">{$t(title)}</h1>
+			<h1 class="page-title text-[2rem] leading-[1.1] font-semibold">{$t(title)}</h1>
 			{#if titleSuffix}
 				{@render titleSuffix()}
 			{/if}
 		</div>
-		<p class="max-w-[56ch] text-[0.9375rem] leading-normal text-muted-foreground max-sm:hidden">
+		<p class="max-w-[56ch] text-[0.9375rem] leading-relaxed text-muted-foreground max-sm:hidden">
 			{$t(description)}
 		</p>
 	</div>

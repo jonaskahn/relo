@@ -33,6 +33,13 @@ export function isNavLinkActive(href: string, pathname: string): boolean {
 /** The navigation catalog, in the order the rail shows it. */
 export const NAV_SECTIONS: NavSection[] = [
 	{
+		id: 'overview',
+		labelKey: '',
+		links: [
+			{ id: 'dashboard', href: '/', labelKey: 'ui.sidebar.dashboard', icon: 'layout-dashboard' }
+		]
+	},
+	{
 		id: 'connectivity',
 		labelKey: 'ui.sidebar.connectivity',
 		links: [
@@ -64,7 +71,6 @@ export const NAV_SECTIONS: NavSection[] = [
 		id: 'activity',
 		labelKey: 'ui.sidebar.activity',
 		links: [
-			{ id: 'dashboard', href: '/', labelKey: 'ui.sidebar.dashboard', icon: 'layout-dashboard' },
 			{ id: 'logs', href: '/logs', labelKey: 'ui.sidebar.logs', icon: 'list-details' },
 			{ id: 'usage', href: '/usage', labelKey: 'ui.sidebar.usage', icon: 'chart-bar' }
 		]

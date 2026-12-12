@@ -22,7 +22,7 @@
 	let { icon, labelKey, loading, pending, children, delta = null }: Props = $props();
 </script>
 
-<div class="section-surface flex min-w-0 flex-col gap-3 p-4">
+<div class="section-surface flex min-w-0 flex-col gap-3 p-5">
 	<div class="flex items-start justify-between gap-2">
 		<p class="flex min-w-0 items-center gap-1.5 text-[0.8125rem] font-medium text-muted-foreground">
 			<Icon name={icon} size={14} class="shrink-0 text-faint" />

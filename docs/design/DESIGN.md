@@ -1,8 +1,8 @@
 ---
 name: "Relo — Spatial Control Surface"
 description: "Relo design system: neutral layered surfaces, translucent chrome, one selectable accent, full borders only."
-version: "3.3"
-updated: "2026-10-27"
+version: "3.4"
+updated: "2026-12-12"
 ---
 
 # Relo design system
@@ -43,10 +43,10 @@ Check (from the repo root): `bash docs/design/specs/tools/check-design.sh consol
 | Border: standard / strong / selected   | `--line` / `--line-strong` / `--accent-border`                          |
 | Accent: fill / soft fill / ink / ring  | `--accent` / `--accent-50` / `--accent-ink` / `--accent-100`            |
 | Semantic                               | `--ok` `--warn` `--danger`                                              |
-| Radius                                 | control 10px, panel 12px, card 16px, popover 18px, pill full            |
+| Radius                                 | control 10px, panel 12px, card 18px, popover 18px, pill full            |
 | Control height                         | `--control-h` 38px (44px coarse), `--control-h-sm` 32px                 |
 | Type                                   | system-ui; data in `.mono-data`; page 15px, controls 14px, minimum 12px |
-| Layout                                 | gutter 28px, grid gap 18px, card padding 18px, max width 1360px         |
+| Layout                                 | gutter 28px, grid gap 18px, card padding 20px, max width 1360px         |
 
 ## Where to look
 

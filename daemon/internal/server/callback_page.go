@@ -159,13 +159,13 @@ var callbackDocument = `<!doctype html>
 :root {
   color-scheme: light dark;
   --canvas: #f5f5f7; --surface: #fff; --raised: #fff; --sunken: #f5f5f7;
-  --ink: #17171c; --muted: #6b6b78; --faint: #858592;
+  --ink: #1d1d1f; --muted: #6b6b78; --faint: #858592;
   --line: rgb(0 0 0/.09); --line-strong: rgb(0 0 0/.16);
   --shadow: rgb(20 20 40/.10); --shadow-1: 0 1px 2px rgb(20 20 30/.04);
-  --ok: #19774e; --warn: #9b5800; --danger: #bd342a;
+  --ok: #248a3d; --warn: #9b5800; --danger: #d70015;
   --ok-bg: color-mix(in srgb, var(--ok) 12%, var(--surface));
   --danger-bg: color-mix(in srgb, var(--danger) 12%, var(--surface));
-  --accent-base: #c8102e; --on-accent: #fff; --shade: #000; --mixbase: var(--surface);
+  --accent-base: #0071e3; --on-accent: #fff; --shade: #000; --mixbase: var(--surface);
   --t50: 7%; --t100: 14%; --t200: 26%;
   --accent: var(--accent-base);
   --accent-50: color-mix(in oklab, var(--accent) var(--t50), var(--mixbase));

@@ -135,8 +135,8 @@
 			{#if !errored}<Topbar />{/if}
 			<main
 				class={!errored && workspace
-					? 'min-h-0 flex-1 overflow-hidden rounded-t-control bg-stage'
-					: 'flex-1 overflow-y-auto rounded-t-control bg-stage'}
+					? 'min-h-0 flex-1 overflow-hidden bg-stage'
+					: 'flex-1 overflow-y-auto bg-stage'}
 			>
 				{#if errored}
 					{@render children()}

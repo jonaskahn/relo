@@ -68,8 +68,8 @@ components only ever read tokens, never hex values.
 ## Accents (`data-accent`)
 
 The board has 20 slots: the 19 presets below, then the colour the radar picked. `data-accent` names a preset; the
-radar's slot is `custom`. `--accent-base` defaults to `#c8102e`, the accent earlier builds shipped as red, so a
-console that has chosen nothing looks unchanged.
+radar's slot is `custom`. `--accent-base` defaults to `#0071e3`, Apple blue. A console that already chose an
+accent keeps it; only a fresh install starts on blue.
 
 | id             | `--accent-base` | light `--on-accent` |
 |----------------|-----------------|---------------------|

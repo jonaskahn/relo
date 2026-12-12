@@ -33,13 +33,13 @@ const callbackStyle = `<style>
 :root {
   color-scheme: light dark;
   --canvas: #f5f5f7; --surface: #fff;
-  --ink: #17171c; --muted: #6b6b78;
+  --ink: #1d1d1f; --muted: #6b6b78;
   --line: rgb(0 0 0/.09);
   --shadow-1: 0 1px 2px rgb(20 20 30/.04);
-  --ok: #19774e; --danger: #bd342a;
+  --ok: #248a3d; --danger: #d70015;
   --ok-bg: color-mix(in srgb, var(--ok) 12%, var(--surface));
   --danger-bg: color-mix(in srgb, var(--danger) 12%, var(--surface));
-  --accent-base: #c8102e;
+  --accent-base: #0071e3;
   --accent: var(--accent-base);
 }
 /* The page renders the default accent and follows the operating system theme:
