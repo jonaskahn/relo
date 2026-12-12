@@ -82,7 +82,7 @@ purpose-drawn silhouette of the same mark, which is what the console draws.
   needs no theme-aware masking. Used for both the Cursor coding client and the Cursor
   upstream connection, which are the same brand on two surfaces.
 - `teamorouter.svg` — TeamoRouter publishes no mark on models.dev, so the glyph was taken
-  from the TeamoRouter console nav logo (`https://teamorouter.cn`, fetched 2026-09-30) and
+  from the TeamoRouter console nav logo (fetched 2026-09-30; current site: `https://teamorouter.com`) and
   saved as one `currentColor` path in the original 15×16 viewBox.
 - `orcarouter.svg` — OrcaRouter _is_ in models.dev, but what it serves there is a 42×22
   raster with no alpha channel, which a mask would reduce to a filled box and which cannot

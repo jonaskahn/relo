@@ -21,7 +21,7 @@ var dashboardURLs = map[string]string{
 	"minimax":            "https://platform.minimax.io/console/keys",
 	"minimax-cn":         "https://platform.minimaxi.com/console/keys",
 	"alibaba":            "https://bailian.console.aliyun.com/",
-	"teamorouter":        "https://teamorouter.cn/",
+	"teamorouter":        "https://teamorouter.com/",
 	"open-design":        "https://open-design.ai/cloud/dashboard",
 	"command-code":       "https://commandcode.ai/dashboard",
 	"opencode-free":      "https://opencode.ai/auth",

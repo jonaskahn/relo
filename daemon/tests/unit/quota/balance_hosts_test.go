@@ -13,7 +13,6 @@ func TestBalanceHosts(t *testing.T) {
 		match func(string) bool
 	}{
 		{"DeepSeek", "https://api.deepseek.com/v1", quota.DeepSeekHost},
-		{"TeamoRouter China", "https://api.teamorouter.cn/v1", quota.TeamoRouterHost},
 		{"TeamoRouter global", "https://api.teamorouter.com/v1", quota.TeamoRouterHost},
 		{"OrcaRouter", "https://api.orcarouter.ai/v1", quota.OrcaRouterHost},
 		{"Vercel AI Gateway", "https://ai-gateway.vercel.sh/v1", quota.VercelGatewayHost},

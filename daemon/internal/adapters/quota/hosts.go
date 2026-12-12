@@ -23,7 +23,7 @@ func DeepSeekHost(baseURL string) bool {
 
 // TeamoRouterHost reports whether baseURL is a TeamoRouter API endpoint.
 func TeamoRouterHost(baseURL string) bool {
-	return hostNamed(baseURL, "api.teamorouter.cn", "api.teamorouter.com")
+	return hostNamed(baseURL, "api.teamorouter.com")
 }
 
 // OrcaRouterHost reports whether baseURL is an OrcaRouter API endpoint.

@@ -306,7 +306,7 @@ func TestTeamoRouter(t *testing.T) {
 	if held.DefaultFormat != catalog.FormatOpenAIChat {
 		t.Errorf("default format = %q, want openai-chat", held.DefaultFormat)
 	}
-	if held.DefaultBaseURL != "https://api.teamorouter.cn/v1" {
+	if held.DefaultBaseURL != "https://api.teamorouter.com/v1" {
 		t.Errorf("default base url = %q, want the TeamoRouter v1 host", held.DefaultBaseURL)
 	}
 	if held.KeyHeader != catalog.KeyHeaderBearer {
@@ -321,8 +321,11 @@ func TestTeamoRouter(t *testing.T) {
 	if held.ModelsDevProviderID != "" {
 		t.Errorf("models.dev id = %q, want none", held.ModelsDevProviderID)
 	}
-	if held.DocURL != "https://teamorouter.cn/docs" {
+	if held.DocURL != "https://teamorouter.com/docs" {
 		t.Errorf("doc url = %q, want the TeamoRouter docs", held.DocURL)
+	}
+	if held.DashboardURL != "https://teamorouter.com/" {
+		t.Errorf("dashboard url = %q, want the TeamoRouter dashboard", held.DashboardURL)
 	}
 	if len(held.AvailableFormats) != 3 {
 		t.Fatalf("available formats = %d, want the three TeamoRouter speaks", len(held.AvailableFormats))
@@ -333,9 +336,9 @@ func TestTeamoRouter(t *testing.T) {
 		models catalog.ModelsFormat
 		base   string
 	}{
-		{catalog.FormatOpenAIChat, catalog.KeyHeaderBearer, catalog.ModelsOpenAI, "https://api.teamorouter.cn/v1"},
-		{catalog.FormatOpenAIResp, catalog.KeyHeaderBearer, catalog.ModelsOpenAI, "https://api.teamorouter.cn/v1"},
-		{catalog.FormatAnthropic, catalog.KeyHeaderXApiKey, catalog.ModelsOpenAI, "https://api.teamorouter.cn/v1"},
+		{catalog.FormatOpenAIChat, catalog.KeyHeaderBearer, catalog.ModelsOpenAI, "https://api.teamorouter.com/v1"},
+		{catalog.FormatOpenAIResp, catalog.KeyHeaderBearer, catalog.ModelsOpenAI, "https://api.teamorouter.com/v1"},
+		{catalog.FormatAnthropic, catalog.KeyHeaderXApiKey, catalog.ModelsOpenAI, "https://api.teamorouter.com/v1"},
 	}
 	for i, option := range want {
 		got := held.AvailableFormats[i]

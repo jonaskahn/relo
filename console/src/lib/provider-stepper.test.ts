@@ -487,8 +487,11 @@ describe('the add stepper', () => {
 	});
 
 	test('a format switch follows the previous option defaults', () => {
-		const chat = { default_base_url: 'https://api.teamorouter.cn/v1', key_header: 'bearer' };
-		const messages = { default_base_url: 'https://api.teamorouter.cn/v1', key_header: 'x-api-key' };
+		const chat = { default_base_url: 'https://api.teamorouter.com/v1', key_header: 'bearer' };
+		const messages = {
+			default_base_url: 'https://api.teamorouter.com/v1',
+			key_header: 'x-api-key'
+		};
 		expect(
 			followFormatDefaults(chat, messages, {
 				baseURL: chat.default_base_url,
