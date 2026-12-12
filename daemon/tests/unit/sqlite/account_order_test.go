@@ -221,13 +221,21 @@ func TestAccountOrderMigrationPreservesExistingState(t *testing.T) {
 			}
 		}
 	}
-	seedProvider(t, db, "p")
+	execLostThreadSQL(t, db, "INSERT INTO providers (id,template_id,origin,label,auth,api_format,base_url,models_source,models_format,enabled,rank,pool_strategy,created_at,updated_at) VALUES ('p','p','template','P','api_key','openai-chat','https://example.com','listing','openai',1,100,'random',1,1)")
 	execLostThreadSQL(t, db, "UPDATE providers SET pool_strategy='random' WHERE id='p'")
 	execLostThreadSQL(t, db, "INSERT INTO credentials (id,provider_id,kind,status,created_at,updated_at) VALUES ('a','p','api_key','active',1,1),('b','p','api_key','paused',1,1)")
 	execLostThreadSQL(t, db, "INSERT INTO models (provider_id,model_id,updated_at) VALUES ('p','m',1)")
 	execLostThreadSQL(t, db, "INSERT INTO credential_rosters (credential_id,source,models_count,observed_at) VALUES ('a','listing',1,1)")
 	if err := sqlite.Migrate(db); err != nil {
 		t.Fatal(err)
+	}
+	var percent int
+	var action string
+	if err := db.SQL().QueryRow("SELECT quota_switch_percent,quota_soft_limit_action FROM providers WHERE id='p'").Scan(&percent, &action); err != nil {
+		t.Fatal(err)
+	}
+	if percent != 100 || action != "continue" {
+		t.Fatalf("upgrade quota policy=%d/%s", percent, action)
 	}
 	var strategy string
 	if err := db.SQL().QueryRow("SELECT pool_strategy FROM providers WHERE id='p'").Scan(&strategy); err != nil {

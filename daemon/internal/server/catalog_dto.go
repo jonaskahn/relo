@@ -147,51 +147,54 @@ func toLoginMethodList(methods []catalog.LoginMethod) []loginMethodResponse {
 }
 
 type providerResponse struct {
-	ID                  string                 `json:"id"`
-	TemplateID          string                 `json:"template_id"`
-	Label               string                 `json:"label"`
-	DashboardURL        string                 `json:"dashboard_url"`
-	Kind                string                 `json:"kind"`
-	AvailableFormats    []formatOptionResponse `json:"available_formats"`
-	VariableDefs        []variableResponse     `json:"variable_defs"`
-	Origin              string                 `json:"origin"`
-	Auth                string                 `json:"auth"`
-	APIFormat           string                 `json:"api_format"`
-	APIFormats          []string               `json:"api_formats"`
-	KeyHeader           string                 `json:"key_header"`
-	ModelsSource        string                 `json:"models_source"`
-	ModelsFormat        string                 `json:"models_format"`
-	ModelsPerAccount    bool                   `json:"models_per_account"`
-	ModelsDevProviderID string                 `json:"modelsdev_provider_id"`
-	BaseURL             string                 `json:"base_url"`
-	DocURL              string                 `json:"doc_url"`
-	KeyEnv              []string               `json:"key_env"`
-	LoginFlows          []string               `json:"login_flows"`
-	LoginMethods        []loginMethodResponse  `json:"login_methods,omitempty"`
-	Headers             map[string]string      `json:"headers"`
-	Variables           map[string]string      `json:"variables"`
-	NeedsSetup          []string               `json:"needs_setup"`
-	Routable            bool                   `json:"routable"`
-	UnroutableReason    string                 `json:"unroutable_reason"`
-	Enabled             bool                   `json:"enabled"`
-	UseProxy            bool                   `json:"use_proxy"`
-	TimeoutSeconds      *int                   `json:"timeout_seconds"`
-	RetryAttempts       *int                   `json:"retry_attempts"`
-	SwitchOn4xx         bool                   `json:"switch_on_4xx"`
-	SwitchOn5xx         bool                   `json:"switch_on_5xx"`
-	AllowOverrides      bool                   `json:"allow_overrides"`
-	Rank                int                    `json:"rank"`
-	PoolStrategy        string                 `json:"pool_strategy"`
-	Configured          bool                   `json:"configured"`
-	LastRefreshedAtMs   *int64                 `json:"last_refreshed_at_ms,omitempty"`
-	LastRefreshError    string                 `json:"last_refresh_error,omitempty"`
-	Counts              providerCountsResponse `json:"counts"`
-	CreatedAtMs         int64                  `json:"created_at_ms"`
-	UpdatedAtMs         int64                  `json:"updated_at_ms"`
+	QuotaSwitchPercent   int                    `json:"quota_switch_percent"`
+	QuotaSoftLimitAction string                 `json:"quota_soft_limit_action"`
+	ID                   string                 `json:"id"`
+	TemplateID           string                 `json:"template_id"`
+	Label                string                 `json:"label"`
+	DashboardURL         string                 `json:"dashboard_url"`
+	Kind                 string                 `json:"kind"`
+	AvailableFormats     []formatOptionResponse `json:"available_formats"`
+	VariableDefs         []variableResponse     `json:"variable_defs"`
+	Origin               string                 `json:"origin"`
+	Auth                 string                 `json:"auth"`
+	APIFormat            string                 `json:"api_format"`
+	APIFormats           []string               `json:"api_formats"`
+	KeyHeader            string                 `json:"key_header"`
+	ModelsSource         string                 `json:"models_source"`
+	ModelsFormat         string                 `json:"models_format"`
+	ModelsPerAccount     bool                   `json:"models_per_account"`
+	ModelsDevProviderID  string                 `json:"modelsdev_provider_id"`
+	BaseURL              string                 `json:"base_url"`
+	DocURL               string                 `json:"doc_url"`
+	KeyEnv               []string               `json:"key_env"`
+	LoginFlows           []string               `json:"login_flows"`
+	LoginMethods         []loginMethodResponse  `json:"login_methods,omitempty"`
+	Headers              map[string]string      `json:"headers"`
+	Variables            map[string]string      `json:"variables"`
+	NeedsSetup           []string               `json:"needs_setup"`
+	Routable             bool                   `json:"routable"`
+	UnroutableReason     string                 `json:"unroutable_reason"`
+	Enabled              bool                   `json:"enabled"`
+	UseProxy             bool                   `json:"use_proxy"`
+	TimeoutSeconds       *int                   `json:"timeout_seconds"`
+	RetryAttempts        *int                   `json:"retry_attempts"`
+	SwitchOn4xx          bool                   `json:"switch_on_4xx"`
+	SwitchOn5xx          bool                   `json:"switch_on_5xx"`
+	AllowOverrides       bool                   `json:"allow_overrides"`
+	Rank                 int                    `json:"rank"`
+	PoolStrategy         string                 `json:"pool_strategy"`
+	Configured           bool                   `json:"configured"`
+	LastRefreshedAtMs    *int64                 `json:"last_refreshed_at_ms,omitempty"`
+	LastRefreshError     string                 `json:"last_refresh_error,omitempty"`
+	Counts               providerCountsResponse `json:"counts"`
+	CreatedAtMs          int64                  `json:"created_at_ms"`
+	UpdatedAtMs          int64                  `json:"updated_at_ms"`
 }
 
 func toProviderResponse(provider appcatalog.Provider) providerResponse {
 	return providerResponse{
+		QuotaSwitchPercent: provider.QuotaSwitchPercent, QuotaSoftLimitAction: provider.QuotaSoftLimitAction,
 		ID: provider.ID, TemplateID: provider.TemplateID, Label: provider.Label,
 		DashboardURL: provider.DashboardURL,
 		Kind:         provider.Kind, AvailableFormats: toFormatOptionList(provider.AvailableFormats),

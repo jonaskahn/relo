@@ -836,7 +836,20 @@
           "toolCutoffHint": "先保留用戶端原生的工具，再排入程式碼工具，剩下的名額就用這段對話固定的隨機選擇補滿。",
           "modelPrefixesLabel": "模型系列",
           "modelPrefixesHint": "清單會保留的前綴，以逗號分隔，例如 claude、gemini。",
-          "strategyManualOrder": "手動順序"
+          "strategyManualOrder": "手動順序",
+          "quotaTitle": "小時配額軟上限",
+          "quotaDefault": "100% — 維持目前行為",
+          "quotaAction": "所有可用帳戶達到軟上限時",
+          "quotaContinue": "自動繼續",
+          "quotaStop": "自動停止",
+          "quotaHint": "達到此小時用量百分比時切換帳戶。沒有小時配額資料的帳戶仍可使用。",
+          "quotaActionHint": "繼續將沿用目前帳戶策略；停止將略過此連線並允許切換到其他路由連線。",
+          "quotaAccounts": "請至少連接兩個帳戶以啟用自動切換。",
+          "quotaUndetected": "未偵測到小時帳戶配額，將維持目前路由行為。",
+          "quotaLoading": "正在載入帳戶配額…",
+          "quotaFailed": "無法載入帳戶資訊，請重新整理連線後重試。",
+          "quotaSummary": "在已回報小時配額的 {percent}% 處切換。所有可用帳戶達到後{action}。",
+          "quotaReached": "已達到小時配額軟上限"
         },
         "add": {
           "title": "新增連線",

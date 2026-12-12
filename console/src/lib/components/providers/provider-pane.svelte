@@ -36,6 +36,8 @@
 		provider: Provider;
 		formats: TemplateFormatOption[];
 		windows?: QuotaWindow[];
+		quotaLoading?: boolean;
+		quotaFailed?: boolean;
 		tab?: string;
 		// version is the page's update counter: the pane reads its models again
 		// whenever an update ran, because a price or a name can change without
@@ -56,6 +58,8 @@
 
 	let {
 		provider,
+		quotaLoading = false,
+		quotaFailed = false,
 		formats,
 		windows = [],
 		tab = 'models',
@@ -617,7 +621,15 @@
 
 		<Tabs.Content value="settings" class="tab-panel flex flex-col outline-none">
 			{#key provider}
-				<SettingsTab {provider} allFormats={formats} {onchanged} onmodelschanged={reloadModels} />
+				<SettingsTab
+					{provider}
+					{windows}
+					quotaLoading={accountsLoading || quotaLoading}
+					quotaFailed={Boolean(accountsFailed) || quotaFailed}
+					allFormats={formats}
+					{onchanged}
+					onmodelschanged={reloadModels}
+				/>
 			{/key}
 		</Tabs.Content>
 	</Tabs.Root>

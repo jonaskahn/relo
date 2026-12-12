@@ -12,6 +12,7 @@ func restoreManualOrders(models *catalog.Catalog, pools *account.Manager) {
 		return
 	}
 	for _, provider := range snapshot.Providers {
+		pools.GetPool(provider.ID).SetQuotaPolicy(provider.QuotaSwitchPercent, provider.QuotaSoftLimitAction)
 		if provider.PoolStrategy == account.StrategyManualOrder {
 			pools.GetPool(provider.ID).SetStrategy(&account.ManualOrderStrategy{})
 		}

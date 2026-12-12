@@ -86,13 +86,16 @@ type Provider struct {
 	Enabled             bool
 	Rank                int
 	PoolStrategy        string
-	LastRefreshedAtMs   *int64
-	LastRefreshError    string
-	Routable            bool
-	UnroutableReason    string
-	Configured          bool
-	CreatedAtMs         int64
-	UpdatedAtMs         int64
+	// QuotaSwitchPercent and QuotaSoftLimitAction control hourly allowance switching.
+	QuotaSwitchPercent   int
+	QuotaSoftLimitAction string
+	LastRefreshedAtMs    *int64
+	LastRefreshError     string
+	Routable             bool
+	UnroutableReason     string
+	Configured           bool
+	CreatedAtMs          int64
+	UpdatedAtMs          int64
 	// UseProxy sends this connection through the proxy configured in Settings.
 	UseProxy bool
 	// FreeOnly marks a connection that serves only models costing nothing.
@@ -748,11 +751,12 @@ func providerIdentity(row ConnectionRecord) Provider {
 		Enabled:             row.Enabled,
 		Rank:                row.Rank,
 		PoolStrategy:        row.PoolStrategy,
-		LastRefreshedAtMs:   row.LastRefreshedAtMs,
-		LastRefreshError:    row.LastRefreshError,
-		Variables:           row.Variables,
-		AllowOverrides:      row.AllowOverrides,
-		FreeOnly:            row.FreeOnly,
+		QuotaSwitchPercent:  row.QuotaSwitchPercent, QuotaSoftLimitAction: row.QuotaSoftLimitAction,
+		LastRefreshedAtMs: row.LastRefreshedAtMs,
+		LastRefreshError:  row.LastRefreshError,
+		Variables:         row.Variables,
+		AllowOverrides:    row.AllowOverrides,
+		FreeOnly:          row.FreeOnly,
 	}
 }
 

@@ -836,7 +836,20 @@
           "toolCutoffHint": "Mengutamakan alat asli klien, lalu alat kode, lalu mengisi sisa slot dengan pilihan acak yang stabil untuk percakapan ini.",
           "modelPrefixesLabel": "Keluarga model",
           "modelPrefixesHint": "Awalan yang dipisah koma dan dipertahankan daftar, misalnya claude, gemini.",
-          "strategyManualOrder": "Urutan manual"
+          "strategyManualOrder": "Urutan manual",
+          "quotaTitle": "Batas lunak kuota per jam",
+          "quotaDefault": "100% — perilaku saat ini",
+          "quotaAction": "Saat semua akun yang memenuhi syarat mencapai batas",
+          "quotaContinue": "Lanjut otomatis",
+          "quotaStop": "Hentikan otomatis",
+          "quotaHint": "Beralih pada persentase penggunaan per jam ini. Akun tanpa data kuota tetap dapat digunakan.",
+          "quotaActionHint": "Lanjut mempertahankan strategi akun; berhenti melewati koneksi ini dan mengizinkan rute lain.",
+          "quotaAccounts": "Hubungkan setidaknya dua akun untuk beralih otomatis.",
+          "quotaUndetected": "Kuota per jam tidak terdeteksi. Perutean saat ini tetap digunakan.",
+          "quotaLoading": "Memuat kuota akun…",
+          "quotaFailed": "Informasi akun tidak dapat dimuat. Segarkan koneksi untuk mencoba lagi.",
+          "quotaSummary": "Beralih pada {percent}% kuota per jam yang dilaporkan. {action} saat semua akun yang memenuhi syarat mencapainya.",
+          "quotaReached": "Batas lunak per jam tercapai"
         },
         "add": {
           "title": "Tambah koneksi",

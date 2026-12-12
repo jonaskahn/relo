@@ -3,6 +3,8 @@
 	import { t } from 'svelte-i18n';
 	import Icon from '$lib/components/ui/icon.svelte';
 	import { api } from '$lib/api';
+	import { hourlyAllowance } from '$lib/provider-quota';
+	import type { QuotaWindow } from '$lib/types';
 	import { followFormatDefaults } from '$lib/provider-stepper';
 	import {
 		CALL_WAIT_PRESETS,
@@ -36,12 +38,37 @@
 
 	interface Props {
 		provider: Provider;
+		windows?: QuotaWindow[];
+		quotaLoading?: boolean;
+		quotaFailed?: boolean;
 		allFormats: TemplateFormatOption[];
 		onchanged: (updated: Provider) => void;
 		onmodelschanged?: () => void;
 	}
 
-	let { provider, allFormats, onchanged, onmodelschanged }: Props = $props();
+	let {
+		provider,
+		allFormats,
+		onchanged,
+		onmodelschanged,
+		windows = [],
+		quotaLoading = false,
+		quotaFailed = false
+	}: Props = $props();
+	const quotaUnavailable = $derived(
+		quotaLoading || quotaFailed || provider.counts.accounts < 2 || !windows.some(hourlyAllowance)
+	);
+	const quotaHint = $derived(
+		quotaLoading
+			? 'quotaLoading'
+			: quotaFailed
+				? 'quotaFailed'
+				: provider.counts.accounts < 2
+					? 'quotaAccounts'
+					: !windows.some(hourlyAllowance)
+						? 'quotaUndetected'
+						: 'quotaHint'
+	);
 
 	const strategies = ['least-loaded', 'manual-order', 'round-robin', 'random'] as const;
 
@@ -208,6 +235,8 @@
 			enabled: current.enabled,
 			rank: Number(current.rank),
 			pool_strategy: current.poolStrategy,
+			quota_switch_percent: Number(current.quotaSwitchPercent),
+			quota_soft_limit_action: current.quotaSoftLimitAction,
 			use_proxy: current.useProxy,
 			timeout_seconds: current.timeoutSeconds,
 			retry_attempts: current.retryAttempts,
@@ -280,6 +309,51 @@
 						}))}
 					/>
 				</Field>
+
+				<Field
+					id="settings-quota-percent"
+					label={$t('ui.pages.providersPage.settings.quotaTitle')}
+					hint={$t('ui.pages.providersPage.settings.' + quotaHint)}
+				>
+					<Select
+						id="settings-quota-percent"
+						bind:value={draft.quotaSwitchPercent}
+						disabled={saving || quotaUnavailable}
+						options={[60, 75, 80, 90, 95, 100].map((value) => ({
+							value: String(value),
+							label:
+								value === 100 ? $t('ui.pages.providersPage.settings.quotaDefault') : value + '%'
+						}))}
+					/>
+				</Field>
+				<Field
+					id="settings-quota-action"
+					label={$t('ui.pages.providersPage.settings.quotaAction')}
+					hint={$t('ui.pages.providersPage.settings.quotaActionHint')}
+				>
+					<Select
+						id="settings-quota-action"
+						bind:value={draft.quotaSoftLimitAction}
+						disabled={saving || quotaUnavailable || draft.quotaSwitchPercent === '100'}
+						options={[
+							{ value: 'continue', label: $t('ui.pages.providersPage.settings.quotaContinue') },
+							{ value: 'stop', label: $t('ui.pages.providersPage.settings.quotaStop') }
+						]}
+					/>
+				</Field>
+				{#if !quotaUnavailable && draft.quotaSwitchPercent !== '100'}
+					<p role="status" class="text-sm text-muted-foreground">
+						{$t('ui.pages.providersPage.settings.quotaSummary', {
+							values: {
+								percent: draft.quotaSwitchPercent,
+								action: $t(
+									'ui.pages.providersPage.settings.' +
+										(draft.quotaSoftLimitAction === 'stop' ? 'quotaStop' : 'quotaContinue')
+								)
+							}
+						})}
+					</p>
+				{/if}
 				<FieldSwitch
 					id="settings-switch-on-4xx"
 					bind:checked={draft.switchOn4xx}

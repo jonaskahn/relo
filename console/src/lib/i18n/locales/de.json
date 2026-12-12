@@ -836,7 +836,20 @@
           "toolCutoffHint": "Behält zuerst die nativen Tools des Clients, dann Code-Tools, und füllt die restlichen Plätze mit einer für dieses Gespräch stabilen Zufallsauswahl.",
           "modelPrefixesLabel": "Modellfamilien",
           "modelPrefixesHint": "Kommagetrennte Präfixe, die die Liste behält, z. B. claude, gemini.",
-          "strategyManualOrder": "Manuelle Reihenfolge"
+          "strategyManualOrder": "Manuelle Reihenfolge",
+          "quotaTitle": "Weiche Grenze für Stundenkontingent",
+          "quotaDefault": "100% — bisheriges Verhalten",
+          "quotaAction": "Wenn alle geeigneten Konten die weiche Grenze erreichen",
+          "quotaContinue": "Automatisch fortfahren",
+          "quotaStop": "Automatisch stoppen",
+          "quotaHint": "Bei diesem gemeldeten Stundenverbrauch wechseln. Konten ohne Stundendaten bleiben nutzbar.",
+          "quotaActionHint": "Fortfahren nutzt die bisherige Kontostrategie; Stoppen überspringt diese Verbindung zugunsten der nächsten Route.",
+          "quotaAccounts": "Mindestens zwei Konten verbinden, um automatisch zu wechseln.",
+          "quotaUndetected": "Kein Stundenkontingent erkannt. Das Routing bleibt unverändert.",
+          "quotaLoading": "Kontingentdaten werden geladen…",
+          "quotaFailed": "Kontodaten konnten nicht geladen werden. Verbindung aktualisieren und erneut versuchen.",
+          "quotaSummary": "Wechsel bei {percent}% des gemeldeten Stundenkontingents. {action}, wenn alle geeigneten Konten diesen Wert erreichen.",
+          "quotaReached": "Weiche Stundengrenze erreicht"
         },
         "add": {
           "title": "Verbindung hinzufügen",

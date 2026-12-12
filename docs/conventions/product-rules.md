@@ -224,3 +224,16 @@ and unknown categories never count. Provider and listing marks are persisted as
 explicit zero token rates, so availability survives a reload without a schema
 change. The add picker and Connections page may filter by free availability; the
 two keyless lanes are the only single-instance connections.
+
+**Hourly quota switching is opt-in per connection.** The default 100 percent
+keeps existing behavior. With two or more connected accounts, lower presets
+(60, 75, 80, 90, 95) exclude accounts at or above the reported hourly allowance
+threshold before retry preference, conversation pins, stickiness, or strategy.
+Only account allowances with known periods shorter than 24 hours count; money,
+sub-pools, ended periods, and daily or longer periods do not. Unknown quota stays
+eligible, and last-good readings survive probe failures until their period ends.
+Auto-continue relaxes the soft restriction only when every otherwise eligible
+account reaches it. Auto-stop skips the connection and allows route fallback;
+it never pauses accounts or creates failure cooldowns. Policy choices live with
+connection records and take effect without restart. Reported quota is observational,
+not a guaranteed usage cap: concurrent traffic and delayed observations may overshoot.

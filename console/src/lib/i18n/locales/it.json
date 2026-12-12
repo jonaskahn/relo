@@ -836,7 +836,20 @@
           "toolCutoffHint": "Tiene prima gli strumenti nativi del client, poi quelli per il codice, e riempie i posti rimanenti con una scelta casuale stabile per questa conversazione.",
           "modelPrefixesLabel": "Famiglie di modelli",
           "modelPrefixesHint": "Prefissi separati da virgole che l’elenco tiene, ad es. claude, gemini.",
-          "strategyManualOrder": "Ordine manuale"
+          "strategyManualOrder": "Ordine manuale",
+          "quotaTitle": "Soglia flessibile della quota oraria",
+          "quotaDefault": "100% — comportamento attuale",
+          "quotaAction": "Quando tutti gli account idonei raggiungono la soglia",
+          "quotaContinue": "Continua automaticamente",
+          "quotaStop": "Interrompi automaticamente",
+          "quotaHint": "Cambia a questa percentuale di utilizzo orario dichiarato. Gli account senza dati restano disponibili.",
+          "quotaActionHint": "Continuare mantiene la strategia attuale; interrompere salta la connessione e consente un percorso alternativo.",
+          "quotaAccounts": "Collega almeno due account per il cambio automatico.",
+          "quotaUndetected": "Nessuna quota oraria rilevata. L’instradamento resta invariato.",
+          "quotaLoading": "Caricamento delle quote degli account…",
+          "quotaFailed": "Impossibile caricare gli account. Aggiorna la connessione per riprovare.",
+          "quotaSummary": "Cambio al {percent}% della quota oraria dichiarata. {action} quando tutti gli account idonei raggiungono la soglia.",
+          "quotaReached": "Soglia oraria flessibile raggiunta"
         },
         "add": {
           "title": "Aggiungi connessione",

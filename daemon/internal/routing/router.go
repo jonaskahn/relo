@@ -187,7 +187,20 @@ func (r *Router) Plan(ctx context.Context, request Request) (Plan, error) {
 // counter, a pin, or a random draw, so a surface can explain routing without
 // changing it.
 func (r *Router) Preview(ctx context.Context, request Request) (Plan, error) {
-	return r.resolve(ctx, request, true)
+	plan, err := r.resolve(ctx, request, true)
+	if r.pools != nil {
+		kept := make([]Candidate, 0, len(plan.Candidates))
+		for _, candidate := range plan.Candidates {
+			if refusal := r.pools.GetPool(candidate.ProviderID).QuotaRefusal([]string{candidate.ModelID, candidate.Model.UpstreamID}); refusal != nil {
+				plan.Skipped = append(plan.Skipped, Skipped{ProviderID: candidate.ProviderID, ModelID: candidate.ModelID, Reason: refusal.Error()})
+			} else {
+				kept = append(kept, candidate)
+			}
+		}
+		plan.Candidates = kept
+	}
+
+	return plan, err
 }
 
 func (r *Router) resolve(ctx context.Context, request Request, preview bool) (Plan, error) {

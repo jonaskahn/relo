@@ -836,7 +836,20 @@
           "toolCutoffHint": "Garde d’abord les outils natifs du client, puis les outils de code, puis remplit les places restantes avec un choix aléatoire stable pour cette conversation.",
           "modelPrefixesLabel": "Familles de modèles",
           "modelPrefixesHint": "Préfixes séparés par des virgules que la liste garde, par ex. claude, gemini.",
-          "strategyManualOrder": "Ordre manuel"
+          "strategyManualOrder": "Ordre manuel",
+          "quotaTitle": "Seuil souple du quota horaire",
+          "quotaDefault": "100% — comportement actuel",
+          "quotaAction": "Quand tous les comptes admissibles atteignent le seuil",
+          "quotaContinue": "Continuer automatiquement",
+          "quotaStop": "Arrêter automatiquement",
+          "quotaHint": "Changer à ce pourcentage du quota horaire déclaré. Les comptes sans données restent admissibles.",
+          "quotaActionHint": "Continuer conserve la stratégie actuelle ; arrêter ignore cette connexion et permet le repli vers une autre route.",
+          "quotaAccounts": "Connectez au moins deux comptes pour activer le changement automatique.",
+          "quotaUndetected": "Aucun quota horaire détecté. Le routage actuel est conservé.",
+          "quotaLoading": "Chargement des quotas des comptes…",
+          "quotaFailed": "Impossible de charger les comptes. Actualisez la connexion pour réessayer.",
+          "quotaSummary": "Changement à {percent}% du quota horaire déclaré. {action} lorsque tous les comptes admissibles atteignent ce seuil.",
+          "quotaReached": "Seuil horaire souple atteint"
         },
         "add": {
           "title": "Ajouter une connexion",

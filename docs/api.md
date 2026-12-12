@@ -122,3 +122,20 @@ error returns 404 not_found; a nonnumeric ID returns 400 bad_request.
 The response is Cache-Control: no-store. The console copies and downloads the
 exchange locally; only a short summary goes into a GitHub issue URL. The user
 reviews and pastes or attaches the exchange; Relo never submits it.
+
+### Hourly quota account switching
+
+Connection reads include quota_switch_percent (60, 75, 80, 90, 95 or 100)
+and quota_soft_limit_action (continue or stop). PATCH /api/v1/connections/{id}
+accepts either field independently; omission preserves the stored choice, while
+null and unsupported values are rejected. Defaults are 100 and continue. These
+are connection records in SQLite, not startup settings.
+
+100 preserves existing selection. Lower thresholds filter accounts using the
+fullest live, non-monetary, non-sub-pool allowance with a known duration shorter
+than 24 hours. At least two connected accounts are required. Missing hourly data
+remains eligible. Continue relaxes the soft filter when all otherwise eligible
+accounts reach it; stop skips the connection without failing or cooling accounts.
+A direct refusal is HTTP 429 quota_soft_limit_reached (Messages uses
+rate_limit_error); routes may fall back and retain their route-exhaustion envelope.
+No retry time is promised. In-flight requests are not cancelled.

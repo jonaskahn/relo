@@ -142,3 +142,30 @@ it('shows named keyboard controls and numbered positions in the saved order', ()
 	);
 	expect(html).not.toContain('>Save order<');
 });
+
+it('labels a soft-limited account separately from real exhaustion', () => {
+	const html = render(AccountsTab, {
+		props: {
+			provider: providerOf({ quota_switch_percent: 80, quota_soft_limit_action: 'stop' }),
+			accounts: [accountOf({ id: 'a' }), accountOf({ id: 'b' })],
+			windows: [
+				{
+					credential_id: 'a',
+					connection_id: 'p',
+					label: 'A',
+					window: '5h',
+					window_seconds: 18000,
+					used_percent: 85,
+					reset_at_ms: Date.now() + 3600000,
+					source: 'probe',
+					observed_at_ms: 0,
+					stale: false
+				}
+			],
+			onreload: () => {},
+			onremoved: () => {}
+		}
+	}).body;
+	expect(html).toContain('Hourly soft limit reached');
+	expect(html).toContain('85');
+});

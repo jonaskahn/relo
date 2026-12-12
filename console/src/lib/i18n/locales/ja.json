@@ -836,7 +836,20 @@
           "toolCutoffHint": "クライアント本来のツールを先に、次にコードツールを残し、残りの枠はこの会話で変わらないランダムな順で埋めます。",
           "modelPrefixesLabel": "モデルファミリー",
           "modelPrefixesHint": "残すモデルのプレフィックスをカンマ区切りで指定します（例: claude, gemini）。",
-          "strategyManualOrder": "手動順序"
+          "strategyManualOrder": "手動順序",
+          "quotaTitle": "時間枠クォータのソフト上限",
+          "quotaDefault": "100% — 現在の動作を維持",
+          "quotaAction": "対象の全アカウントがソフト上限に達した場合",
+          "quotaContinue": "自動継続",
+          "quotaStop": "自動停止",
+          "quotaHint": "報告された時間枠の使用率がこの値に達したら切り替えます。データのないアカウントは引き続き使用できます。",
+          "quotaActionHint": "継続は現在の選択方式を維持します。停止はこの接続をスキップし、別のルートへの切り替えを許可します。",
+          "quotaAccounts": "自動切り替えには2つ以上のアカウントを接続してください。",
+          "quotaUndetected": "時間枠のクォータは未検出です。現在のルーティングを維持します。",
+          "quotaLoading": "アカウントのクォータを読み込み中…",
+          "quotaFailed": "アカウント情報を取得できません。接続を更新して再試行してください。",
+          "quotaSummary": "報告された時間枠クォータの{percent}%で切り替えます。対象の全アカウントが達したら{action}。",
+          "quotaReached": "時間枠のソフト上限に到達"
         },
         "add": {
           "title": "接続を追加",

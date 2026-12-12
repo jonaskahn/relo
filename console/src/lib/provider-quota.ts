@@ -212,3 +212,26 @@ export function selectedAccount(accounts: Account[], index: number): Account | n
 	if (index < 0 || index >= accounts.length) return accounts[0];
 	return accounts[index];
 }
+
+/** Reports whether a reading identifies an hourly allowance, even after its period rolls. */
+export function hourlyAllowance(window: QuotaWindow): boolean {
+	const seconds = window.window_seconds || (window.window === '5h' ? 18000 : 0);
+	return (
+		!window.sub && window.amount === undefined && !window.currency && seconds > 0 && seconds < 86400
+	);
+}
+
+/** Returns the live hourly usage that controls automatic account switching, or null if unknown. */
+export function hourlyUsage(windows: readonly QuotaWindow[]): number | null {
+	let used: number | null = null;
+	for (const window of windows) {
+		if (
+			!hourlyAllowance(window) ||
+			window.rolled ||
+			(window.reset_at_ms > 0 && window.reset_at_ms <= Date.now())
+		)
+			continue;
+		used = Math.max(used ?? window.used_percent, window.used_percent);
+	}
+	return used;
+}

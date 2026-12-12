@@ -19,7 +19,7 @@
 # so leaving one unmeasured stays a visible decision.
 internal/access	tests/unit/access/...
 internal/account	tests/unit/account/...
-internal/activity	tests/unit/activity/...,tests/unit/sqlite/...,tests/unit/service/...	89
+internal/activity	internal/activity/...,tests/unit/activity/...,tests/unit/sqlite/...,tests/unit/service/...	89
 internal/adapters/awsauth	internal/adapters/awsauth/...	80
 internal/adapters/gcpauth	internal/adapters/gcpauth/...	76
 internal/adapters/modelsdev	internal/adapters/modelsdev/...	55

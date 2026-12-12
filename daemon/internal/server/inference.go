@@ -549,6 +549,20 @@ type failedAttempt struct {
 // nolint:funlen
 func (d *sendDriver) handleAttemptFailure(failed failedAttempt, err error) walkAction {
 	d.last = err
+	if errors.Is(err, account.ErrQuotaSoftLimit) {
+		d.walked--
+		failed.walk.marked = true
+		if !failed.lastCandidate {
+			return walkNextMember
+		}
+		if d.plan.Kind == routing.KindGroup {
+			d.s.writeGroupExhausted(d, fmt.Errorf("%w: %v", d.groupExhausted(), err))
+		} else {
+			d.s.failInference(d.w, d.r, err, d.anthropic)
+		}
+		d.s.record(context.WithoutCancel(d.r.Context()), d.outcome, Result{Status: http.StatusTooManyRequests})
+		return walkAnswered
+	}
 	d.rememberLimitWait(failed.result)
 	d.rotateWire(failed)
 	if d.refuseAllCooling(err) {
@@ -1233,6 +1247,10 @@ func anthropicContextMessage(cause error) string {
 // writeAnthropicRefusal writes the document a Claude client reads, naming the
 // condition when Relo knows it so the client can act on it.
 func (s *Server) writeAnthropicRefusal(w http.ResponseWriter, status int, cause error) {
+	if errors.Is(cause, account.ErrQuotaSoftLimit) {
+		s.writeAnthropicDocument(w, status, "rate_limit_error", cause.Error())
+		return
+	}
 	if errors.Is(cause, errContextLimitExceeded) {
 		s.writeAnthropicDocument(w, status, anthropicRefusalCode, anthropicContextMessage(cause))
 		return
@@ -1283,6 +1301,8 @@ func (e *skipFailure) Error() string {
 
 func failureStatus(cause error) int {
 	switch {
+	case errors.Is(cause, account.ErrQuotaSoftLimit):
+		return http.StatusTooManyRequests
 	case errors.Is(cause, appcatalog.ErrFreeConnectionsDisabled):
 		return http.StatusForbidden
 	case errors.Is(cause, inference.ErrUnknownEffort):
@@ -1302,6 +1322,8 @@ func failureStatus(cause error) int {
 
 func failureCode(cause error) string {
 	switch {
+	case errors.Is(cause, account.ErrQuotaSoftLimit):
+		return "quota_soft_limit_reached"
 	case errors.Is(cause, appcatalog.ErrFreeConnectionsDisabled):
 		return "free_connections_disabled"
 	case errors.Is(cause, inference.ErrUnknownEffort):

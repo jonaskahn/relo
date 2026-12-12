@@ -11,9 +11,11 @@ import (
 
 // Options tunes one pool.
 type Options struct {
-	Strategy PoolStrategy
-	Clock    clock.Clock
-	Pins     *PinCache
+	// HourlyQuota reports observed hourly usage independently of the strategy.
+	HourlyQuota func(string) (float64, bool)
+	Strategy    PoolStrategy
+	Clock       clock.Clock
+	Pins        *PinCache
 	// Models answers which models one credential can serve, so a request is
 	// never sent to an account whose own entitlement does not hold it. A nil
 	// access keeps every credential eligible for every model.
@@ -26,16 +28,19 @@ type Options struct {
 
 // Pool holds the credentials one provider can use.
 type Pool struct {
-	mu         sync.RWMutex
-	providerID string
-	entries    []PoolEntry
-	strategy   PoolStrategy
-	breakers   map[string]*Breaker
-	pins       *PinCache
-	models     ModelAccess
-	clock      clock.Clock
-	steps      []time.Duration
-	conn       connectionState
+	hourlyQuota  func(string) (float64, bool)
+	quotaPercent int
+	quotaAction  string
+	mu           sync.RWMutex
+	providerID   string
+	entries      []PoolEntry
+	strategy     PoolStrategy
+	breakers     map[string]*Breaker
+	pins         *PinCache
+	models       ModelAccess
+	clock        clock.Clock
+	steps        []time.Duration
+	conn         connectionState
 	// modelWaits holds the wait one model of this connection sits out, keyed
 	// by model identifier.
 	modelWaits map[string]modelState
@@ -70,14 +75,15 @@ func NewPoolWithOptions(providerID string, options Options) *Pool {
 		steps = append([]time.Duration(nil), steps...)
 	}
 	return &Pool{
-		providerID: providerID,
-		strategy:   settings.Strategy,
-		breakers:   map[string]*Breaker{},
-		pins:       settings.Pins,
-		models:     settings.Models,
-		clock:      settings.Clock,
-		steps:      steps,
-		modelWaits: map[string]modelState{},
+		providerID:  providerID,
+		hourlyQuota: settings.HourlyQuota,
+		strategy:    settings.Strategy,
+		breakers:    map[string]*Breaker{},
+		pins:        settings.Pins,
+		models:      settings.Models,
+		clock:       settings.Clock,
+		steps:       steps,
+		modelWaits:  map[string]modelState{},
 	}
 }
 
@@ -170,6 +176,9 @@ func (p *Pool) Select(ctx Selection) (PoolEntry, error) {
 			return PoolEntry{}, ErrNoModelAccount
 		}
 		return PoolEntry{}, ErrNoCredentials
+	}
+	if p.quotaPolicyActive() {
+		return p.selectQuota(servable, ctx)
 	}
 	if preferred, found := preferredEntry(servable, ctx.Prefer); found {
 		if p.Breaker(preferred.ID).IsAvailable() {

@@ -836,7 +836,20 @@
           "toolCutoffHint": "Mantém primeiro as ferramentas nativas do cliente, depois as de código, e preenche o que sobrar com uma escolha aleatória estável para esta conversa.",
           "modelPrefixesLabel": "Famílias de modelos",
           "modelPrefixesHint": "Prefixos separados por vírgula que a lista mantém, como claude, gemini.",
-          "strategyManualOrder": "Ordem manual"
+          "strategyManualOrder": "Ordem manual",
+          "quotaTitle": "Limite flexível da cota por hora",
+          "quotaDefault": "100% — comportamento atual",
+          "quotaAction": "Quando todas as contas aptas atingirem o limite",
+          "quotaContinue": "Continuar automaticamente",
+          "quotaStop": "Parar automaticamente",
+          "quotaHint": "Alternar nesta porcentagem de uso por hora informado. Contas sem dados continuam disponíveis.",
+          "quotaActionHint": "Continuar mantém a estratégia atual; parar ignora esta conexão e permite outra rota.",
+          "quotaAccounts": "Conecte pelo menos duas contas para alternar automaticamente.",
+          "quotaUndetected": "Nenhuma cota por hora detectada. O roteamento atual é mantido.",
+          "quotaLoading": "Carregando cotas das contas…",
+          "quotaFailed": "Não foi possível carregar as contas. Atualize a conexão para tentar novamente.",
+          "quotaSummary": "Alternar em {percent}% da cota por hora informada. {action} quando todas as contas aptas atingirem o limite.",
+          "quotaReached": "Limite flexível por hora atingido"
         },
         "add": {
           "title": "Adicionar conexão",

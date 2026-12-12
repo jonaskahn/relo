@@ -24,7 +24,7 @@ var (
 const providerColumns = "id, template_id, origin, label, auth, api_format, key_header, base_url, " +
 	"models_source, models_format, modelsdev_provider_id, headers, doc_url, key_env, login_flows, " +
 	"variables, enabled, rank, pool_strategy, last_refreshed_at, last_refresh_error, created_at, updated_at, use_proxy, " +
-	"timeout_seconds, retry_attempts, switch_on_4xx, switch_on_5xx, allow_overrides, free_only"
+	"timeout_seconds, retry_attempts, switch_on_4xx, switch_on_5xx, allow_overrides, free_only, quota_switch_percent, quota_soft_limit_action"
 
 const modelColumns = "provider_id, model_id, source, api_format, base_url, modelsdev_ref, " +
 	"match, enabled, available, listed_at, updated_at, upstream_model_id, cloned_from"
@@ -287,7 +287,7 @@ func scanProvider(row rowScanner) (ProviderRow, error) {
 		&p.ModelsDevProviderID, &headersStr, &p.DocURL, &keyEnvStr, &loginFlowsStr,
 		&variablesStr, &p.Enabled, &p.Rank, &p.PoolStrategy, &lastRefreshedAt,
 		&p.LastRefreshError, &p.CreatedAtMs, &p.UpdatedAtMs, &useProxy,
-		&timeoutSeconds, &retryAttempts, &switchOn4xx, &switchOn5xx, &allowOverrides, &freeOnly)
+		&timeoutSeconds, &retryAttempts, &switchOn4xx, &switchOn5xx, &allowOverrides, &freeOnly, &p.QuotaSwitchPercent, &p.QuotaSoftLimitAction)
 	if err != nil {
 		return ProviderRow{}, err
 	}

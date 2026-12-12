@@ -217,3 +217,9 @@ func (c oauthProbeRefresh) RefreshRejected(ctx context.Context, providerID, cred
 	}
 	return err
 }
+
+// HourlyQuota supplies the account policy with observed hourly allowance usage.
+func HourlyQuota(db *sqlite.DB, clk clock.Clock) func(string) (float64, bool) {
+	cache := activity.NewCache(NewQuotaStore(db), activity.CacheOptions{Clock: clk})
+	return func(id string) (float64, bool) { return cache.HourlyUsage(context.Background(), id) }
+}

@@ -80,6 +80,8 @@
 	// than failing the page, which is about connections.
 	let accounts = $state<Account[]>([]);
 	let quotaWindows = $state<QuotaWindow[]>([]);
+	let quotaLoading = $state(true);
+	let quotaFailed = $state(false);
 	let unsubscribeQuota: (() => void) | undefined;
 	// Every live response can announce a fresh reading, so the cards reload
 	// once per burst rather than once per announcement.
@@ -90,6 +92,8 @@
 	const cards = $derived(connectionCards(providers, accountsByConnection, quotaByConnection));
 
 	async function loadQuota() {
+		quotaLoading = true;
+		quotaFailed = false;
 		try {
 			const [accountList, windows] = await Promise.all([
 				api<{ items: Account[] }>('/accounts'),
@@ -98,8 +102,11 @@
 			accounts = accountList.items ?? [];
 			quotaWindows = windows.items ?? [];
 		} catch {
+			quotaFailed = true;
 			// The quota is a report about an account, so a read that fails leaves
 			// the accounts themselves untouched.
+		} finally {
+			quotaLoading = false;
 		}
 	}
 
@@ -577,6 +584,8 @@
 								provider={selected}
 								formats={formatsFor(selected)}
 								windows={quotaByConnection.get(selected.id) ?? []}
+								{quotaLoading}
+								{quotaFailed}
 								labelFilter={modelLabel}
 								{tab}
 								ontab={selectTab}

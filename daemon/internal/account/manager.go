@@ -33,9 +33,11 @@ type ModelRepository interface {
 
 // ManagerOptions tunes the pools one manager creates.
 type ManagerOptions struct {
-	Clock    clock.Clock
-	Pins     *PinCache
-	Strategy PoolStrategy
+	// HourlyQuota reports the usage of qualifying hourly account allowances.
+	HourlyQuota func(string) (float64, bool)
+	Clock       clock.Clock
+	Pins        *PinCache
+	Strategy    PoolStrategy
 	// Models is the account-level model index every pool filters through. A
 	// nil index is created, so a manager always has one.
 	Models *ModelIndex
@@ -72,7 +74,7 @@ func NewManagerWithOptions(repo CredentialRepository, secrets SecretReader, opti
 		index = NewModelIndex(options.Clock)
 	}
 	settings := Options{
-		Strategy: options.Strategy, Clock: options.Clock, Pins: options.Pins,
+		Strategy: options.Strategy, Clock: options.Clock, Pins: options.Pins, HourlyQuota: options.HourlyQuota,
 		Models: index, FailoverBackoff: append([]time.Duration(nil), options.FailoverBackoff...),
 	}
 	if settings.Clock == nil {

@@ -132,3 +132,24 @@ func (c *Cache) snapshots(credentialID string, samples []WindowSample) []Snapsho
 func monetary(snapshot Snapshot) bool {
 	return snapshot.Amount != nil || snapshot.Currency != ""
 }
+
+// HourlyUsage returns the fullest live account allowance shorter than a day.
+// Unknown durations and money are not evidence of an hourly limit.
+func (c *Cache) HourlyUsage(ctx context.Context, credentialID string) (float64, bool) {
+	windows, err := c.Windows(ctx, credentialID)
+	if err != nil {
+		return 0, false
+	}
+	var used float64
+	known := false
+	for _, window := range windows {
+		if !window.HourlyAllowance() || window.Rolled(c.clock.Now()) {
+			continue
+		}
+		if !known || window.UsedPercent > used {
+			used = window.UsedPercent
+		}
+		known = true
+	}
+	return used, known
+}

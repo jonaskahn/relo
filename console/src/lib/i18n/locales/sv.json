@@ -836,7 +836,20 @@
           "toolCutoffHint": "Behåller klientens egna verktyg först, sedan kodverktyg, och fyller resten av platserna med ett fast slumpurval för den här konversationen.",
           "modelPrefixesLabel": "Modellfamiljer",
           "modelPrefixesHint": "Kommaseparerade prefix som listan behåller, till exempel claude, gemini.",
-          "strategyManualOrder": "Manuell ordning"
+          "strategyManualOrder": "Manuell ordning",
+          "quotaTitle": "Mjuk gräns för timkvot",
+          "quotaDefault": "100% — nuvarande beteende",
+          "quotaAction": "När alla lämpliga konton når den mjuka gränsen",
+          "quotaContinue": "Fortsätt automatiskt",
+          "quotaStop": "Stoppa automatiskt",
+          "quotaHint": "Byt vid denna andel av rapporterad timförbrukning. Konton utan timdata är fortfarande tillgängliga.",
+          "quotaActionHint": "Fortsätt behåller nuvarande strategi; stopp hoppar över anslutningen och tillåter en annan rutt.",
+          "quotaAccounts": "Anslut minst två konton för automatiskt byte.",
+          "quotaUndetected": "Ingen timkvot upptäckt. Routningen förblir oförändrad.",
+          "quotaLoading": "Läser in kontokvoter…",
+          "quotaFailed": "Kontoinformation kunde inte hämtas. Uppdatera anslutningen och försök igen.",
+          "quotaSummary": "Byte vid {percent}% av rapporterad timkvot. {action} när alla lämpliga konton når gränsen.",
+          "quotaReached": "Mjuk timgräns nådd"
         },
         "add": {
           "title": "Lägg till anslutning",

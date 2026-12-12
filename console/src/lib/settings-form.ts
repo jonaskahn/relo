@@ -6,6 +6,8 @@ export interface ConnectionDraft {
 	enabled: boolean;
 	rank: string;
 	poolStrategy: string;
+	quotaSwitchPercent: string;
+	quotaSoftLimitAction: string;
 	useProxy: boolean;
 	// timeoutSeconds and retryAttempts are the connection's own provider waits;
 	// null means the connection uses the global value.
@@ -107,6 +109,8 @@ export function connectionDraft(provider: Provider): ConnectionDraft {
 		enabled: provider.enabled,
 		rank: String(provider.rank),
 		poolStrategy: provider.pool_strategy,
+		quotaSwitchPercent: String(provider.quota_switch_percent ?? 100),
+		quotaSoftLimitAction: provider.quota_soft_limit_action ?? 'continue',
 		useProxy: provider.use_proxy,
 		timeoutSeconds: provider.timeout_seconds ?? null,
 		retryAttempts: provider.retry_attempts ?? null,
@@ -128,6 +132,8 @@ export function connectionDirty(draft: ConnectionDraft, provider: Provider): boo
 		draft.enabled !== current.enabled ||
 		draft.rank !== current.rank ||
 		draft.poolStrategy !== current.poolStrategy ||
+		draft.quotaSwitchPercent !== current.quotaSwitchPercent ||
+		draft.quotaSoftLimitAction !== current.quotaSoftLimitAction ||
 		draft.useProxy !== current.useProxy ||
 		draft.timeoutSeconds !== current.timeoutSeconds ||
 		draft.retryAttempts !== current.retryAttempts ||

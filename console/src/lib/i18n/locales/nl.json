@@ -836,7 +836,20 @@
           "toolCutoffHint": "Houdt de eigen tools van de client vooraan, dan de codetools, en vult de overige plekken met een vaste willekeurige keuze voor dit gesprek.",
           "modelPrefixesLabel": "Modelfamilies",
           "modelPrefixesHint": "Door komma's gescheiden prefixes die op de lijst blijven staan, bijv. claude, gemini.",
-          "strategyManualOrder": "Handmatige volgorde"
+          "strategyManualOrder": "Handmatige volgorde",
+          "quotaTitle": "Zachte limiet voor uurquotum",
+          "quotaDefault": "100% — huidig gedrag",
+          "quotaAction": "Wanneer alle geschikte accounts de zachte limiet bereiken",
+          "quotaContinue": "Automatisch doorgaan",
+          "quotaStop": "Automatisch stoppen",
+          "quotaHint": "Wissel bij dit percentage gemeld uurverbruik. Accounts zonder uurgegevens blijven bruikbaar.",
+          "quotaActionHint": "Doorgaan behoudt de huidige strategie; stoppen slaat deze verbinding over en staat een andere route toe.",
+          "quotaAccounts": "Verbind minstens twee accounts voor automatisch wisselen.",
+          "quotaUndetected": "Geen uurquotum gedetecteerd. De routering blijft ongewijzigd.",
+          "quotaLoading": "Accountquota laden…",
+          "quotaFailed": "Accountgegevens konden niet worden geladen. Vernieuw de verbinding en probeer opnieuw.",
+          "quotaSummary": "Wisselen bij {percent}% van het gemelde uurquotum. {action} als alle geschikte accounts dit bereiken.",
+          "quotaReached": "Zachte uurlimiet bereikt"
         },
         "add": {
           "title": "Verbinding toevoegen",

@@ -282,3 +282,19 @@ order routing for new conversations, while existing eligible conversations keep 
 account. Boundary controls are disabled. Saving disables conflicting actions; a
 failure keeps the draft and shows the error. Routing settings also offer Manual order
 and retain the saved positions when another strategy is selected.
+
+### Hourly quota soft limit
+
+Connection Settings → Routing places two select fields below account strategy:
+Hourly quota soft limit (60%, 75%, 80%, 90%, 95%, 100% — current behavior) and
+When all eligible accounts reach the soft limit (Auto-continue / Auto-stop).
+Defaults preserve existing behavior. Both use the existing Save/Cancel form.
+The action select is disabled at 100% without discarding its saved choice.
+
+Controls remain visible but disabled with an explanation when fewer than two
+accounts are connected or no hourly account allowance has been detected. Loading
+and failed quota reads are distinct from unsupported quota. Unknown account quota
+remains eligible. Hourly means a known period shorter than 24 hours, not money,
+sub-pools, daily, weekly or monthly limits. Accounts reaching a custom threshold
+show “Hourly soft limit reached” separately from real quota exhaustion; quota
+meters and hard-limit health retain their actual values.

@@ -836,7 +836,20 @@
           "toolCutoffHint": "클라이언트의 기본 도구를 먼저 두고, 그다음 코드 도구를 넣은 뒤, 남은 자리는 이 대화에서 일정하게 유지되는 무작위 선택으로 채워요.",
           "modelPrefixesLabel": "모델 계열",
           "modelPrefixesHint": "목록에 남길 접두어를 쉼표로 구분해 적으세요. 예: claude, gemini.",
-          "strategyManualOrder": "수동 순서"
+          "strategyManualOrder": "수동 순서",
+          "quotaTitle": "시간 단위 할당량 소프트 한도",
+          "quotaDefault": "100% — 현재 동작 유지",
+          "quotaAction": "사용 가능한 모든 계정이 소프트 한도에 도달하면",
+          "quotaContinue": "자동 계속",
+          "quotaStop": "자동 중지",
+          "quotaHint": "보고된 시간 단위 사용량이 이 비율에 도달하면 전환합니다. 데이터가 없는 계정은 계속 사용할 수 있습니다.",
+          "quotaActionHint": "계속은 현재 계정 전략을 유지합니다. 중지는 이 연결을 건너뛰고 다른 경로를 허용합니다.",
+          "quotaAccounts": "자동 전환을 사용하려면 계정을 두 개 이상 연결하세요.",
+          "quotaUndetected": "시간 단위 할당량이 감지되지 않았습니다. 현재 라우팅을 유지합니다.",
+          "quotaLoading": "계정 할당량을 불러오는 중…",
+          "quotaFailed": "계정 정보를 불러올 수 없습니다. 연결을 새로 고친 후 다시 시도하세요.",
+          "quotaSummary": "보고된 시간 단위 할당량의 {percent}%에서 전환합니다. 모든 대상 계정이 도달하면 {action}.",
+          "quotaReached": "시간 단위 소프트 한도 도달"
         },
         "add": {
           "title": "연결 추가",

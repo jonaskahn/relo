@@ -836,7 +836,20 @@
           "toolCutoffHint": "Keeps the client's native tools first, then code tools, then fills the remaining slots with a stable random choice for this conversation.",
           "modelPrefixesLabel": "Model families",
           "modelPrefixesHint": "Comma-separated prefixes the roster keeps, e.g. claude, gemini.",
-          "strategyManualOrder": "Manual order"
+          "strategyManualOrder": "Manual order",
+          "quotaTitle": "Hourly quota soft limit",
+          "quotaDefault": "100% — current behavior",
+          "quotaAction": "When all eligible accounts reach the soft limit",
+          "quotaContinue": "Auto-continue",
+          "quotaStop": "Auto-stop",
+          "quotaHint": "Switch at this percentage of reported hourly usage. Accounts without hourly quota data remain eligible.",
+          "quotaActionHint": "Auto-continue uses the existing account strategy beyond the soft limit. Auto-stop skips this connection and allows route fallback.",
+          "quotaAccounts": "Connect at least two accounts to use automatic quota switching.",
+          "quotaUndetected": "No hourly account quota detected. This connection keeps its current routing behavior.",
+          "quotaLoading": "Loading account quota information…",
+          "quotaFailed": "Account information could not be loaded. Refresh the connection to retry.",
+          "quotaSummary": "Switching at {percent}% of reported hourly quota. {action} when all eligible accounts reach it.",
+          "quotaReached": "Hourly soft limit reached"
         },
         "add": {
           "title": "Add connection",

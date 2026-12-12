@@ -3,6 +3,7 @@ package server
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -81,16 +82,18 @@ type patchAccountRequest struct {
 }
 
 type patchProviderRequest struct {
-	Enabled      *bool             `json:"enabled"`
-	Rank         *int              `json:"rank"`
-	PoolStrategy *string           `json:"pool_strategy"`
-	BaseURL      *string           `json:"base_url"`
-	Variables    map[string]string `json:"variables"`
-	Label        *string           `json:"label"`
-	APIFormat    *string           `json:"api_format"`
-	KeyHeader    *string           `json:"key_header"`
-	Headers      map[string]string `json:"headers"`
-	UseProxy     *bool             `json:"use_proxy"`
+	QuotaSwitchPercent   appcatalog.OptionalInt `json:"quota_switch_percent"`
+	QuotaSoftLimitAction json.RawMessage        `json:"quota_soft_limit_action"`
+	Enabled              *bool                  `json:"enabled"`
+	Rank                 *int                   `json:"rank"`
+	PoolStrategy         *string                `json:"pool_strategy"`
+	BaseURL              *string                `json:"base_url"`
+	Variables            map[string]string      `json:"variables"`
+	Label                *string                `json:"label"`
+	APIFormat            *string                `json:"api_format"`
+	KeyHeader            *string                `json:"key_header"`
+	Headers              map[string]string      `json:"headers"`
+	UseProxy             *bool                  `json:"use_proxy"`
 	// TimeoutSeconds is present in the body when this connection sets its own
 	// call wait, and null when it goes back to the global value.
 	TimeoutSeconds appcatalog.OptionalInt `json:"timeout_seconds"`
@@ -317,7 +320,13 @@ func (s *Server) handlePatchProvider(w http.ResponseWriter, r *http.Request) {
 	if !s.decodeJSON(w, r, &request) {
 		return
 	}
+	action, err := request.quotaAction()
+	if err != nil {
+		writeServiceError(w, err)
+		return
+	}
 	provider, err := manager.PatchProvider(r.Context(), r.PathValue("id"), appcatalog.ProviderPatch{
+		QuotaSwitchPercent: request.QuotaSwitchPercent, QuotaSoftLimitAction: action,
 		Enabled: request.Enabled, Rank: request.Rank, PoolStrategy: request.PoolStrategy,
 		BaseURL: request.BaseURL, Variables: request.Variables,
 		Label: request.Label, APIFormat: request.APIFormat, KeyHeader: request.KeyHeader, Headers: request.Headers,
@@ -330,6 +339,17 @@ func (s *Server) handlePatchProvider(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, toProviderResponse(provider))
+}
+
+func (request patchProviderRequest) quotaAction() (*string, error) {
+	if request.QuotaSoftLimitAction == nil {
+		return nil, nil
+	}
+	var value string
+	if string(request.QuotaSoftLimitAction) == "null" || json.Unmarshal(request.QuotaSoftLimitAction, &value) != nil {
+		return nil, appcatalog.ErrInvalidCatalogRow
+	}
+	return &value, nil
 }
 
 func (s *Server) handleDeleteProvider(w http.ResponseWriter, r *http.Request) {

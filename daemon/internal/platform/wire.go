@@ -182,7 +182,7 @@ func (w *wiring) proxyURL(ctx context.Context) string {
 func newPoolManager(db *sqlite.DB, secrets secrets.SecretStore, clk clock.Clock, cfg *config.Config) *account.Manager {
 	return account.NewManagerWithOptions(sqlite.NewCredentialStore(db), secrets,
 		account.ManagerOptions{
-			Strategy: QuotaStrategy(db, clk), Clock: clk,
+			Strategy: QuotaStrategy(db, clk), Clock: clk, HourlyQuota: HourlyQuota(db, clk),
 			Models: account.NewModelIndex(clk), ModelRepo: sqlite.NewCredentialModelStore(db),
 			FailoverBackoff: failoverBackoffOf(cfg),
 		})

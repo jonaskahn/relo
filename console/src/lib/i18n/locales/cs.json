@@ -836,7 +836,20 @@
           "toolCutoffHint": "Nechá první nativní nástroje klienta, pak kódové nástroje a zbývající místa doplní stabilním náhodným výběrem pro tuto konverzaci.",
           "modelPrefixesLabel": "Modelové rodiny",
           "modelPrefixesHint": "Předpony oddělené čárkou, které soupis drží, např. claude, gemini.",
-          "strategyManualOrder": "Ruční pořadí"
+          "strategyManualOrder": "Ruční pořadí",
+          "quotaTitle": "Měkký limit hodinové kvóty",
+          "quotaDefault": "100% — současné chování",
+          "quotaAction": "Když všechny způsobilé účty dosáhnou limitu",
+          "quotaContinue": "Automaticky pokračovat",
+          "quotaStop": "Automaticky zastavit",
+          "quotaHint": "Přepnout při tomto podílu hlášeného hodinového využití. Účty bez dat zůstávají dostupné.",
+          "quotaActionHint": "Pokračování zachová současnou strategii; zastavení přeskočí připojení a umožní jinou trasu.",
+          "quotaAccounts": "Pro automatické přepínání připojte alespoň dva účty.",
+          "quotaUndetected": "Hodinová kvóta nebyla zjištěna. Směrování zůstává beze změny.",
+          "quotaLoading": "Načítání kvót účtů…",
+          "quotaFailed": "Údaje účtů nelze načíst. Obnovte připojení a zkuste to znovu.",
+          "quotaSummary": "Přepínání při {percent}% hlášené hodinové kvóty. {action}, když ji dosáhnou všechny způsobilé účty.",
+          "quotaReached": "Dosažen měkký hodinový limit"
         },
         "add": {
           "title": "Přidat připojení",

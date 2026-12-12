@@ -80,16 +80,18 @@ func (s *Service) SetModelsCapabilities(ctx context.Context, providerID string, 
 
 // ProviderPatch is one provider write.
 type ProviderPatch struct {
-	Enabled      *bool
-	Rank         *int
-	PoolStrategy *string
-	BaseURL      *string
-	Variables    map[string]string
-	Label        *string
-	APIFormat    *string
-	KeyHeader    *string
-	Headers      map[string]string
-	UseProxy     *bool
+	QuotaSwitchPercent   OptionalInt
+	QuotaSoftLimitAction *string
+	Enabled              *bool
+	Rank                 *int
+	PoolStrategy         *string
+	BaseURL              *string
+	Variables            map[string]string
+	Label                *string
+	APIFormat            *string
+	KeyHeader            *string
+	Headers              map[string]string
+	UseProxy             *bool
 	// TimeoutSeconds sets this connection's call wait; a present null clears
 	// it back to the global value.
 	TimeoutSeconds OptionalInt
@@ -135,11 +137,23 @@ func (s *Service) patchProvider(ctx context.Context, id string, patch ProviderPa
 			return Provider{}, err
 		}
 	}
+	if s.pools != nil {
+		s.pools.GetPool(id).SetQuotaPolicy(row.QuotaSwitchPercent, row.QuotaSoftLimitAction)
+	}
 	_ = s.reload(ctx)
 	return s.Provider(ctx, id)
 }
 
 func validateProviderPatch(patch ProviderPatch) error {
+	if patch.QuotaSwitchPercent.Set {
+		if patch.QuotaSwitchPercent.Value == nil || !account.ValidQuotaSwitchPercent(int(*patch.QuotaSwitchPercent.Value)) {
+			return fmt.Errorf("%w: invalid quota switch percentage", ErrInvalidCatalogRow)
+		}
+	}
+	if patch.QuotaSoftLimitAction != nil && *patch.QuotaSoftLimitAction != "continue" && *patch.QuotaSoftLimitAction != "stop" {
+		return fmt.Errorf("%w: invalid quota soft limit action", ErrInvalidCatalogRow)
+	}
+
 	if patch.PoolStrategy != nil {
 		if _, err := account.StrategyNamed(*patch.PoolStrategy); err != nil {
 			return err
@@ -165,6 +179,13 @@ func applyProviderPatch(row *catalog.ConnectionRecord, patch ProviderPatch) {
 }
 
 func applyProviderScalars(row *catalog.ConnectionRecord, patch ProviderPatch) {
+	if patch.QuotaSwitchPercent.Set {
+		row.QuotaSwitchPercent = int(*patch.QuotaSwitchPercent.Value)
+	}
+	if patch.QuotaSoftLimitAction != nil {
+		row.QuotaSoftLimitAction = *patch.QuotaSoftLimitAction
+	}
+
 	if patch.Enabled != nil {
 		row.Enabled = *patch.Enabled
 	}

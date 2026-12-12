@@ -836,7 +836,20 @@
           "toolCutoffHint": "先保留客户端自带的工具，再保留代码工具，剩余名额按本次对话稳定随机补足。",
           "modelPrefixesLabel": "模型系列",
           "modelPrefixesHint": "保留的模型前缀，用逗号分隔，例如 claude、gemini。",
-          "strategyManualOrder": "手动顺序"
+          "strategyManualOrder": "手动顺序",
+          "quotaTitle": "小时配额软上限",
+          "quotaDefault": "100% — 保持当前行为",
+          "quotaAction": "所有可用账户达到软上限时",
+          "quotaContinue": "自动继续",
+          "quotaStop": "自动停止",
+          "quotaHint": "达到此小时用量百分比时切换账户。没有小时配额数据的账户仍可使用。",
+          "quotaActionHint": "继续将沿用当前账户策略；停止将跳过此连接并允许切换到其他路由连接。",
+          "quotaAccounts": "请至少连接两个账户以启用自动切换。",
+          "quotaUndetected": "未检测到小时账户配额，将保持当前路由行为。",
+          "quotaLoading": "正在加载账户配额…",
+          "quotaFailed": "无法加载账户信息，请刷新连接后重试。",
+          "quotaSummary": "在已报告小时配额的 {percent}% 处切换。所有可用账户达到后{action}。",
+          "quotaReached": "已达到小时配额软上限"
         },
         "add": {
           "title": "添加连接",

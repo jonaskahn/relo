@@ -836,7 +836,20 @@
           "toolCutoffHint": "Păstrează întâi uneltele native ale clientului, apoi pe cele de cod, iar locurile rămase le umple cu o alegere aleatorie stabilă pentru conversația asta.",
           "modelPrefixesLabel": "Familii de modele",
           "modelPrefixesHint": "Prefixe separate prin virgulă pe care le păstrează lista, de exemplu claude, gemini.",
-          "strategyManualOrder": "Ordine manuală"
+          "strategyManualOrder": "Ordine manuală",
+          "quotaTitle": "Limită flexibilă a cotei orare",
+          "quotaDefault": "100% — comportamentul actual",
+          "quotaAction": "Când toate conturile eligibile ating limita",
+          "quotaContinue": "Continuare automată",
+          "quotaStop": "Oprire automată",
+          "quotaHint": "Schimbă la acest procent din utilizarea orară raportată. Conturile fără date rămân eligibile.",
+          "quotaActionHint": "Continuarea păstrează strategia curentă; oprirea omite conexiunea și permite o altă rută.",
+          "quotaAccounts": "Conectează cel puțin două conturi pentru schimbare automată.",
+          "quotaUndetected": "Nu s-a detectat o cotă orară. Rutarea rămâne neschimbată.",
+          "quotaLoading": "Se încarcă cotele conturilor…",
+          "quotaFailed": "Nu s-au putut încărca conturile. Reîmprospătează conexiunea și încearcă din nou.",
+          "quotaSummary": "Schimbare la {percent}% din cota orară raportată. {action} când toate conturile eligibile ating limita.",
+          "quotaReached": "Limita orară flexibilă a fost atinsă"
         },
         "add": {
           "title": "Adaugă conexiune",

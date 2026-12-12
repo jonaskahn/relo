@@ -24,7 +24,7 @@ func (r *CatalogRepo) SaveProvider(ctx context.Context, p ProviderRow) error {
 		keyEnv, loginFlows, variables, p.Enabled, p.Rank, p.PoolStrategy,
 		nullInt(p.LastRefreshedAtMs), p.LastRefreshError, p.CreatedAtMs, p.UpdatedAtMs, bit(p.UseProxy),
 		nullIntValue(p.TimeoutSeconds), nullIntValue(p.RetryAttempts),
-		nullBool(p.SwitchOn4xx), nullBool(p.SwitchOn5xx), bit(p.AllowOverrides), bit(p.FreeOnly))
+		nullBool(p.SwitchOn4xx), nullBool(p.SwitchOn5xx), bit(p.AllowOverrides), bit(p.FreeOnly), p.QuotaSwitchPercent, p.QuotaSoftLimitAction)
 	if err != nil {
 		return fmt.Errorf("save provider %s: %w", p.ID, err)
 	}
@@ -48,6 +48,8 @@ func encodeProviderJSON(p ProviderRow) (headers, keyEnv, loginFlows, variables s
 }
 
 func normalizeProviderRow(p ProviderRow) ProviderRow {
+	p.QuotaSwitchPercent = normalizedQuotaPercent(p.QuotaSwitchPercent)
+	p.QuotaSoftLimitAction = normalizedQuotaAction(p.QuotaSoftLimitAction)
 	if p.CreatedAtMs == 0 {
 		p.CreatedAtMs = nowMs()
 	}
@@ -106,7 +108,7 @@ func (r *CatalogRepo) DeleteProvider(ctx context.Context, id string) error {
 
 func providerUpsertQuery() string {
 	return "INSERT INTO providers (" + providerColumns + ") VALUES (" +
-		placeholders(30) + ") ON CONFLICT (id) DO UPDATE SET " +
+		placeholders(32) + ") ON CONFLICT (id) DO UPDATE SET " +
 		"template_id = excluded.template_id, origin = excluded.origin, label = excluded.label, " +
 		"auth = excluded.auth, api_format = excluded.api_format, key_header = excluded.key_header, " +
 		"base_url = excluded.base_url, models_source = excluded.models_source, " +
@@ -118,7 +120,8 @@ func providerUpsertQuery() string {
 		"updated_at = excluded.updated_at, use_proxy = excluded.use_proxy, " +
 		"timeout_seconds = excluded.timeout_seconds, retry_attempts = excluded.retry_attempts, " +
 		"switch_on_4xx = excluded.switch_on_4xx, switch_on_5xx = excluded.switch_on_5xx, " +
-		"allow_overrides = excluded.allow_overrides, free_only = excluded.free_only"
+		"allow_overrides = excluded.allow_overrides, free_only = excluded.free_only, " +
+		"quota_switch_percent = excluded.quota_switch_percent, quota_soft_limit_action = excluded.quota_soft_limit_action"
 }
 
 func modelFactsQuery() string {
@@ -334,6 +337,8 @@ func (r *CatalogRepo) CommitProbe(ctx context.Context, p ProviderRow, cred Crede
 }
 
 func saveProbeProvider(ctx context.Context, tx *sql.Tx, p ProviderRow) error {
+	p.QuotaSwitchPercent = normalizedQuotaPercent(p.QuotaSwitchPercent)
+	p.QuotaSoftLimitAction = normalizedQuotaAction(p.QuotaSoftLimitAction)
 	headers, _ := encodeStringMap(p.Headers)
 	keyEnv, _ := encodeStrings(p.KeyEnv)
 	loginFlows, _ := encodeStrings(p.LoginFlows)
@@ -353,7 +358,7 @@ func saveProbeProvider(ctx context.Context, tx *sql.Tx, p ProviderRow) error {
 		keyEnv, loginFlows, variables, p.Enabled, p.Rank, p.PoolStrategy,
 		nullInt(p.LastRefreshedAtMs), p.LastRefreshError, p.CreatedAtMs, p.UpdatedAtMs, bit(p.UseProxy),
 		nullIntValue(p.TimeoutSeconds), nullIntValue(p.RetryAttempts),
-		nullBool(p.SwitchOn4xx), nullBool(p.SwitchOn5xx), bit(p.AllowOverrides), bit(p.FreeOnly)); err != nil {
+		nullBool(p.SwitchOn4xx), nullBool(p.SwitchOn5xx), bit(p.AllowOverrides), bit(p.FreeOnly), p.QuotaSwitchPercent, p.QuotaSoftLimitAction); err != nil {
 		return fmt.Errorf("save provider: %w", err)
 	}
 	return nil
@@ -613,4 +618,17 @@ func placeholders(count int) string {
 		return ""
 	}
 	return strings.TrimSuffix(strings.Repeat("?, ", count), ", ")
+}
+
+func normalizedQuotaPercent(value int) int {
+	if value == 0 {
+		return 100
+	}
+	return value
+}
+func normalizedQuotaAction(value string) string {
+	if value == "" {
+		return "continue"
+	}
+	return value
 }

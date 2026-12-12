@@ -139,3 +139,39 @@ describe('connection settings', () => {
 		expect(html).toContain('disabled');
 	});
 });
+
+it('explains hourly policy availability and preserves the selected action at 100%', () => {
+	const single = markup(providerOf({ counts: { ...providerOf().counts, accounts: 1 } }));
+	expect(single).toContain('Connect at least two accounts');
+	const multi = markup(providerOf({ counts: { ...providerOf().counts, accounts: 2 } }));
+	expect(multi).toContain('No hourly account quota detected');
+	const html = render(SettingsTab, {
+		props: {
+			provider: providerOf({
+				counts: { ...providerOf().counts, accounts: 2 },
+				quota_switch_percent: 100,
+				quota_soft_limit_action: 'stop'
+			}),
+			allFormats: [chat],
+			onchanged: () => {},
+			windows: [
+				{
+					credential_id: 'a',
+					connection_id: 'p',
+					label: 'A',
+					window: '5h',
+					window_seconds: 18000,
+					used_percent: 85,
+					reset_at_ms: 0,
+					source: 'probe',
+					observed_at_ms: 0,
+					stale: false
+				}
+			]
+		}
+	}).body;
+	expect(html).toContain('100% — current behavior');
+	expect(html).toContain('Auto-stop');
+	expect(html).toContain('Accounts without hourly quota data remain eligible');
+	expect(html).not.toContain('data-savebar');
+});

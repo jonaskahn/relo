@@ -62,11 +62,14 @@ type ConnectionRecord struct {
 	Enabled             bool
 	Rank                int
 	PoolStrategy        string
-	LastRefreshedAtMs   *int64
-	LastRefreshError    string
-	CreatedAtMs         int64
-	UpdatedAtMs         int64
-	UseProxy            bool
+	// QuotaSwitchPercent and QuotaSoftLimitAction control hourly allowance switching.
+	QuotaSwitchPercent   int
+	QuotaSoftLimitAction string
+	LastRefreshedAtMs    *int64
+	LastRefreshError     string
+	CreatedAtMs          int64
+	UpdatedAtMs          int64
+	UseProxy             bool
 	// FreeOnly marks a connection that serves only models costing nothing.
 	// It is set at commit and enforced on every roster update and listing.
 	FreeOnly bool

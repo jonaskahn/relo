@@ -68,7 +68,12 @@ export interface ProviderCounts {
 }
 
 /** One connection as the console reads it. */
+/** Preset percentage at which observed hourly usage changes account eligibility. */
+export type QuotaSwitchPercent = 60 | 75 | 80 | 90 | 95 | 100;
+
 export interface Provider {
+	readonly quota_switch_percent?: QuotaSwitchPercent;
+	readonly quota_soft_limit_action?: 'continue' | 'stop';
 	readonly id: string;
 	readonly template_id: string;
 	readonly label: string;

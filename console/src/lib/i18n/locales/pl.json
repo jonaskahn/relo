@@ -836,7 +836,20 @@
           "toolCutoffHint": "Zostawia najpierw natywne narzędzia klienta, potem narzędzia kodowe, a resztę miejsc wypełnia stałym losowym wyborem dla tej konwersacji.",
           "modelPrefixesLabel": "Rodziny modeli",
           "modelPrefixesHint": "Prefiksy rozdzielone przecinkami, które zostają w liście modeli, np. claude, gemini.",
-          "strategyManualOrder": "Kolejność ręczna"
+          "strategyManualOrder": "Kolejność ręczna",
+          "quotaTitle": "Miękki limit godzinowy",
+          "quotaDefault": "100% — obecne zachowanie",
+          "quotaAction": "Gdy wszystkie dostępne konta osiągną limit",
+          "quotaContinue": "Kontynuuj automatycznie",
+          "quotaStop": "Zatrzymaj automatycznie",
+          "quotaHint": "Przełącz przy tym odsetku zgłoszonego zużycia godzinowego. Konta bez danych pozostają dostępne.",
+          "quotaActionHint": "Kontynuacja zachowuje obecną strategię; zatrzymanie pomija połączenie i pozwala wybrać inną trasę.",
+          "quotaAccounts": "Połącz co najmniej dwa konta, aby przełączać automatycznie.",
+          "quotaUndetected": "Nie wykryto limitu godzinowego. Trasowanie pozostaje bez zmian.",
+          "quotaLoading": "Wczytywanie limitów kont…",
+          "quotaFailed": "Nie można wczytać kont. Odśwież połączenie i spróbuj ponownie.",
+          "quotaSummary": "Przełączanie przy {percent}% zgłoszonego limitu godzinowego. {action}, gdy wszystkie dostępne konta go osiągną.",
+          "quotaReached": "Osiągnięto miękki limit godzinowy"
         },
         "add": {
           "title": "Dodaj połączenie",

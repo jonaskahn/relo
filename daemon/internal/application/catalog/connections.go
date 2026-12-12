@@ -131,15 +131,18 @@ type Provider struct {
 	SwitchOn4xx bool
 	SwitchOn5xx bool
 	// AllowOverrides applies this connection's manual capability values.
-	AllowOverrides    bool
-	Rank              int
-	PoolStrategy      string
-	Configured        bool
-	LastRefreshedAtMs *int64
-	LastRefreshError  string
-	Counts            ProviderCounts
-	CreatedAtMs       int64
-	UpdatedAtMs       int64
+	AllowOverrides bool
+	Rank           int
+	PoolStrategy   string
+	// QuotaSwitchPercent and QuotaSoftLimitAction control hourly allowance switching.
+	QuotaSwitchPercent   int
+	QuotaSoftLimitAction string
+	Configured           bool
+	LastRefreshedAtMs    *int64
+	LastRefreshError     string
+	Counts               ProviderCounts
+	CreatedAtMs          int64
+	UpdatedAtMs          int64
 }
 
 // Capabilities are the tools, reasoning, and vision flags one model offers,
@@ -449,6 +452,8 @@ func baseProviderView(s *Service, host catalog.Provider, models []catalog.Model)
 	view.SwitchOn5xx = host.SwitchOn5xx
 	view.AllowOverrides = host.AllowOverrides
 	view.Rank = host.Rank
+	view.QuotaSwitchPercent = host.QuotaSwitchPercent
+	view.QuotaSoftLimitAction = host.QuotaSoftLimitAction
 	view.PoolStrategy = host.PoolStrategy
 	view.Configured = host.Configured
 	view.LastRefreshedAtMs = host.LastRefreshedAtMs
@@ -985,6 +990,13 @@ func (s *Service) reload(ctx context.Context) error {
 	} else if rewritten {
 		if err := s.catalog.Reload(ctx); err != nil {
 			return err
+		}
+	}
+	if s.pools != nil {
+		if snapshot, found := s.catalog.Snapshot(); found {
+			for _, host := range snapshot.Providers {
+				s.pools.GetPool(host.ID).SetQuotaPolicy(host.QuotaSwitchPercent, host.QuotaSoftLimitAction)
+			}
 		}
 	}
 	if s.afterReload != nil {

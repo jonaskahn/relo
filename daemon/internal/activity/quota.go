@@ -121,3 +121,12 @@ var (
 	ErrProbeRejected = errors.New("the provider refused the quota probe")
 	ErrProbeResponse = errors.New("the quota response could not be read")
 )
+
+// HourlyAllowance reports a percentage allowance with a known sub-day period.
+func (s Snapshot) HourlyAllowance() bool {
+	seconds := s.Seconds
+	if seconds == 0 && s.Window == WindowFiveHours {
+		seconds = 5 * 60 * 60
+	}
+	return !monetary(s) && !s.Pool && seconds > 0 && seconds < 24*60*60
+}

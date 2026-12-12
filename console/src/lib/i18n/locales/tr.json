@@ -836,7 +836,20 @@
           "toolCutoffHint": "Önce istemcinin yerel araçlarını, sonra kod araçlarını tutar, kalan yerleri bu sohbet için sabit bir rastgele seçimle doldurur.",
           "modelPrefixesLabel": "Model aileleri",
           "modelPrefixesHint": "Listenin tuttuğu, virgülle ayrılmış önekler, örn. claude, gemini.",
-          "strategyManualOrder": "Manuel sıralama"
+          "strategyManualOrder": "Manuel sıralama",
+          "quotaTitle": "Saatlik kota yumuşak sınırı",
+          "quotaDefault": "100% — mevcut davranış",
+          "quotaAction": "Uygun tüm hesaplar yumuşak sınıra ulaştığında",
+          "quotaContinue": "Otomatik devam et",
+          "quotaStop": "Otomatik durdur",
+          "quotaHint": "Bildirilen saatlik kullanım bu yüzdeye ulaştığında geçiş yap. Kota verisi olmayan hesaplar kullanılabilir kalır.",
+          "quotaActionHint": "Devam mevcut hesap stratejisini korur; durdur bu bağlantıyı atlar ve başka bir rotaya izin verir.",
+          "quotaAccounts": "Otomatik geçiş için en az iki hesap bağlayın.",
+          "quotaUndetected": "Saatlik hesap kotası algılanmadı. Mevcut yönlendirme korunur.",
+          "quotaLoading": "Hesap kotaları yükleniyor…",
+          "quotaFailed": "Hesap bilgileri yüklenemedi. Bağlantıyı yenileyip tekrar deneyin.",
+          "quotaSummary": "Bildirilen saatlik kotanın %{percent} düzeyinde geçiş yapılır. Uygun tüm hesaplar ulaştığında {action}.",
+          "quotaReached": "Saatlik yumuşak sınıra ulaşıldı"
         },
         "add": {
           "title": "Bağlantı ekle",

@@ -836,7 +836,20 @@
           "toolCutoffHint": "Mantiene primero las herramientas nativas del cliente, luego las de código, y llena los huecos restantes con una elección aleatoria estable para esta conversación.",
           "modelPrefixesLabel": "Familias de modelos",
           "modelPrefixesHint": "Prefijos separados por comas que conserva la lista, p. ej. claude, gemini.",
-          "strategyManualOrder": "Orden manual"
+          "strategyManualOrder": "Orden manual",
+          "quotaTitle": "Límite flexible de cuota horaria",
+          "quotaDefault": "100% — comportamiento actual",
+          "quotaAction": "Cuando todas las cuentas aptas alcancen el límite",
+          "quotaContinue": "Continuar automáticamente",
+          "quotaStop": "Detener automáticamente",
+          "quotaHint": "Cambiar con este porcentaje de uso horario informado. Las cuentas sin datos siguen disponibles.",
+          "quotaActionHint": "Continuar conserva la estrategia actual; detener omite esta conexión y permite otra ruta.",
+          "quotaAccounts": "Conecta al menos dos cuentas para cambiar automáticamente.",
+          "quotaUndetected": "No se detectó cuota horaria. Se mantiene el enrutamiento actual.",
+          "quotaLoading": "Cargando cuotas de las cuentas…",
+          "quotaFailed": "No se pudieron cargar las cuentas. Actualiza la conexión para reintentar.",
+          "quotaSummary": "Cambio al {percent}% de cuota horaria informada. {action} cuando todas las cuentas aptas lleguen al límite.",
+          "quotaReached": "Límite horario flexible alcanzado"
         },
         "add": {
           "title": "Añadir conexión",

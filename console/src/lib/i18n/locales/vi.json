@@ -836,7 +836,20 @@
           "toolCutoffHint": "Giữ công cụ gốc của ứng dụng khách trước, rồi tới công cụ mã, phần còn lại lấp bằng một lựa chọn ngẫu nhiên cố định cho cuộc trò chuyện này.",
           "modelPrefixesLabel": "Nhóm model",
           "modelPrefixesHint": "Các tiền tố cách nhau bằng dấu phẩy mà danh sách giữ, ví dụ claude, gemini.",
-          "strategyManualOrder": "Thứ tự thủ công"
+          "strategyManualOrder": "Thứ tự thủ công",
+          "quotaTitle": "Giới hạn mềm hạn mức theo giờ",
+          "quotaDefault": "100% — giữ hành vi hiện tại",
+          "quotaAction": "Khi mọi tài khoản đủ điều kiện đạt giới hạn mềm",
+          "quotaContinue": "Tự động tiếp tục",
+          "quotaStop": "Tự động dừng",
+          "quotaHint": "Chuyển tài khoản khi mức sử dụng theo giờ đạt tỷ lệ này. Tài khoản chưa có dữ liệu vẫn được sử dụng.",
+          "quotaActionHint": "Tiếp tục dùng chiến lược hiện tại sau giới hạn mềm, hoặc bỏ qua kết nối để thử tuyến tiếp theo.",
+          "quotaAccounts": "Kết nối ít nhất hai tài khoản để tự động chuyển theo hạn mức.",
+          "quotaUndetected": "Chưa phát hiện hạn mức theo giờ. Kết nối giữ cách định tuyến hiện tại.",
+          "quotaLoading": "Đang tải thông tin hạn mức…",
+          "quotaFailed": "Không tải được thông tin tài khoản. Làm mới kết nối để thử lại.",
+          "quotaSummary": "Chuyển ở {percent}% hạn mức theo giờ được báo cáo. {action} khi mọi tài khoản đủ điều kiện đạt mức này.",
+          "quotaReached": "Đã đạt giới hạn mềm theo giờ"
         },
         "add": {
           "title": "Thêm kết nối",

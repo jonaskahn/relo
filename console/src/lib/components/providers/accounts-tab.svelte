@@ -23,6 +23,7 @@
 	import IconAction from '$lib/components/ui/icon-action.svelte';
 	import AccountContextControl from './account-context-control.svelte';
 	import QuotaMeterRows from './quota-meter-rows.svelte';
+	import { hourlyUsage } from '$lib/provider-quota';
 	import SignInPanel from './sign-in-panel.svelte';
 
 	interface Props {
@@ -459,6 +460,13 @@
 						</CardDescription>
 					</CardHeader>
 					<CardContent class="flex flex-col gap-2 text-xs">
+						{@const used = hourlyUsage(windowsOf.get(account.id) ?? [])}
+						{#if accounts.length >= 2 && account.status === 'active' && (provider.quota_switch_percent ?? 100) < 100 && used !== null && used >= (provider.quota_switch_percent ?? 100)}
+							<p class="text-sm text-muted-foreground" data-hourly-soft-limit>
+								{$t('ui.pages.providersPage.settings.quotaReached')}
+							</p>
+						{/if}
+
 						<div class={fadeAway(account.id)} inert={editing === account.id}>
 							{#if needsSignIn(account) && signingIn === account.id}
 								<div class="w-full">
