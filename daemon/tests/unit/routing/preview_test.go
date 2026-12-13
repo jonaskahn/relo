@@ -2,9 +2,11 @@ package routing_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 
+	"github.com/jonaskahn/relo/internal/account"
 	"github.com/jonaskahn/relo/internal/adapters/sqlite"
 	"github.com/jonaskahn/relo/internal/catalog"
 	"github.com/jonaskahn/relo/internal/clock"
@@ -156,5 +158,61 @@ func TestPreviewOrdersAWeightedGroup(t *testing.T) {
 		if firstModel(again) != firstModel(first) {
 			t.Fatalf("preview %d started at %q, want a stable %q", attempt, firstModel(again), firstModel(first))
 		}
+	}
+}
+
+func TestPreviewAppliesHourlyQuotaWithoutChangingRouting(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		action     string
+		alphaUsage float64
+		betaUsage  float64
+		want       []string
+		skipped    []string
+	}{
+		{name: "below threshold", action: "stop", alphaUsage: 79, betaUsage: 79, want: []string{"alpha", "beta"}},
+		{name: "one model held", action: "stop", alphaUsage: 80, betaUsage: 79, want: []string{"beta"}, skipped: []string{"alpha"}},
+		{name: "all models held", action: "stop", alphaUsage: 80, betaUsage: 85, skipped: []string{"alpha", "beta"}},
+		{name: "continue at threshold", action: "continue", alphaUsage: 80, betaUsage: 85, want: []string{"alpha", "beta"}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			_, models := newRouter(t, catalog.StrategyPriority)
+			usage := map[string]float64{"a": test.alphaUsage, "b": test.betaUsage}
+			pools := account.NewManagerWithOptions(storedCredentials{}, noSecrets{}, account.ManagerOptions{
+				HourlyQuota: func(id string) (float64, bool) { used, known := usage[id]; return used, known },
+			})
+			pool := pools.GetPool("openai")
+			for id, model := range map[string]string{"a": "alpha", "b": "beta"} {
+				pool.Add(account.PoolEntry{ID: id, ProviderID: "openai", Status: account.StatusActive})
+				pools.ModelIndex().SetRoster(id, []string{model}, account.ModelSourceListing)
+			}
+			pool.SetQuotaPolicy(80, test.action)
+			router := routing.New(routing.Options{Catalog: models, Pools: pools})
+			ctx := context.Background()
+			request := routing.Request{Model: "alias"}
+			for attempt := 0; attempt < 2; attempt++ {
+				plan, err := router.Preview(ctx, request)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(plan.Candidates) != len(test.want) || len(plan.Skipped) != len(test.skipped) {
+					t.Fatalf("Preview() = %+v, want candidates %v and skipped %v", plan, test.want, test.skipped)
+				}
+				for i, model := range test.want {
+					if got := plan.Candidates[i]; got.ProviderID != "openai" || got.ModelID != model {
+						t.Fatalf("candidate = %+v, want openai/%s", got, model)
+					}
+				}
+				for i, model := range test.skipped {
+					if got := plan.Skipped[i]; got.ProviderID != "openai" || got.ModelID != model || !strings.Contains(got.Reason, "80% hourly quota soft limit") {
+						t.Fatalf("skipped = %+v, want openai/%s with its quota reason", got, model)
+					}
+				}
+			}
+			plan, err := router.Plan(ctx, request)
+			if err != nil || len(plan.Candidates) != 2 || len(plan.Skipped) != 0 {
+				t.Fatalf("Plan() after preview = %+v, %v, want both candidates and no cooldown", plan, err)
+			}
+		})
 	}
 }

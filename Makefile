@@ -143,8 +143,9 @@ tidy:
 test: test-backend test-console
 
 ## Go tests with the race detector
+# The timeout covers a whole package; SQLite-heavy race tests can exceed 10m on CI.
 test-backend: seed
-	cd $(BACKEND) && CGO_ENABLED=1 go test -race -count=1 ./...
+	cd $(BACKEND) && CGO_ENABLED=1 go test -race -count=1 -timeout=20m ./...
 
 ## svelte-check, vitest, and the coverage floor
 test-console:
@@ -206,7 +207,7 @@ GO_RUN     := docker run --rm \
 
 ## Go tests in a Linux container, as CI runs them
 test-backend-docker:
-	$(GO_RUN) test -race -count=1 ./...
+	$(GO_RUN) test -race -count=1 -timeout=20m ./...
 
 ## the coverage gate in a Linux container
 ci-coverage-docker:
