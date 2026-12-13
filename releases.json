@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-13T05:59:27Z",
-  "latest": "v0.3.8",
+  "generated": "2026-12-13T17:08:49Z",
+  "latest": "v0.3.9",
   "latest_beta": "v0.3.9-beta.225.6b550cf4",
   "install": {
     "stable": {
@@ -17,6 +17,86 @@
     }
   },
   "releases": [
+    {
+      "tag": "v0.3.9",
+      "version": "0.3.9",
+      "name": "v0.3.9",
+      "channel": "stable",
+      "draft": false,
+      "published_at": "2026-12-13T17:08:38Z",
+      "page": "https://github.com/jonaskahn/relo/releases/tag/v0.3.9",
+      "notes": "# 🚀 v0.3.9\n\n### ✨ Improvements\n\n- Added opt-in **hourly quota soft limits** for account switching. Connections with multiple accounts can switch before an account reaches its reported allowance, with **Auto-continue** or **Auto-stop** behavior when all eligible accounts reach the threshold. The default 100% preserves existing routing behavior; reported quota is not a guaranteed usage cap.\n- Refined the console layout, including connection cards, quota displays, and shared controls.\n\n### 🐛 Fixes\n\n- Updated TeamoRouter endpoints and dashboard links from .cn to .com.\n\n**Full Changelog**: https://github.com/jonaskahn/relo/compare/v0.3.8...v0.3.9\n",
+      "install": {
+        "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh -s -- --version 0.3.9",
+        "powershell": "& ([scriptblock]::Create((irm https://relo.ifelse.one/install.ps1))) -Version 0.3.9",
+        "npm": "npm i -g @jonaskahn/relo@0.3.9"
+      },
+      "files": [
+        {
+          "name": "checksums.txt",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.9/checksums.txt",
+          "size": 582,
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt"
+        },
+        {
+          "name": "relo-0.3.9-darwin-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.9/relo-0.3.9-darwin-amd64.tar.gz",
+          "size": 16165493,
+          "os": "macos",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.9-darwin-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.9/relo-0.3.9-darwin-arm64.tar.gz",
+          "size": 15684537,
+          "os": "macos",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.9-linux-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.9/relo-0.3.9-linux-amd64.tar.gz",
+          "size": 15844991,
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.9-linux-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.9/relo-0.3.9-linux-arm64.tar.gz",
+          "size": 14988930,
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.9-windows-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.9/relo-0.3.9-windows-amd64.tar.gz",
+          "size": 15800698,
+          "os": "windows",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.9-windows-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.9/relo-0.3.9-windows-arm64.tar.gz",
+          "size": 14838927,
+          "os": "windows",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        }
+      ]
+    },
     {
       "tag": "v0.3.9-beta.225.6b550cf4",
       "version": "0.3.9-beta.225.6b550cf4",
