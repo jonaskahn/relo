@@ -689,7 +689,14 @@
           "sourceManualInactive": "已儲存的手動值（未啟用）",
           "notProvided": "未提供",
           "readOnlyCapability": "由 {source} 定義；無法編輯此值。",
-          "exactValue": "{label}（{exact} 個 token）"
+          "exactValue": "{label}（{exact} 個 token）",
+          "delete": "刪除…",
+          "deleteTitle": "刪除 {id}?",
+          "deleteBodyManual": "此模型會從這個連線中移除。提及它的群組和請求紀錄會保留。",
+          "deleteBodyListed": "此模型現在已移除。下次重新整理此連線的模型清單時會再次加入。",
+          "deleteBlockedListed": "某個群組將請求路由至此模型：{groups}。請先將它從群組中移除。",
+          "deleteFailed": "無法刪除模型：{detail}",
+          "deleted": "已刪除 {id}。"
         },
         "accounts": {
           "title": "賬號",

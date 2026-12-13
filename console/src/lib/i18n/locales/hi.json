@@ -689,7 +689,14 @@
           "sourceManualInactive": "संग्रहीत मैन्युअल मान (निष्क्रिय)",
           "notProvided": "प्रदान नहीं किया गया",
           "readOnlyCapability": "{source} द्वारा परिभाषित; यह मान संपादित नहीं किया जा सकता।",
-          "exactValue": "{label} ({exact} टोकन)"
+          "exactValue": "{label} ({exact} टोकन)",
+          "delete": "हटाएँ…",
+          "deleteTitle": "{id} हटाएँ?",
+          "deleteBodyManual": "मॉडल इस कनेक्शन से हटा दिया जाता है। इसका नाम लेने वाले समूह और अनुरोध लॉग वैसे ही रहते हैं।",
+          "deleteBodyListed": "मॉडल अभी हटा दिया जाता है। इस कनेक्शन की मॉडल सूची की अगली रीफ़्रेश इसे फिर जोड़ देगी।",
+          "deleteBlockedListed": "एक समूह इस मॉडल को रूट करता है: {groups}। पहले इसे समूह से हटाएँ।",
+          "deleteFailed": "मॉडल हटाया नहीं जा सका: {detail}",
+          "deleted": "{id} हटाया गया।"
         },
         "accounts": {
           "title": "खाते",

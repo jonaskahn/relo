@@ -41,6 +41,8 @@ an integer number of USD micros per million tokens.
 **A collection answers with `{"items": [...]}`**, plus `next_cursor` when the
 read is paginated. A write answers with the object it changed.
 
+**`DELETE /api/v1/models/{provider}/{model}` removes one model from a connection, including a model the provider lists.** A refresh of that connection reads the provider list again and adds a listed model back. A group, including an automatic route to the same model id, blocks deletion until it no longer names the model.
+
 **Errors carry a stable code and a localized message:**
 
 ```json

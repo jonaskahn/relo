@@ -689,7 +689,14 @@
           "sourceManualInactive": "Nilai manual tersimpan (tidak aktif)",
           "notProvided": "Tidak tersedia",
           "readOnlyCapability": "Ditetapkan oleh {source}; nilai ini tidak dapat diedit.",
-          "exactValue": "{label} ({exact} token)"
+          "exactValue": "{label} ({exact} token)",
+          "delete": "Hapus…",
+          "deleteTitle": "Hapus {id}?",
+          "deleteBodyManual": "Model dihapus dari koneksi ini. Grup dan catatan permintaan yang menyebutnya dibiarkan.",
+          "deleteBodyListed": "Model dihapus sekarang. Penyegaran daftar model koneksi berikutnya akan menambahkannya kembali.",
+          "deleteBlockedListed": "Sebuah grup merutekan ke model ini: {groups}. Hapus dulu dari grup.",
+          "deleteFailed": "Model gagal dihapus: {detail}",
+          "deleted": "{id} dihapus."
         },
         "accounts": {
           "title": "Akun",

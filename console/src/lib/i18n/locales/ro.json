@@ -689,7 +689,14 @@
           "sourceManualInactive": "Valoare manuală stocată (inactivă)",
           "notProvided": "Nefurnizat",
           "readOnlyCapability": "Definit de {source}; această valoare nu poate fi editată.",
-          "exactValue": "{label} ({exact} tokenuri)"
+          "exactValue": "{label} ({exact} tokenuri)",
+          "delete": "Șterge…",
+          "deleteTitle": "Șterge {id}?",
+          "deleteBodyManual": "Modelul este eliminat din această conexiune. Grupurile și jurnalele de cereri care îl numesc rămân.",
+          "deleteBodyListed": "Modelul este eliminat acum. Următoarea actualizare a listei de modele a acestei conexiuni îl va adăuga înapoi.",
+          "deleteBlockedListed": "Un grup direcționează către acest model: {groups}. Elimină-l mai întâi din grup.",
+          "deleteFailed": "Modelul nu a putut fi șters: {detail}",
+          "deleted": "{id} șters."
         },
         "accounts": {
           "title": "Conturi",

@@ -689,7 +689,14 @@
           "sourceManualInactive": "قيمة يدوية مخزنة (غير مفعّلة)",
           "notProvided": "غير متوفر",
           "readOnlyCapability": "محددة بواسطة {source}؛ لا يمكن تعديل هذه القيمة.",
-          "exactValue": "{label} ({exact} رمزًا)"
+          "exactValue": "{label} ({exact} رمزًا)",
+          "delete": "حذف…",
+          "deleteTitle": "حذف {id}؟",
+          "deleteBodyManual": "يُحذف النموذج من هذا الاتصال. تُترك المجموعات وسجلات الطلبات التي تشير إليه كما هي.",
+          "deleteBodyListed": "يُحذف النموذج الآن. ستضيفه المرة التالية لتحديث قائمة نماذج هذا الاتصال.",
+          "deleteBlockedListed": "توجّه مجموعة إلى هذا النموذج: {groups}. أزله من المجموعة أولاً.",
+          "deleteFailed": "تعذّر حذف النموذج: {detail}",
+          "deleted": "تم حذف {id}."
         },
         "accounts": {
           "title": "الحسابات",

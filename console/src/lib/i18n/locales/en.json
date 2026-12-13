@@ -689,7 +689,14 @@
           "sourceManualInactive": "Stored manual value (inactive)",
           "notProvided": "Not provided",
           "readOnlyCapability": "Defined by {source}; this value cannot be edited.",
-          "exactValue": "{label} ({exact} tokens)"
+          "exactValue": "{label} ({exact} tokens)",
+          "delete": "Delete…",
+          "deleteTitle": "Delete {id}?",
+          "deleteBodyManual": "The model is removed from this connection. Groups and request logs that name it are left alone.",
+          "deleteBodyListed": "The model is removed now. The next refresh of this connection’s model list will add it back.",
+          "deleteBlockedListed": "A group routes to this model: {groups}. Remove it from the group first.",
+          "deleteFailed": "Couldn’t delete the model: {detail}",
+          "deleted": "Deleted {id}."
         },
         "accounts": {
           "title": "Accounts",

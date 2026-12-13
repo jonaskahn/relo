@@ -689,7 +689,14 @@
           "sourceManualInactive": "Uložená ruční hodnota (neaktivní)",
           "notProvided": "Není uvedeno",
           "readOnlyCapability": "Určeno {source}; tuto hodnotu nelze upravit.",
-          "exactValue": "{label} ({exact} tokenů)"
+          "exactValue": "{label} ({exact} tokenů)",
+          "delete": "Smazat…",
+          "deleteTitle": "Smazat {id}?",
+          "deleteBodyManual": "Model je odebrán z tohoto připojení. Skupiny a záznamy požadavků, které jej uvádějí, zůstávají.",
+          "deleteBodyListed": "Model je nyní odebrán. Při dalším obnovení seznamu modelů tohoto připojení bude přidán zpět.",
+          "deleteBlockedListed": "Skupina směřuje na tento model: {groups}. Nejprve jej odeberte ze skupiny.",
+          "deleteFailed": "Model se nepodařilo smazat: {detail}",
+          "deleted": "Smazáno {id}."
         },
         "accounts": {
           "title": "Účty",

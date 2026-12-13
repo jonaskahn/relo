@@ -362,8 +362,7 @@ func TestAddAndDeleteAModelByHand(t *testing.T) {
 		t.Fatalf("AddModel(duplicate) error = %v, want a conflict", err)
 	}
 
-	// A model the listing publishes cannot be deleted: the next refresh would
-	// only put it back.
+	// A model the listing publishes can be removed now; a refresh adds it back.
 	repo := sqlite.NewCatalogRepo(h.db)
 	if err := repo.SaveModel(context.Background(), sqlite.ModelRow{
 		ProviderID: "openai", ModelID: "gpt-5", Source: "listing", Enabled: true,
@@ -373,14 +372,53 @@ func TestAddAndDeleteAModelByHand(t *testing.T) {
 	if err := h.catalog.Reload(context.Background()); err != nil {
 		t.Fatalf("reload catalog: %v", err)
 	}
-	if err := manager.DeleteModel(context.Background(), "openai", "gpt-5"); !errors.Is(err, appcatalog.ErrNotCustom) {
-		t.Fatalf("DeleteModel(listed) error = %v, want a refusal a caller can fix", err)
+	if err := manager.DeleteModel(context.Background(), "openai", "gpt-5"); err != nil {
+		t.Fatalf("DeleteModel(listed) error = %v", err)
+	}
+	if _, err := manager.Model(context.Background(), "openai", "gpt-5"); !errors.Is(err, appcatalog.ErrModelNotFound) {
+		t.Fatalf("Model(listed) error = %v, want the model gone", err)
 	}
 	if err := manager.DeleteModel(context.Background(), "openai", "ft:gpt-4o:acme"); err != nil {
 		t.Fatalf("DeleteModel(manual) error = %v", err)
 	}
 	if _, err := manager.Model(context.Background(), "openai", "ft:gpt-4o:acme"); !errors.Is(err, appcatalog.ErrModelNotFound) {
 		t.Fatalf("Model() error = %v, want the model to be gone", err)
+	}
+}
+
+func TestDeleteModelRefusesAnAutomaticRouteToTheSameID(t *testing.T) {
+	h := newHarness(t)
+	manager := pageService(t, h, catalogServer(t, catalogFixture()).URL)
+	repo := sqlite.NewCatalogRepo(h.db)
+	if err := repo.SaveModel(context.Background(), sqlite.ModelRow{
+		ProviderID: "openai", ModelID: "auto-model", Source: "manual", Enabled: true,
+	}); err != nil {
+		t.Fatalf("save model: %v", err)
+	}
+	if err := h.catalog.Reload(context.Background()); err != nil {
+		t.Fatalf("reload catalog: %v", err)
+	}
+	if err := manager.routes.Save(context.Background(), "auto", approuting.Write{
+		Label: "Auto", Strategy: "priority", Enabled: true, Listed: true,
+		Members: []approuting.MemberWrite{{ModelID: "auto-model", Kind: "auto", Weight: 1, Enabled: true}},
+	}); err != nil {
+		t.Fatalf("SaveGroup() error = %v", err)
+	}
+
+	view, err := manager.Model(context.Background(), "openai", "auto-model")
+	if err != nil {
+		t.Fatalf("Model() error = %v", err)
+	}
+	if len(view.GroupRefs) != 1 || view.GroupRefs[0] != "auto" {
+		t.Fatalf("group refs = %v, want the automatic route", view.GroupRefs)
+	}
+
+	err = manager.DeleteModel(context.Background(), "openai", "auto-model")
+	if !errors.Is(err, appcatalog.ErrCatalogConflict) {
+		t.Fatalf("DeleteModel() error = %v, want a conflict", err)
+	}
+	if !strings.Contains(err.Error(), "Auto") {
+		t.Fatalf("DeleteModel() error = %q, want it to name the group", err)
 	}
 }
 

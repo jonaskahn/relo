@@ -689,7 +689,14 @@
           "sourceManualInactive": "保存済みの手動値（無効）",
           "notProvided": "未提供",
           "readOnlyCapability": "{source} により定義されているため、この値は編集できません。",
-          "exactValue": "{label}（{exact} トークン）"
+          "exactValue": "{label}（{exact} トークン）",
+          "delete": "削除…",
+          "deleteTitle": "{id} を削除しますか?",
+          "deleteBodyManual": "この接続からモデルを削除します。このモデルを参照するグループとリクエストログはそのまま残ります。",
+          "deleteBodyListed": "モデルは今すぐ削除されます。この接続のモデル一覧を次回更新すると、再度追加されます。",
+          "deleteBlockedListed": "グループがこのモデルにルーティングしています: {groups}。先にグループから削除してください。",
+          "deleteFailed": "モデルを削除できませんでした: {detail}",
+          "deleted": "{id} を削除しました。"
         },
         "accounts": {
           "title": "アカウント",

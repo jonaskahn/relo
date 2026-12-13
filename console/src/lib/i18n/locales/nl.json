@@ -689,7 +689,14 @@
           "sourceManualInactive": "Opgeslagen handmatige waarde (inactief)",
           "notProvided": "Niet opgegeven",
           "readOnlyCapability": "Bepaald door {source}; deze waarde kan niet worden bewerkt.",
-          "exactValue": "{label} ({exact} tokens)"
+          "exactValue": "{label} ({exact} tokens)",
+          "delete": "Verwijderen…",
+          "deleteTitle": "{id} verwijderen?",
+          "deleteBodyManual": "Het model wordt uit deze verbinding verwijderd. Groepen en verzoeklogboeken die het noemen, blijven staan.",
+          "deleteBodyListed": "Het model wordt nu verwijderd. De volgende vernieuwing van de modellijst van deze verbinding voegt het opnieuw toe.",
+          "deleteBlockedListed": "Een groep routeert naar dit model: {groups}. Verwijder het eerst uit de groep.",
+          "deleteFailed": "Kon het model niet verwijderen: {detail}",
+          "deleted": "{id} verwijderd."
         },
         "accounts": {
           "title": "Accounts",

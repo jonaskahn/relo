@@ -689,7 +689,14 @@
           "sourceManualInactive": "Valeur manuelle enregistrée (inactive)",
           "notProvided": "Non fourni",
           "readOnlyCapability": "Défini par {source} ; cette valeur ne peut pas être modifiée.",
-          "exactValue": "{label} ({exact} jetons)"
+          "exactValue": "{label} ({exact} jetons)",
+          "delete": "Supprimer…",
+          "deleteTitle": "Supprimer {id} ?",
+          "deleteBodyManual": "Le modèle est retiré de cette connexion. Les groupes et les journaux de requêtes qui le nomment sont conservés.",
+          "deleteBodyListed": "Le modèle est retiré maintenant. Le prochain actualisation de la liste des modèles de cette connexion le rajoutera.",
+          "deleteBlockedListed": "Un groupe achemine vers ce modèle : {groups}. Retirez-le d’abord du groupe.",
+          "deleteFailed": "Impossible de supprimer le modèle : {detail}",
+          "deleted": "{id} supprimé."
         },
         "accounts": {
           "title": "Comptes",

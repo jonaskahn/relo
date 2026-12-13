@@ -25,6 +25,7 @@
 		onopen: (model: Model) => void;
 		onedit: (model: Model) => void;
 		onclone?: (model: Model) => void;
+		ondeleteconfirm?: (model: Model) => void;
 		// onallowoverrides changes the connection setting; the row action is the
 		// only way to reach it from the combined All models list.
 		onallowoverrides?: (model: Model, allowed: boolean) => void;
@@ -45,6 +46,7 @@
 		onopen,
 		onedit,
 		onclone,
+		ondeleteconfirm,
 		onallowoverrides,
 		onsavecontext,
 		onsavemaxoutput,
@@ -228,6 +230,16 @@
 					>
 						<Icon name="copy-plus" size={14} />
 						{$t('ui.pages.providersPage.modelsTable.clone')}
+					</DropdownMenu.Item>
+				{/if}
+				{#if ondeleteconfirm}
+					<DropdownMenu.Separator class="my-1 h-px bg-border" />
+					<DropdownMenu.Item
+						class="flex min-h-control cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-sm text-danger outline-none"
+						onSelect={() => ondeleteconfirm(model)}
+					>
+						<Icon name="trash" size={14} />
+						{$t('ui.common.delete')}
 					</DropdownMenu.Item>
 				{/if}
 			</MenuPanel>

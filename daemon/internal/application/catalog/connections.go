@@ -824,7 +824,10 @@ func groupsOf(snapshot *catalog.Snapshot, model catalog.Model) []string {
 	refs := []string{}
 	for _, group := range snapshot.Groups {
 		for _, member := range group.Members {
-			if member.ProviderID == model.ProviderID && member.ModelID == model.ID {
+			if member.ModelID != model.ID {
+				continue
+			}
+			if member.ProviderID == model.ProviderID || catalog.MemberKindOf(member.Kind) == catalog.MemberKindAuto {
 				refs = append(refs, group.ID)
 				break
 			}

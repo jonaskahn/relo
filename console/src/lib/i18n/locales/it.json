@@ -689,7 +689,14 @@
           "sourceManualInactive": "Valore manuale salvato (inattivo)",
           "notProvided": "Non fornito",
           "readOnlyCapability": "Definito da {source}; questo valore non può essere modificato.",
-          "exactValue": "{label} ({exact} token)"
+          "exactValue": "{label} ({exact} token)",
+          "delete": "Elimina…",
+          "deleteTitle": "Eliminare {id}?",
+          "deleteBodyManual": "Il modello viene rimosso da questa connessione. I gruppi e i registri delle richieste che lo citano restano invariati.",
+          "deleteBodyListed": "Il modello viene rimosso ora. Il prossimo aggiornamento dell’elenco dei modelli di questa connessione lo aggiungerà di nuovo.",
+          "deleteBlockedListed": "Un gruppo instrada verso questo modello: {groups}. Rimuoverlo prima dal gruppo.",
+          "deleteFailed": "Impossibile eliminare il modello: {detail}",
+          "deleted": "{id} eliminato."
         },
         "accounts": {
           "title": "Account",

@@ -689,7 +689,14 @@
           "sourceManualInactive": "Gespeicherter manueller Wert (inaktiv)",
           "notProvided": "Nicht angegeben",
           "readOnlyCapability": "Von {source} definiert; dieser Wert kann nicht bearbeitet werden.",
-          "exactValue": "{label} ({exact} Tokens)"
+          "exactValue": "{label} ({exact} Tokens)",
+          "delete": "Löschen…",
+          "deleteTitle": "{id} löschen?",
+          "deleteBodyManual": "Das Modell wird aus dieser Verbindung entfernt. Gruppen und Anfrageprotokolle, die es nennen, bleiben erhalten.",
+          "deleteBodyListed": "Das Modell wird jetzt entfernt. Die nächste Aktualisierung der Modellliste dieser Verbindung fügt es wieder hinzu.",
+          "deleteBlockedListed": "Eine Gruppe leitet auf dieses Modell: {groups}. Entferne es zuerst aus der Gruppe.",
+          "deleteFailed": "Das Modell konnte nicht gelöscht werden: {detail}",
+          "deleted": "{id} gelöscht."
         },
         "accounts": {
           "title": "Konten",

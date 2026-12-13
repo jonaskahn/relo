@@ -16,6 +16,8 @@
 	import ModelModal from './model-modal.svelte';
 	import AddModelForm from './add-model-form.svelte';
 	import CloneModelDialog from './clone-model-dialog.svelte';
+	import ConfirmDialog from '$lib/components/ui/confirm-dialog.svelte';
+	import { modelDeleteCopy } from '$lib/model-delete';
 	import { CONTEXT_PRESETS, contextLabel } from '$lib/context-window';
 	import {
 		EMPTY_MODEL_FILTERS,
@@ -88,6 +90,13 @@
 	let adding = $state(false);
 	let working = $state(false);
 	let notice = $state('');
+
+	// deleting holds the row a confirm dialog is open for. The removal itself
+	// is one API write; the dialog only restates what it will do.
+	let deleteTarget = $state<Model | null>(null);
+	let deleteOpen = $state(false);
+	let deleteBusy = $state(false);
+	let deleteFailed = $state('');
 
 	// cloning holds the row a dialog is open for, so a dialog never renders
 	// without the model it acts on.
@@ -277,6 +286,40 @@
 		}
 	}
 
+	function askDelete(model: Model) {
+		deleteTarget = model;
+		deleteFailed = '';
+		deleteOpen = true;
+	}
+
+	async function removeModel() {
+		const model = deleteTarget;
+		if (model === null) return;
+		deleteBusy = true;
+		deleteFailed = '';
+		try {
+			await api(
+				'/models/' +
+					encodeURIComponent(model.provider_id) +
+					'/' +
+					encodeURIComponent(model.model_id),
+				{ method: 'DELETE' }
+			);
+			toast.success(
+				$t('ui.pages.providersPage.models.deleted', { values: { id: model.model_id } })
+			);
+			deleteOpen = false;
+			active = null;
+			onreload();
+		} catch (error) {
+			deleteFailed = $t('ui.pages.providersPage.models.deleteFailed', {
+				values: { detail: error instanceof Error ? error.message : String(error) }
+			});
+		} finally {
+			deleteBusy = false;
+		}
+	}
+
 	function onCloned(model: Model) {
 		cloning = null;
 		openModel(model);
@@ -286,6 +329,19 @@
 </script>
 
 <div class="flex flex-col">
+	{#if deleteTarget !== null && deleteOpen}
+		<ConfirmDialog
+			bind:open={deleteOpen}
+			title={modelDeleteCopy(deleteTarget, $t).title}
+			body={modelDeleteCopy(deleteTarget, $t).body}
+			confirmLabel={$t('ui.common.delete')}
+			tone="destructive"
+			icon="trash"
+			busy={deleteBusy}
+			error={deleteFailed}
+			onconfirm={() => void removeModel()}
+		/>
+	{/if}
 	<div
 		class={toolbarStart || toolbarTitle
 			? 'models-toolbar py-4'
@@ -492,6 +548,7 @@
 						{showProvider}
 						providerLabel={providerLabels[model.provider_id] ?? model.provider_id}
 						ontoggle={toggle}
+						ondeleteconfirm={askDelete}
 						onopen={openModel}
 						onedit={editModel}
 						onclone={providerId === '' ? undefined : (row) => (cloning = row)}
@@ -534,6 +591,7 @@
 	{/if}
 
 	<ModelModal
+		ondelete={askDelete}
 		bind:open={modalOpen}
 		model={active}
 		providerLabel={active ? (providerLabels[active.provider_id] ?? active.provider_id) : ''}

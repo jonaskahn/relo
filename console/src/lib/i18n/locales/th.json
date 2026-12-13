@@ -689,7 +689,14 @@
           "sourceManualInactive": "ค่าที่กรอกด้วยตนเองที่บันทึกไว้ (ไม่ได้ใช้งาน)",
           "notProvided": "ไม่ได้ระบุ",
           "readOnlyCapability": "กำหนดโดย {source} จึงแก้ไขค่านี้ไม่ได้",
-          "exactValue": "{label} ({exact} โทเค็น)"
+          "exactValue": "{label} ({exact} โทเค็น)",
+          "delete": "ลบ…",
+          "deleteTitle": "ลบ {id}?",
+          "deleteBodyManual": "โมเดลถูกลบออกจากการเชื่อมต่อนี้ กลุ่มและบันทึกคำขอที่อ้างถึงโมเดลยังคงอยู่",
+          "deleteBodyListed": "โมเดลถูกลบทันที การรีเฟรชรายการโมเดลของการเชื่อมต่อนี้ครั้งถัดไปจะเพิ่มกลับมา",
+          "deleteBlockedListed": "กลุ่มหนึ่งส่งคำขอไปยังโมเดลนี้: {groups} ให้ลบออกจากกลุ่มก่อน",
+          "deleteFailed": "ลบโมเดลไม่ได้: {detail}",
+          "deleted": "ลบ {id} แล้ว"
         },
         "accounts": {
           "title": "บัญชี",

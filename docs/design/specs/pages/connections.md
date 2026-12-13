@@ -109,7 +109,7 @@ both, since not every provider publishes free models. Active filters mark their 
   that opens the preset picker; tools / reasoning / vision as capability chips.
 - Price: not on the row — the model modal holds the rates, their source ("Provider" / "models.dev" / "Manual") and the
   editor. An unpriced model reads "No price" in warn tone, never "$0".
-- Actions: an overflow menu — View, Edit, Clone. The menu is identical on an enabled and a disabled row.
+- Actions: an overflow menu — View, Edit, Clone, Delete (danger, confirms first). The menu is identical on an enabled and a disabled row.
 
 A paused model dims to 55% except its overflow menu, and disables nothing it can still read; an empty roster says what
 is missing ("This connection lists no models yet", "No models match your filters" with Clear filters).

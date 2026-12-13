@@ -689,7 +689,14 @@
           "sourceManualInactive": "Kayıtlı manuel değer (etkin değil)",
           "notProvided": "Sağlanmadı",
           "readOnlyCapability": "{source} tarafından tanımlandığı için bu değer düzenlenemez.",
-          "exactValue": "{label} ({exact} belirteç)"
+          "exactValue": "{label} ({exact} belirteç)",
+          "delete": "Sil…",
+          "deleteTitle": "{id} silinsin mi?",
+          "deleteBodyManual": "Model bu bağlantıdan kaldırılır. Adını taşıyan gruplar ve istek günlükleri bırakılır.",
+          "deleteBodyListed": "Model şimdi kaldırılır. Bu bağlantının model listesi bir sonraki yenilemede onu yeniden ekler.",
+          "deleteBlockedListed": "Bir grup bu modele yönlendiriyor: {groups}. Önce onu gruptan çıkar.",
+          "deleteFailed": "Model silinemedi: {detail}",
+          "deleted": "{id} silindi."
         },
         "accounts": {
           "title": "Hesaplar",

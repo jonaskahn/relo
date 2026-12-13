@@ -689,7 +689,14 @@
           "sourceManualInactive": "Sparat manuellt värde (inaktivt)",
           "notProvided": "Ej angivet",
           "readOnlyCapability": "Definierat av {source}; det här värdet kan inte redigeras.",
-          "exactValue": "{label} ({exact} tokens)"
+          "exactValue": "{label} ({exact} tokens)",
+          "delete": "Ta bort…",
+          "deleteTitle": "Ta bort {id}?",
+          "deleteBodyManual": "Modellen tas bort från den här anslutningen. Grupper och förfrågningsloggar som nämner den lämnas kvar.",
+          "deleteBodyListed": "Modellen tas bort nu. Nästa uppdatering av anslutningens modellista lägger till den igen.",
+          "deleteBlockedListed": "En grupp dirigerar till den här modellen: {groups}. Ta bort den från gruppen först.",
+          "deleteFailed": "Kunde inte ta bort modellen: {detail}",
+          "deleted": "{id} borttagen."
         },
         "accounts": {
           "title": "Konton",

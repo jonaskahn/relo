@@ -689,7 +689,14 @@
           "sourceManualInactive": "Zapisana wartość ręczna (nieaktywna)",
           "notProvided": "Nie podano",
           "readOnlyCapability": "Zdefiniowane przez {source}; tej wartości nie można edytować.",
-          "exactValue": "{label} ({exact} tokenów)"
+          "exactValue": "{label} ({exact} tokenów)",
+          "delete": "Usuń…",
+          "deleteTitle": "Usunąć {id}?",
+          "deleteBodyManual": "Model zostaje usunięty z tego połączenia. Grupy i dzienniki żądań, które go wymieniają, pozostają.",
+          "deleteBodyListed": "Model zostaje teraz usunięty. Kolejne odświeżenie listy modeli tego połączenia doda go ponownie.",
+          "deleteBlockedListed": "Grupa kieruje do tego modelu: {groups}. Najpierw usuń go z grupy.",
+          "deleteFailed": "Nie udało się usunąć modelu: {detail}",
+          "deleted": "Usunięto {id}."
         },
         "accounts": {
           "title": "Konta",

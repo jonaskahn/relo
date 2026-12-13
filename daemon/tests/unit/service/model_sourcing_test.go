@@ -104,6 +104,50 @@ func TestModelsDevOnlyDescribesTheModelsTheProviderServes(t *testing.T) {
 // flags a catalog publishes. A listing that omits them takes tools, reasoning,
 // and vision from models.dev, whether the account is an API key or a browser
 // sign-in. An override the operator set still wins after a refresh.
+
+func TestRefreshBringBackADeletedListedModel(t *testing.T) {
+	ctx := context.Background()
+	h := newHarness(t)
+	listing := listingServer(t, http.StatusOK, `{"data":[{"id":"live-1","name":"Live One"}]}`)
+	catalogDocument := catalogServer(t, map[string]map[string]any{
+		"groq": {
+			"id": "groq", "name": "Groq", "npm": "@ai-sdk/groq", "api": listing.URL,
+			"models": map[string]any{},
+		},
+	})
+	manager := pageService(t, h, catalogDocument.URL)
+	seedRow(t, h, sqlite.ProviderRow{
+		ID: "groq", TemplateID: "groq", Origin: string(catalog.OriginTemplate),
+		Label: "Groq", Auth: string(catalog.AuthAPIKey),
+		APIFormat: string(catalog.FormatOpenAIChat), BaseURL: listing.URL + "/v1",
+		ModelsFormat: string(catalog.ModelsOpenAI), ModelsDevProviderID: "groq",
+		Enabled: true, Rank: 100,
+	})
+	if _, err := manager.RefreshProviderModels(ctx, "groq"); err != nil {
+		t.Fatalf("RefreshProviderModels() error = %v", err)
+	}
+	if err := manager.DeleteModel(ctx, "groq", "live-1"); err != nil {
+		t.Fatalf("DeleteModel() error = %v", err)
+	}
+	if _, err := manager.Model(ctx, "groq", "live-1"); err == nil {
+		t.Fatal("the deleted model is still present")
+	}
+	result, err := manager.RefreshProviderModels(ctx, "groq")
+	if err != nil {
+		t.Fatalf("RefreshProviderModels() after deletion error = %v", err)
+	}
+	if result.Added != 1 {
+		t.Fatalf("added after refresh = %d, want 1", result.Added)
+	}
+	back, err := manager.Model(ctx, "groq", "live-1")
+	if err != nil {
+		t.Fatalf("Model(live-1) after refresh error = %v", err)
+	}
+	if !back.Enabled {
+		t.Fatal("the returned model is switched off")
+	}
+}
+
 func TestModelsDevCapabilitiesFollowTheAccountKind(t *testing.T) {
 	ctx := context.Background()
 	h := newHarness(t)

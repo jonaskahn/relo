@@ -987,16 +987,11 @@ func validateModelID(raw string) (string, error) {
 	return id, nil
 }
 
-// DeleteModel removes a model an operator added by hand. A model a listing
-// publishes stays, because the next refresh would only add it back.
+// DeleteModel removes one model from a connection. A model the provider still
+// lists will be added again by the next refresh of that connection's roster.
 func (s *Service) DeleteModel(ctx context.Context, providerID, modelID string) error {
-	row, err := s.modelRow(ctx, providerID, modelID)
-	if err != nil {
+	if _, err := s.modelRow(ctx, providerID, modelID); err != nil {
 		return err
-	}
-	if row.Source != SourceManual {
-		return fmt.Errorf("%s/%s: %w (only a model added by hand can be removed)",
-			providerID, modelID, ErrNotCustom)
 	}
 	if names := s.groupsUsing(providerID, modelID); len(names) > 0 {
 		return fmt.Errorf("%s/%s: %w (a group routes to this model: %s)",
@@ -1016,7 +1011,10 @@ func (s *Service) groupsUsing(providerID, modelID string) []string {
 	var names []string
 	for _, group := range snap.Groups {
 		for _, member := range group.Members {
-			if member.ProviderID == providerID && member.ModelID == modelID {
+			if member.ModelID != modelID {
+				continue
+			}
+			if member.ProviderID == providerID || catalog.MemberKindOf(member.Kind) == catalog.MemberKindAuto {
 				names = append(names, groupLabel(group))
 				break
 			}

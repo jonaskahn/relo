@@ -689,7 +689,14 @@
           "sourceManualInactive": "已保存的手动值（未启用）",
           "notProvided": "未提供",
           "readOnlyCapability": "由 {source} 定义；无法编辑此值。",
-          "exactValue": "{label}（{exact} 个 token）"
+          "exactValue": "{label}（{exact} 个 token）",
+          "delete": "删除…",
+          "deleteTitle": "删除 {id}?",
+          "deleteBodyManual": "该模型将从此连接中移除。引用它的群组和请求日志保持不变。",
+          "deleteBodyListed": "该模型现在被移除。下次刷新此连接的模型列表时会重新添加它。",
+          "deleteBlockedListed": "某个群组路由到此模型：{groups}。请先将其从群组中移除。",
+          "deleteFailed": "无法删除模型：{detail}",
+          "deleted": "已删除 {id}。"
         },
         "accounts": {
           "title": "账号",

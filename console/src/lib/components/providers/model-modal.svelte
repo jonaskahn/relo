@@ -46,6 +46,7 @@
 		onchanged: (updated: Model) => void;
 		onopenprovider?: (providerId: string) => void;
 		onclone?: (model: Model) => void;
+		ondelete?: (model: Model) => void;
 	}
 
 	let {
@@ -56,7 +57,8 @@
 		startEditing = false,
 		onchanged,
 		onopenprovider,
-		onclone
+		onclone,
+		ondelete
 	}: Props = $props();
 
 	// detailTimeoutMs bounds one detail read, which is what turns a request
@@ -473,6 +475,12 @@
 				this.initial = JSON.stringify(this.body());
 			}
 		};
+	}
+
+	function askDelete() {
+		if (shown === null) return;
+		open = false;
+		ondelete?.(shown);
 	}
 
 	function openEdit() {
@@ -1015,6 +1023,12 @@
 							{$t('ui.pages.providersPage.models.overrideSave')}
 						</Button>
 					{:else}
+						{#if ondelete}
+							<Button variant="destructive" onclick={askDelete}>
+								<Icon name="trash" size={14} />
+								{$t('ui.pages.providersPage.models.delete')}
+							</Button>
+						{/if}
 						{#if onclone}
 							<Button variant="ghost" onclick={askClone}>
 								<Icon name="copy-plus" size={14} />

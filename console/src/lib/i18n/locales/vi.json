@@ -689,7 +689,14 @@
           "sourceManualInactive": "Giá trị thủ công đã lưu (không hoạt động)",
           "notProvided": "Không được cung cấp",
           "readOnlyCapability": "Được xác định bởi {source}; không thể chỉnh sửa giá trị này.",
-          "exactValue": "{label} ({exact} token)"
+          "exactValue": "{label} ({exact} token)",
+          "delete": "Xóa…",
+          "deleteTitle": "Xóa {id}?",
+          "deleteBodyManual": "Mô hình được xóa khỏi kết nối này. Các nhóm và nhật ký yêu cầu nhắc đến nó vẫn được giữ lại.",
+          "deleteBodyListed": "Mô hình được xóa ngay bây giờ. Lần làm mới danh sách mô hình tiếp theo của kết nối này sẽ thêm lại nó.",
+          "deleteBlockedListed": "Một nhóm định tuyến đến mô hình này: {groups}. Hãy xóa nó khỏi nhóm trước.",
+          "deleteFailed": "Không thể xóa mô hình: {detail}",
+          "deleted": "Đã xóa {id}."
         },
         "accounts": {
           "title": "Tài khoản",
