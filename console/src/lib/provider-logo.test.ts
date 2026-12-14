@@ -29,6 +29,16 @@ describe('providerLogoSrc', () => {
 		expect(providerLogoSrc('open-design')).toBe('/provider-logos/open-design.svg');
 	});
 
+	it('resolves the supplied Experiential mark as monochrome geometry', () => {
+		expect(providerLogoSrc('experiential')).toBe('/provider-logos/experiential.svg');
+		expect(providerLogoIsColored('experiential')).toBe(false);
+		const body = readFileSync(resolve(directory, 'experiential.svg'), 'utf8');
+		expect(body).toContain('viewBox="0 0 2200 2200"');
+		expect(body).toContain('fill="currentColor"');
+		expect(body).toContain('transform="translate(0,2200) scale(0.1,-0.1)"');
+		expect(body.match(/<path\b/g)).toHaveLength(2);
+	});
+
 	// The keyless lane is the same vendor with no account, so it wears that
 	// vendor's mark rather than one of its own.
 	it('resolves the keyless Kilo lane through the gateway mark', () => {

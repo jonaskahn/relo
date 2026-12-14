@@ -7,6 +7,28 @@ import (
 
 var dualFormatTemplates = []Template{
 	{
+		ID:             "experiential",
+		Label:          "Experiential Labs",
+		Kind:           KindKey,
+		Origin:         catalog.OriginTemplate,
+		Auth:           catalog.AuthAPIKey,
+		KeyHeader:      catalog.KeyHeaderBearer,
+		DefaultFormat:  catalog.FormatOpenAIChat,
+		DefaultBaseURL: "https://api.experientiallabs.ai/v1",
+		ModelsSource:   "listing",
+		ModelsFormat:   catalog.ModelsOpenAI,
+		DocURL:         "https://docs.experientiallabs.ai/docs/chat-completions",
+		AvailableFormats: []FormatOption{
+			{
+				Format:         catalog.FormatOpenAIChat,
+				DefaultBaseURL: "https://api.experientiallabs.ai/v1",
+				KeyHeader:      catalog.KeyHeaderBearer,
+				ModelsFormat:   catalog.ModelsOpenAI,
+				Label:          "OpenAI Chat Completions",
+			},
+		},
+	},
+	{
 		ID:                  "deepseek",
 		Label:               "DeepSeek",
 		Kind:                KindKey,

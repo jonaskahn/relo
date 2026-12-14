@@ -95,6 +95,9 @@ owners and are shown only to identify the provider. See
 
 `codebuddy.svg` is supplied by the WorkBuddy/CodeBuddy project.
 
+`experiential.svg` is the Experiential Labs mark supplied by the project,
+shown in monochrome to identify the connection.
+
 ## macOS updater
 
 `Relo.app` embeds [Sparkle](https://sparkle-project.org) 2.x for updates.

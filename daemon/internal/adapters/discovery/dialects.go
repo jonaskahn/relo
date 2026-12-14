@@ -35,16 +35,27 @@ type openAIMetadata struct {
 }
 
 type openAIModelEntry struct {
-	ID                 string              `json:"id"`
-	Name               string              `json:"name"`
-	ContextLength      *int64              `json:"context_length"`
-	ContextWindow      *int64              `json:"context_window"`
-	MaxOutput          *int64              `json:"max_output_tokens"`
-	IsFree             *bool               `json:"isFree"`
-	Architecture       *openAIArchitecture `json:"architecture"`
-	Metadata           *openAIMetadata     `json:"metadata"`
-	SupportedEndpoints []string            `json:"supported_endpoints"`
-	Pricing            *struct {
+	ID                  string              `json:"id"`
+	Name                string              `json:"name"`
+	ContextLength       *int64              `json:"context_length"`
+	ContextWindow       *int64              `json:"context_window"`
+	MaxOutput           *int64              `json:"max_output_tokens"`
+	IsFree              *bool               `json:"isFree"`
+	Architecture        *openAIArchitecture `json:"architecture"`
+	Metadata            *openAIMetadata     `json:"metadata"`
+	SupportedEndpoints  []string            `json:"supported_endpoints"`
+	ContextWindowTokens *int64              `json:"context_window_tokens"`
+	MaximumOutputTokens *int64              `json:"maximum_output_tokens"`
+	SupportsCompletions *bool               `json:"supports_completions"`
+	SupportsTools       *bool               `json:"supports_tools"`
+	SupportsReasoning   *bool               `json:"supports_reasoning"`
+	SupportsImageInput  *bool               `json:"supports_image_input"`
+	ReasoningEfforts    []string            `json:"supported_reasoning_efforts"`
+	InputCost           *float64            `json:"input_cost_per_million_tokens_usd"`
+	OutputCost          *float64            `json:"output_cost_per_million_tokens_usd"`
+	CacheReadCost       *float64            `json:"cached_input_cost_per_million_tokens_usd"`
+	CacheWriteCost      *float64            `json:"cache_write_cost_per_million_tokens_usd"`
+	Pricing             *struct {
 		Prompt          string `json:"prompt"`
 		Completion      string `json:"completion"`
 		InputCacheRead  string `json:"input_cache_read"`
@@ -74,18 +85,21 @@ func (l *Lister) listOpenAI(ctx context.Context, target Target) ([]Listed, error
 }
 
 func openAIModel(entry openAIModelEntry) (Listed, bool) {
-	if strings.TrimSpace(entry.ID) == "" {
+	if strings.TrimSpace(entry.ID) == "" || (entry.SupportsCompletions != nil && !*entry.SupportsCompletions) {
 		return Listed{}, false
 	}
 	return Listed{
-		ID:             entry.ID,
-		Name:           entry.Name,
-		Format:         openAIEndpointFormat(entry.SupportedEndpoints),
-		ContextWindow:  openAIContextWindow(entry),
-		MaxOutput:      openAIMaxOutput(entry),
-		Prices:         openAIModelPrices(entry),
-		IsFree:         entry.IsFree,
-		SupportsVision: openAIVision(entry.Architecture),
+		ID:                entry.ID,
+		Name:              entry.Name,
+		Format:            openAIEndpointFormat(entry.SupportedEndpoints),
+		ContextWindow:     openAIContextWindow(entry),
+		MaxOutput:         openAIMaxOutput(entry),
+		Prices:            openAIModelPrices(entry),
+		IsFree:            entry.IsFree,
+		SupportsVision:    openAIModelVision(entry),
+		SupportsTools:     entry.SupportsTools,
+		SupportsReasoning: entry.SupportsReasoning,
+		ReasoningEfforts:  entry.ReasoningEfforts,
 	}, true
 }
 
@@ -106,7 +120,7 @@ func openAIEndpointFormat(endpoints []string) catalog.APIFormat {
 }
 
 func openAIContextWindow(entry openAIModelEntry) *int64 {
-	if window := firstOf(entry.ContextWindow, entry.ContextLength); window != nil {
+	if window := firstOf(entry.ContextWindow, entry.ContextLength, positiveLimit(entry.ContextWindowTokens)); window != nil {
 		return window
 	}
 	if entry.Metadata == nil {
@@ -120,7 +134,7 @@ func openAIMaxOutput(entry openAIModelEntry) *int64 {
 	if entry.TopProvider != nil {
 		topProvider = entry.TopProvider.MaxCompletionTokens
 	}
-	if output := firstOf(entry.MaxOutput, topProvider); output != nil {
+	if output := firstOf(entry.MaxOutput, topProvider, positiveLimit(entry.MaximumOutputTokens)); output != nil {
 		return output
 	}
 	if entry.Metadata == nil {
@@ -137,6 +151,13 @@ func openAIVision(architecture *openAIArchitecture) *bool {
 	return &vision
 }
 
+func openAIModelVision(entry openAIModelEntry) *bool {
+	if entry.SupportsImageInput != nil {
+		return entry.SupportsImageInput
+	}
+	return openAIVision(entry.Architecture)
+}
+
 func positiveLimit(value *int64) *int64 {
 	if value == nil || *value <= 0 {
 		return nil
@@ -145,15 +166,31 @@ func positiveLimit(value *int64) *int64 {
 }
 
 func openAIModelPrices(entry openAIModelEntry) *catalog.Prices {
-	if entry.Pricing == nil {
-		return nil
+	p := catalog.Prices{
+		Input:      parsePerMillionUSD(entry.InputCost),
+		Output:     parsePerMillionUSD(entry.OutputCost),
+		CacheRead:  parsePerMillionUSD(entry.CacheReadCost),
+		CacheWrite: parsePerMillionUSD(entry.CacheWriteCost),
 	}
-	p := parseOpenRouterPricing(entry.Pricing.Prompt, entry.Pricing.Completion,
-		entry.Pricing.InputCacheRead, entry.Pricing.InputCacheWrite)
+	if entry.Pricing != nil {
+		p = p.Overlay(parseOpenRouterPricing(entry.Pricing.Prompt, entry.Pricing.Completion,
+			entry.Pricing.InputCacheRead, entry.Pricing.InputCacheWrite))
+	}
 	if !p.Known() {
 		return nil
 	}
 	return &p
+}
+
+func parsePerMillionUSD(value *float64) *int64 {
+	if value == nil || *value < 0 {
+		return nil
+	}
+	micros := math.Round(*value * 1e6)
+	if micros < 0 || math.IsNaN(micros) || math.IsInf(micros, 0) || micros >= math.Exp2(63) {
+		return nil
+	}
+	return new(int64(micros))
 }
 
 func parseOpenRouterPricing(prompt, completion, cacheRead, cacheWrite string) catalog.Prices {

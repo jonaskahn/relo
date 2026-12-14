@@ -65,6 +65,9 @@ purpose-drawn silhouette of the same mark, which is what the console draws.
 
 ## Marks models.dev does not publish
 
+- `experiential.svg` — supplied by the project for Experiential Labs. Both paths
+  and the original group transform are preserved in the `0 0 2200 2200` viewBox;
+  `currentColor` and the console's mask rendering give it the theme's ink.
 - `kilo.svg` — models.dev _does_ publish a `kilo` entry, but what it serves there is a
   generic chevron that is not the vendor's mark, so the glyph was taken from the Kilo Code
   brand export (supplied by the project, light and dark variants identical in geometry and
