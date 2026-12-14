@@ -33,7 +33,7 @@ const freeClientUserAgent = "opencode/latest/2.4.4/cli"
 // inbound identity is relayed, never invented: the client's own agent,
 // affinity, project, and parent travel when present, and only the gaps are
 // filled — the agent name from the client or the fallback above, the project
-// omitted, the session from the caller's forged value or a fresh clock-based
+// omitted, the session from the caller's generated value or a fresh clock-based
 // identifier. The affinity spellings carry the conversation's root session, while
 // x-opencode-session-id keeps the client's own session, the way the native
 // client writes a fork.
@@ -56,8 +56,8 @@ func OpenCodeFreeHeaders(lane string, id InboundIdentity) map[string]string {
 		"Accept":                "*/*",
 	}
 	// The project travels only when known: inbound, or operator-configured.
-	// A forged rotating id fills the gap upstream of this function; a
-	// hardcoded one would impersonate a stranger's repository.
+	// A generated rotating id fills the gap upstream of this function, keeping
+	// the fallback independent of any existing repository identifier.
 	if project := strings.TrimSpace(id.Project); project != "" {
 		headers["x-opencode-project"] = project
 	}

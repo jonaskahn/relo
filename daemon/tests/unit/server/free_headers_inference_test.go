@@ -15,7 +15,7 @@ import (
 
 // TestFreeLaneSendsTheClientsOwnAgent covers the identity the installed client
 // labels its turns with: a client header and a root affinity both travel,
-// while the per-attempt forged session stays out of the session alias.
+// while the per-attempt generated session stays out of the session alias.
 func TestFreeLaneSendsTheClientsOwnAgent(t *testing.T) {
 	h := newHarness(t)
 	if err := config.UpdateConnectionsConfig(h.settingsPath, true); err != nil {

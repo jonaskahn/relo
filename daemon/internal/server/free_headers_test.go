@@ -35,7 +35,7 @@ func freeHeadersSpec(r *http.Request, headers map[string]string) (attemptSpec, c
 
 // TestAttemptHeadersRelaysTheGenuineIdentity covers a real client turn: its
 // own agent, affinity, project, and parent travel upstream, so nothing is
-// forged and the lane cache stays empty.
+// generated and the lane cache stays empty.
 func TestAttemptHeadersRelaysTheGenuineIdentity(t *testing.T) {
 	server := freeHeadersServer()
 	affinity := wire.NativeSessionID()
@@ -68,8 +68,8 @@ func TestAttemptHeadersRelaysTheGenuineIdentity(t *testing.T) {
 	}
 }
 
-// TestAttemptHeadersForgesWhatTheClientNeverNamed covers an anonymous
-// caller: the session is forged once per lane, the project rotates, the
+// Anonymous-client coverage checks generated fallback identifiers:
+// caller: the session is generated once per lane, the project rotates, the
 // agent falls back to the pinned fallback, and the client key never travels.
 func TestAttemptHeadersForgesWhatTheClientNeverNamed(t *testing.T) {
 	server := freeHeadersServer()
@@ -109,7 +109,7 @@ func TestAttemptHeadersForgesWhatTheClientNeverNamed(t *testing.T) {
 }
 
 // TestAttemptHeadersPrefersTheOperatorProject covers a connection that sets
-// its own project: it fills the gap the client left, ahead of the forge.
+// its own project: it fills the gap the client left, ahead of generation.
 func TestAttemptHeadersPrefersTheOperatorProject(t *testing.T) {
 	server := freeHeadersServer()
 	r := httptest.NewRequest(http.MethodPost, "/v1/chat/completions", nil)
@@ -141,7 +141,7 @@ func TestAttemptHeadersReadsEveryAffinitySpelling(t *testing.T) {
 }
 
 // TestAttemptHeadersWithoutARequest covers retries that outlive their
-// inbound request: the lane still forges from nothing.
+// inbound request: the lane still generates a session.
 func TestAttemptHeadersWithoutARequest(t *testing.T) {
 	server := freeHeadersServer()
 	spec, template := freeHeadersSpec(nil, nil)

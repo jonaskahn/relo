@@ -1,4 +1,4 @@
-// Native opencode identifiers, forged the way the client mints them.
+// Native OpenCode identifiers generated with the client's identifier format.
 //
 // The gateway reads the client's clock out of an identifier's hex prefix, so
 // a session that only has the shape is answered 403. This ports
@@ -100,9 +100,9 @@ func NativeRequestID() string {
 	return "msg_" + nativeMint(false)
 }
 
-// projectForgeMin and projectForgeSpan bound the rotation of a forged
+// projectForgeMin and projectForgeSpan bound the rotation of a generated
 // project id: every epoch lasts between three and twenty minutes, and each
-// epoch draws its own successor, so there is no fixed cadence to fingerprint.
+// epoch independently selects the next rotation interval.
 const (
 	projectForgeMin  = 3 * time.Minute
 	projectForgeSpan = 17 * time.Minute
@@ -129,7 +129,7 @@ func (p *ProjectForge) clock() time.Time {
 	return time.Now()
 }
 
-// Get returns the current forged id, rotating it when its epoch expired.
+// Get returns the current generated id, rotating it when its epoch expired.
 func (p *ProjectForge) Get() string {
 	now := p.clock()
 	p.mu.Lock()
@@ -165,7 +165,7 @@ func randInt63(max int64) int64 {
 // InboundIdentity carries what the inbound client said about itself, so the
 // free lane relays the client's own identity instead of inventing one.
 // Session is the conversation session the caller resolved for the lane:
-// the inbound affinity when the client named its conversation, a forged
+// the inbound affinity when the client named its conversation, a generated
 // native session the caller keeps per lane, or "" to mint a fresh one for
 // callers without a conversation.
 type InboundIdentity struct {

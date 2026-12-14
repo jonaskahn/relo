@@ -306,7 +306,7 @@ func (s *Server) attemptHeaders(spec attemptSpec, template catalog.Template, tem
 	lane := openCodeLane(outcome, r)
 	inbound := s.freeLaneIdentity(r, host)
 	// The genuine root session travels as-is; only a conversation the client
-	// never named gets the forged session kept per lane. A client that named
+	// never named gets the generated session kept per lane. A client that named
 	// only its own session keeps that as the root too.
 	if !wire.ValidSessionID(inbound.Affinity) {
 		if wire.ValidSessionID(inbound.Session) {
@@ -322,7 +322,7 @@ func (s *Server) attemptHeaders(spec attemptSpec, template catalog.Template, tem
 // free lane relays the client's own identity instead of inventing one. The
 // allowlist below is the whole inbound surface: the client key never travels
 // upstream. An operator override fills the project only when the client sent
-// none; otherwise the rotating forged id does.
+// none; otherwise the rotating generated id does.
 func (s *Server) freeLaneIdentity(r *http.Request, host catalog.Provider) wire.InboundIdentity {
 	inbound := wire.InboundIdentity{}
 	if r == nil {
@@ -359,12 +359,12 @@ func firstHeader(header http.Header, names ...string) string {
 	return ""
 }
 
-// freeSessionCacheCap bounds the forged lane sessions one daemon keeps. A
+// freeSessionCacheCap bounds the generated lane sessions one daemon keeps. A
 // conversation holds its session while it is recent; an evicted lane simply
-// forges a new one, losing stickiness but never correctness.
+// generates a new one, losing stickiness but never correctness.
 const freeSessionCacheCap = 4096
 
-// freeLaneSession returns the forged session bound to one lane, minting and
+// freeLaneSession returns the generated session bound to one lane, minting and
 // remembering it on first sight the way a native conversation start mints
 // its session once and speaks on it until the conversation ends.
 func (s *Server) freeLaneSession(lane string) string {

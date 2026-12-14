@@ -489,7 +489,7 @@ func TestOpenCodeFreeRequestShortensToolNamesPastTheGatewayLimit(t *testing.T) {
 		got.ToolChoice.Name != alias {
 		t.Fatalf("tool choice = %+v, want the demand under the same alias", got.ToolChoice)
 	}
-	// OpenCode's prompt is forged onto messages[0], so the assistant turn that
+	// OpenCode's prompt is appended to messages[0], so the assistant turn that
 	// carried the replayed call moved to index 1.
 	if got.Messages[1].ToolCalls[0].Name != alias {
 		t.Fatalf("replayed call = %q, want the alias its declaration went out under",

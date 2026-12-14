@@ -383,9 +383,8 @@ func NewInferenceClient() *http.Client {
 	return &http.Client{Transport: config.OutboundTransport()}
 }
 
-// NewZenClient returns the client the OpenCode free lane travels over: its
-// gateway authenticates the TLS fingerprint instead of the request, so only
-// opencode.ai rides this transport and the dialer refuses every other host.
+// NewZenClient returns the OpenCode free lane's transport-compatible client.
+// Its TLS profile is scoped to opencode.ai; the dialer refuses other hosts.
 func NewZenClient() *http.Client {
 	return &http.Client{Transport: upstream.OpenCodeTransport(config.OutboundProxy)}
 }

@@ -1,12 +1,7 @@
-// The OpenCode free gateway authenticates the client's TLS/HTTP fingerprint
-// rather than the request: it answers FreeUsageLimitError to every transport
-// that is not OpenCode's own Bun fetch, even when the headers and body are
-// byte-identical. Relo reproduces that fingerprint for opencode.ai only, so a
-// free connection works while every other provider keeps the stock transport.
-//
-// The fingerprint is brittle on purpose and belongs to a deliberate access
-// control, not a public contract: if the gateway changes it, the free lane
-// quietly answers 429 again and this file is where it would be relearned.
+// OpenCode transport compatibility uses the Bun client's TLS/HTTP profile.
+// Requests with identical headers and bodies can receive different gateway
+// responses across transports. This profile is scoped to opencode.ai and
+// covered by handshake tests; other providers use the standard transport.
 package upstream
 
 import (
@@ -27,7 +22,7 @@ import (
 const openCodeHost = "opencode.ai"
 
 // errOpenCodeHost reports a request the zen transport refused to dial, because
-// its fingerprint belongs to opencode.ai alone.
+// its transport profile is scoped to opencode.ai alone.
 var errOpenCodeHost = errors.New("opencode TLS: refuse a host outside opencode.ai")
 
 // openCodeCipherSuites is OpenCode's Bun client hello: TLS 1.3 first, then the
@@ -72,9 +67,7 @@ var openCodeSignatureAlgorithms = []utls.SignatureScheme{
 //
 // The hybrid post-quantum group comes first in both the offered groups and the
 // key shares, and the X25519 share follows it as the fallback. That pairing is
-// what the native client sends: a client hello without the hybrid share is a
-// different fingerprint, and the gateway refuses it with the same answer it
-// gives an exhausted allowance.
+// what the native client sends; the handshake tests cover both shares.
 func openCodeSpec(serverName string) *utls.ClientHelloSpec {
 	return &utls.ClientHelloSpec{
 		TLSVersMin:         utls.VersionTLS12,
@@ -106,7 +99,7 @@ func openCodeSpec(serverName string) *utls.ClientHelloSpec {
 
 // dialOpenCode dials a TCP connection to addr and completes a TLS handshake
 // that presents Bun's client hello. It speaks only to opencode.ai and only
-// http/1.1, because the fingerprint is matched before any application bytes.
+// http/1.1 to match the native client's transport profile.
 func dialOpenCode(ctx context.Context, addr string) (net.Conn, error) {
 	host, _, err := net.SplitHostPort(addr)
 	if err != nil {

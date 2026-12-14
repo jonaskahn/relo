@@ -7,7 +7,7 @@ import (
 	"github.com/jonaskahn/relo/internal/adapters/wire"
 )
 
-// TestFreeLaneSessionHoldsOneConversation covers the forged session binding:
+// TestFreeLaneSessionHoldsOneConversation covers the generated session binding:
 // a lane keeps its session while the conversation runs, and lanes never
 // share one.
 func TestFreeLaneSessionHoldsOneConversation(t *testing.T) {
@@ -25,7 +25,7 @@ func TestFreeLaneSessionHoldsOneConversation(t *testing.T) {
 }
 
 // TestFreeLaneSessionCacheStaysBounded covers a daemon that outlives many
-// conversations: an evicted lane forges a new session instead of growing
+// conversations: an evicted lane generates a new session instead of growing
 // the cache without bound.
 func TestFreeLaneSessionCacheStaysBounded(t *testing.T) {
 	server := &Server{}
