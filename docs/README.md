@@ -14,6 +14,7 @@
 | [Design system](design/DESIGN.md)             | Console visual language                                        |
 | [Trust the certificate](guides/trust-the-relo-certificate.md) | Installing or removing Relo's certificate by hand  |
 | [OpenCode free transport refusal](guides/opencode-free-transport-refusal.md) | Measured record of the free lane's proxy-dependent 429 |
+| [OpenCode free request outcomes](guides/opencode-free-request-outcomes.md) | Every gate a free request passes, and why one fails |
 
 See also [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md),
 and [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md).
