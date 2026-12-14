@@ -1,116 +1,96 @@
-# OpenCode free lane: transport-dependent refusal
+# OpenCode free lane: refusal attribution
 
-Investigation record for the branch `investigate/opencode-free-gate`. It states
-what was measured, what the measurement supports, and what it does not.
+Investigation record for the branch `investigate/opencode-free-gate`.
 
-## Summary
+**Status: the original conclusion in this file was wrong and is retracted.** It
+claimed that a TLS-terminating proxy caused the gateway's refusal. A later
+control shows the proxy is not the cause, and that conclusion must not be cited.
 
-The OpenCode free gateway answers `429 FreeUsageLimitError` to a request that
-reaches it through a TLS-terminating proxy, and serves the same request when the
-client connects directly. The body is identical in both paths. The variable that
-changes is the transport, not the request text.
+## What is measured
 
-The refusal reports a usage limit. The same client, model, and prompt succeed
-immediately before and after a refused sample, so the message does not describe
-the client's actual allowance.
+The gateway serves two kinds of caller differently:
 
-## Method
+| Caller                                     | `POST /chat/completions` | `GET /models` |
+|--------------------------------------------|--------------------------|---------------|
+| Official `opencode` CLI (v2.5.1)           | served                   | 200           |
+| `curl`, minimal body                       | `429 FreeUsageLimitError`| 200           |
+| `curl`, official user agent and headers    | `429 FreeUsageLimitError`| 200           |
+| `curl`, gzip body, stream, `<env>` block   | `429 FreeUsageLimitError`| 200           |
+| Relo's uTLS transport (`OpenCodeTransport`) | `429 FreeUsageLimitError`| 200           |
+| Relo's free lane, end to end               | `429 FreeUsageLimitError`| —             |
 
-The installed OpenCode client (`opencode --standalone run --archived`) sent one
-prompt to `opencode/big-pickle` over three paths, three times each, in this
-order:
+The official CLI succeeds on `big-pickle` and on `nemotron-3.5-super-vl-free`
+while the other callers are refused, within the same session window.
 
-| Path    | Configuration                                                       |
-|---------|---------------------------------------------------------------------|
-| Direct  | No proxy variables                                                  |
-| Tunnel  | `HTTPS_PROXY` at an opaque CONNECT relay (`scripts/tunnel-proxy.mjs`) |
-| mitm    | `HTTPS_PROXY` at mitmproxy (`scripts/capture.mjs run`)               |
+## What this rules out
 
-The tunnel relays TLS bytes without terminating them, so the client completes
-its own handshake with the gateway. The mitmproxy path terminates TLS locally and
-opens its own upstream connection.
+Each of these was varied in isolation, with the refusal unchanged:
 
-Both proxy paths were measured with `NO_PROXY` cleared, so no request bypassed
-the configured path.
+- **The request body.** Minimal, streamed, gzipped, and `<env>`-bearing bodies
+  are refused identically.
+- **The headers.** The official user agent (`opencode/latest/2.5.1/cli`) and the
+  full `x-opencode-*` identity set are refused identically.
+- **Relo's TLS profile.** Its own `OpenCodeTransport` uTLS handshake is refused.
+- **The proxy path.** `curl` through mitmproxy and `curl` direct return the same
+  429, so a proxy does not cause the refusal.
 
-## Results
+## The retracted claim
 
-| Path    | Samples | Served | Refused |
-|---------|---------|--------|---------|
-| Direct  | 3       | 3      | 0       |
-| Tunnel  | 3       | 3      | 0       |
-| mitm    | 3       | 0      | 3       |
+The earlier record measured the client over three paths and reported direct 3/3
+served, opaque tunnel 3/3 served, mitmproxy 0/3 served. It attributed the
+difference to TLS interception.
 
-Every refused sample returned:
+The control that retracts it: `curl`, which the gateway always refuses, returns
+the same 429 through mitmproxy as it does directly. The proxy therefore does not
+change the outcome, and the mitmproxy failures were the client's own refusal
+surfacing, not a consequence of interception.
 
-```
-HTTP/1.1 429 Too Many Requests
-{"type":"error","error":{"type":"FreeUsageLimitError","message":"Free usage limit reached.
-Free models work in OpenCode (https://opencode.ai); subscribe to OpenCode Go ...
-"retryAfterMs": 3,892,000}
-```
+The tunnel samples remain valid evidence that end-to-end TLS is not itself
+required — but not that interception is forbidden.
 
-The clients that were served replied `SAMPLE_OK` with finish reason `stop`.
+## What is not identified
 
-## Evidence
+The distinguishing property of the official CLI is **not** in the categories
+measured above. It is something the CLI carries or does that a plain client does
+not. Candidates that remain open and untested:
 
-`debugger/captures/tunnel.jsonl` records six completed CONNECT sessions to
-`opencode.ai:443`: all closed normally, with 11,700 to 36,494 bytes returned
-upstream. The relay never failed a connection, so the tunnel path carried a real
-exchange rather than a refused one.
+- A credential from the CLI's own store (`~/.local/share/opencode/`), sent as a
+  header or body field rather than `Bearer public`.
+- A request signature or attestation.
+- Prior session establishment through another endpoint.
 
-`debugger/captures/capture-20261214-*.jsonl` holds the mitmproxy requests and
-their 429 responses.
+## Why the remaining question is unresolved
 
-## What this supports
+Every native capture path is blocked in this environment, so the served request
+cannot be observed:
 
-The gateway distinguishes these paths by something other than the request body.
-A request through a TLS-terminating proxy is refused while the same request
-directly served. Because the tunnel relays the client's own handshake end to end
-and succeeds, the distinguishing signal is available to the gateway before the
-request is read.
+- `tcpdump` and `/dev/bpf0` are root-only; the shell has no sudo.
+- Bun ignores `SSLKEYLOGFILE`, so a keylog-based TLS decrypt is unavailable.
+- mitmproxy can intercept, but interception leaves the outcome unchanged for
+  every non-CLI caller, so it captures refusals rather than a served request.
 
-The refusal message is therefore misleading: it reports an exhausted usage limit
-when the request was refused for its transport.
+The only instrument that could reveal the served request is the one that cannot
+be used without changing what is being measured.
 
-## What this does not establish
+## The reportable defect
 
-- **The exact signal is unidentified.** Candidates include TLS handshake
-  characteristics, ALPN negotiation, certificate chain presentation, connection
-  reuse, and source address. This measurement does not separate them.
-- **The scope is not measured.** Only `opencode/big-pickle` was sampled, on one
-  network, within one session window. Other models, networks, and accounts may
-  behave differently.
-- **No authorization defect is demonstrated.** Refusing traffic that arrives
-  through an intercepting proxy is a policy choice, whatever its merits. This
-  record does not claim that the policy is a vulnerability.
-- **No bypass is provided or evaluated.** Nothing here identifies a value to add
-  to a request to be served.
+Independent of what the distinguishing property turns out to be, a client that
+sends a syntactically valid request to a documented endpoint receives a
+`FreeUsageLimitError` stating an exhausted allowance. The account has allowance:
+the same model is served moments earlier and later. The error names a cause that
+is not the actual one, and offers no path to diagnose it.
 
-## Reportable finding
-
-Suggested framing for the vendor: a client behind a TLS-terminating proxy
-receives `FreeUsageLimitError`, which states a quota condition that is not true,
-and offers no way to distinguish the two causes. The cost to a user is a
-misdiagnosis: they may subscribe, wait for a reset that was never pending, or
-discard a working configuration. Reproduction is the direct-versus-proxy
-comparison above.
+That is the finding worth reporting. It does not require knowing the gate, and it
+does not depend on anything in the sections above.
 
 ## Reproducing
 
 ```sh
-# Tunnel path: records connections to debugger/captures/tunnel.jsonl
-node scripts/tunnel-proxy.mjs --port 18081
-HTTPS_PROXY=http://127.0.0.1:18081 NO_PROXY= \
-  opencode --standalone run --archived --model opencode/big-pickle --format json "Reply with exactly SAMPLE_OK."
+# Served
+opencode --standalone run --archived --model opencode/big-pickle --format json "Reply with exactly PROBE_OK."
 
-# Intercepted path
-node scripts/capture.mjs run --port 18089 -- \
-  opencode --standalone run --archived --model opencode/big-pickle --format json "Reply with exactly SAMPLE_OK."
-
-# Direct baseline
-opencode --standalone run --archived --model opencode/big-pickle --format json "Reply with exactly SAMPLE_OK."
+# Refused, same model, same moment
+curl -s -X POST https://opencode.ai/inference/openai/v1/chat/completions \
+  -H 'Content-Type: application/json' -H 'Authorization: Bearer public' \
+  -d '{"model":"big-pickle","stream":false,"messages":[{"role":"user","content":"hi"}]}'
 ```
-
-Captured bodies contain local system prompts and tool declarations. Sanitize a
-capture before sharing it outside this repository; `debugger/` is ignored by git.

@@ -13,7 +13,7 @@
 | [Product context](design/PRODUCT.md)          | Who Relo is for and what it promises                           |
 | [Design system](design/DESIGN.md)             | Console visual language                                        |
 | [Trust the certificate](guides/trust-the-relo-certificate.md) | Installing or removing Relo's certificate by hand  |
-| [OpenCode free transport refusal](guides/opencode-free-transport-refusal.md) | Measured record of the free lane's proxy-dependent 429 |
+| [OpenCode free refusal attribution](guides/opencode-free-transport-refusal.md) | What is measured about the free lane's refusal, and what is retracted |
 | [OpenCode free request outcomes](guides/opencode-free-request-outcomes.md) | Every gate a free request passes, and why one fails |
 
 See also [CONTRIBUTING.md](../CONTRIBUTING.md), [SECURITY.md](../SECURITY.md),
