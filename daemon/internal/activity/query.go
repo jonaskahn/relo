@@ -173,6 +173,9 @@ type UsageAttemptRow struct {
 	CredentialLabel string
 	CredentialID    string
 	Status          int
+	// ErrorCode names the code the daemon recorded for this attempt's
+	// refusal, empty when the attempt was served.
+	ErrorCode string
 	DurationMs      int64
 	InputTokens     int
 	OutputTokens    int

@@ -567,7 +567,8 @@ func scanAttemptRows(rows *sql.Rows) ([]activity.UsageAttemptRow, error) {
 		var attempt activity.UsageAttemptRow
 		var label, credential sql.NullString
 		err := rows.Scan(&attempt.Ordinal, &attempt.Provider, &attempt.Model, &label, &credential,
-			&attempt.Status, &attempt.DurationMs, &attempt.InputTokens, &attempt.OutputTokens)
+			&attempt.Status, &attempt.ErrorCode, &attempt.DurationMs, &attempt.InputTokens,
+			&attempt.OutputTokens)
 		if err != nil {
 			return nil, fmt.Errorf("scan usage attempt: %w", err)
 		}
@@ -644,7 +645,8 @@ const summarySQL = `SELECT
 	COALESCE(MAX(duration_ms), 0)
 FROM usage_events`
 
-const attemptsSQL = `SELECT ordinal, provider, model, credential_label, credential_id, status, duration_ms, input_tokens, output_tokens
+const attemptsSQL = `SELECT ordinal, provider, model, credential_label, credential_id, status, error_code,
+duration_ms, input_tokens, output_tokens
 FROM usage_attempts WHERE event_id = ? ORDER BY ordinal`
 
 var archiveGroupExpressions = map[activity.GroupBy]string{

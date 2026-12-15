@@ -585,7 +585,8 @@ func TestUsageQueryAttempts(t *testing.T) {
 		RequestID: "req-1", Timestamp: 1_000, Provider: "openai", Model: "gpt-4o", Status: 200,
 	})
 	attempts := []sqlite.UsageAttempt{
-		{EventID: eventID, Ordinal: 1, Provider: "openai", Model: "gpt-4o", Status: 429, DurationMs: 5},
+		{EventID: eventID, Ordinal: 1, Provider: "openai", Model: "gpt-4o", Status: 429, DurationMs: 5,
+			ErrorCode: "free_lane_refused"},
 		{EventID: eventID, Ordinal: 2, Provider: "openai", Model: "gpt-4o", Status: 200, DurationMs: 9,
 			InputTokens: 11, OutputTokens: 22},
 	}
@@ -603,6 +604,9 @@ func TestUsageQueryAttempts(t *testing.T) {
 	}
 	if rows[0].Status != 429 || rows[1].Status != 200 || rows[1].OutputTokens != 22 {
 		t.Fatalf("Attempts() = %+v, want both sends in order", rows)
+	}
+	if rows[0].ErrorCode != "free_lane_refused" || rows[1].ErrorCode != "" {
+		t.Fatalf("Attempts() error codes = %q, %q, want %q and empty", rows[0].ErrorCode, rows[1].ErrorCode, "free_lane_refused")
 	}
 	if empty, err := query.Attempts(context.Background(), eventID+99); err != nil || len(empty) != 0 {
 		t.Fatalf("Attempts(unknown) = %+v, %v, want no rows", empty, err)
