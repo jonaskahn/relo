@@ -65,6 +65,9 @@ purpose-drawn silhouette of the same mark, which is what the console draws.
 
 ## Marks models.dev does not publish
 
+- `openkodo.svg` — supplied by the project for OpenKodo. The K stroke keeps its geometry
+  and the dot is its own path, both as `currentColor`, in a `12 10 44 44` viewBox that
+  drops the original plate; the mask rendering gives it the theme's ink.
 - `experiential.svg` — supplied by the project for Experiential Labs. Both paths
   and the original group transform are preserved in the `0 0 2200 2200` viewBox;
   `currentColor` and the console's mask rendering give it the theme's ink.

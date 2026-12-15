@@ -39,6 +39,16 @@ describe('providerLogoSrc', () => {
 		expect(body.match(/<path\b/g)).toHaveLength(2);
 	});
 
+	it('resolves the OpenKodo mark as monochrome geometry', () => {
+		expect(providerLogoSrc('openkodo')).toBe('/provider-logos/openkodo.svg');
+		expect(providerLogoIsColored('openkodo')).toBe(false);
+		const body = readFileSync(resolve(directory, 'openkodo.svg'), 'utf8');
+		expect(body).toContain('stroke="currentColor"');
+		expect(body).toContain('fill="currentColor"');
+		expect(body).not.toContain('<rect');
+		expect(body).not.toMatch(/#[0-9a-fA-F]{3,6}/);
+	});
+
 	// The keyless lane is the same vendor with no account, so it wears that
 	// vendor's mark rather than one of its own.
 	it('resolves the keyless Kilo lane through the gateway mark', () => {

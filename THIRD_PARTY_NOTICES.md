@@ -98,6 +98,9 @@ owners and are shown only to identify the provider. See
 `experiential.svg` is the Experiential Labs mark supplied by the project,
 shown in monochrome to identify the connection.
 
+`openkodo.svg` is the OpenKodo mark supplied by the project, shown in
+monochrome to identify the connection.
+
 ## macOS updater
 
 `Relo.app` embeds [Sparkle](https://sparkle-project.org) 2.x for updates.

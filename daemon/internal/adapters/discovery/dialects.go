@@ -34,6 +34,12 @@ type openAIMetadata struct {
 	OutputBudget *int64 `json:"output_budget"`
 }
 
+// openAIReasoningBlock is the reasoning a listing states as one object.
+type openAIReasoningBlock struct {
+	Supported *bool    `json:"supported"`
+	Efforts   []string `json:"efforts"`
+}
+
 type openAIModelEntry struct {
 	ID                  string              `json:"id"`
 	Name                string              `json:"name"`
@@ -55,6 +61,11 @@ type openAIModelEntry struct {
 	OutputCost          *float64            `json:"output_cost_per_million_tokens_usd"`
 	CacheReadCost       *float64            `json:"cached_input_cost_per_million_tokens_usd"`
 	CacheWriteCost      *float64            `json:"cache_write_cost_per_million_tokens_usd"`
+	// Reasoning is read leniently by openAIStatedFacts: a listing that sends
+	// a bare boolean here must not fail the whole roster.
+	Reasoning           json.RawMessage `json:"reasoning"`
+	ReasoningEffortList []string        `json:"reasoning_efforts"`
+	SupportedParameters []string        `json:"supported_parameters"`
 	Pricing             *struct {
 		Prompt          string `json:"prompt"`
 		Completion      string `json:"completion"`
@@ -88,6 +99,7 @@ func openAIModel(entry openAIModelEntry) (Listed, bool) {
 	if strings.TrimSpace(entry.ID) == "" || (entry.SupportsCompletions != nil && !*entry.SupportsCompletions) {
 		return Listed{}, false
 	}
+	entry = openAIStatedFacts(entry)
 	return Listed{
 		ID:                entry.ID,
 		Name:              entry.Name,
@@ -101,6 +113,31 @@ func openAIModel(entry openAIModelEntry) (Listed, bool) {
 		SupportsReasoning: entry.SupportsReasoning,
 		ReasoningEfforts:  entry.ReasoningEfforts,
 	}, true
+}
+
+// openAIStatedFacts reads the capability forms a listing states beside the
+// explicit fields: a reasoning block, an effort list, and a parameter list. An
+// explicit field keeps its value wherever both forms are present, and a form
+// that is absent states nothing.
+func openAIStatedFacts(entry openAIModelEntry) openAIModelEntry {
+	var block openAIReasoningBlock
+	if json.Unmarshal(entry.Reasoning, &block) != nil {
+		block = openAIReasoningBlock{}
+	}
+	if entry.SupportsReasoning == nil {
+		entry.SupportsReasoning = block.Supported
+	}
+	if entry.ReasoningEfforts == nil {
+		entry.ReasoningEfforts = entry.ReasoningEffortList
+	}
+	if entry.ReasoningEfforts == nil {
+		entry.ReasoningEfforts = block.Efforts
+	}
+	if entry.SupportsTools == nil && entry.SupportedParameters != nil {
+		tools := slices.Contains(entry.SupportedParameters, "tools")
+		entry.SupportsTools = &tools
+	}
+	return entry
 }
 
 // openAIEndpointFormat picks the wire format a listing declares. A model that
