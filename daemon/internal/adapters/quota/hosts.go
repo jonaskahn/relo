@@ -31,6 +31,11 @@ func OrcaRouterHost(baseURL string) bool {
 	return hostNamed(baseURL, "api.orcarouter.ai")
 }
 
+// OpenKodoHost reports whether baseURL is an OpenKodo API endpoint.
+func OpenKodoHost(baseURL string) bool {
+	return hostNamed(baseURL, "api.openkodo.ai")
+}
+
 // VercelGatewayHost reports whether baseURL is a Vercel AI Gateway endpoint.
 func VercelGatewayHost(baseURL string) bool {
 	return hostNamed(baseURL, "ai-gateway.vercel.sh")
@@ -75,5 +80,5 @@ func MeteredAPIKey(baseURL string) bool {
 		DeepSeekHost(baseURL) || TeamoRouterHost(baseURL) ||
 		OrcaRouterHost(baseURL) || VercelGatewayHost(baseURL) ||
 		MoonshotHost(baseURL) || SiliconFlowHost(baseURL) ||
-		NovitaHost(baseURL)
+		NovitaHost(baseURL) || OpenKodoHost(baseURL)
 }

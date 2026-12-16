@@ -23,8 +23,9 @@ var dashboardURLs = map[string]string{
 	"alibaba":            "https://bailian.console.aliyun.com/",
 	"teamorouter":        "https://teamorouter.com/",
 	"open-design":        "https://open-design.ai/cloud/dashboard",
+	"openkodo":           "https://openkodo.ai/dashboard/usage",
 	"command-code":       "https://commandcode.ai/dashboard",
-	"opencode-free":      "https://opencode.ai/auth",
+	"opencode-free":      "https://opencode.ai/console/workspace",
 	"kilo-free":          "https://app.kilo.ai/",
 	"azure-openai":       "https://portal.azure.com/",
 	"amazon-bedrock":     "https://console.aws.amazon.com/bedrock/",
@@ -35,7 +36,7 @@ var dashboardURLs = map[string]string{
 	"cohere":             "https://dashboard.cohere.com/api-keys",
 	"fireworks-ai":       "https://fireworks.ai/account/api-keys",
 	"huggingface":        "https://huggingface.co/settings/tokens",
-	"opencode":           "https://opencode.ai/auth",
+	"opencode":           "https://opencode.ai/console/workspace",
 	"kilo":               "https://app.kilo.ai/",
 }
 

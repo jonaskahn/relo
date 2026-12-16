@@ -21,6 +21,7 @@ func TestBalanceHosts(t *testing.T) {
 		{"SiliconFlow global", "https://api.siliconflow.com/v1", quota.SiliconFlowHost},
 		{"SiliconFlow China", "https://api.siliconflow.cn/v1", quota.SiliconFlowHost},
 		{"Novita", "https://api.novita.ai/openapi/v1", quota.NovitaHost},
+		{"OpenKodo", "https://api.openkodo.ai/v1", quota.OpenKodoHost},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

@@ -968,6 +968,8 @@ func apiKeyBalanceProber(baseURL string) (activity.QuotaProber, bool) {
 		return quota.NewSiliconFlowProber(quota.ProberOptions{}), true
 	case quota.NovitaHost(baseURL):
 		return quota.NewNovitaProber(quota.ProberOptions{}), true
+	case quota.OpenKodoHost(baseURL):
+		return quota.NewOpenKodoProber(quota.ProberOptions{}), true
 	default:
 		return nil, false
 	}
