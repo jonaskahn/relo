@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" class="static-story">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,13 +34,13 @@
         if (langs.indexOf(code) >= 0) { lang = code; break; }
       }
       if (!lang) {
-        var stored = localStorage.getItem('relo-lang');
-        lang = langs.indexOf(stored) >= 0 ? stored : 'en';
+        var saved = localStorage.getItem('relo-lang');
+        lang = langs.indexOf(saved) >= 0 ? saved : 'en';
       }
       root.lang = lang === 'zh' ? 'zh-Hans' : lang;
       root.dir = lang === 'ar' || lang === 'ur' ? 'rtl' : 'ltr';
       root.classList.add('js');
-      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.remove('static-story');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('motion');
     })();
   </script>
   <script type="application/ld+json">
@@ -63,214 +63,141 @@
   </script>
 </head>
 <body>
-  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
 
-  <canvas class="field" id="field" aria-hidden="true"></canvas>
-
-
-
-  <header class="nav" id="nav">
-    <a class="nav-logo" href="#top" aria-label="Relo home" data-i18n-attr="aria-label:home">Relo<span class="dot">.</span></a>
-    <div class="nav-actions">
-      <noscript><a class="nav-plain" href="#install" data-i18n="install">Install</a></noscript>
-      <button type="button" class="nav-icon" data-theme-toggle aria-pressed="false" aria-label="Theme" data-i18n-attr="aria-label:theme">
-        <svg class="i-sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+<div class="wall" aria-hidden="true"><i></i><i></i></div>
+<a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+<header class="nav" id="nav">
+  <a class="brand" href="#" aria-label="Relo home" data-i18n-attr="aria-label:home"><img src="media/logo.png" alt="" width="28" height="28">Relo<span class="dot">.</span></a>
+  <nav class="nav-links" aria-label="Page" data-i18n-attr="aria-label:page">
+    <a href="#how" data-i18n="navHow">How it works</a>
+    <a href="#tools" data-i18n="providers">Providers</a>
+    <a href="#install" data-i18n="install">Install</a>
+    <a href="https://github.com/jonaskahn/relo">GitHub</a>
+    <button class="icon-btn" id="theme" data-theme-toggle type="button" aria-label="Theme" title="Theme" data-i18n-attr="aria-label:theme;title:theme">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/></svg>
+    </button>
+    <div class="lang" id="langWrap">
+      <button type="button" class="icon-btn lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language" data-i18n-attr="aria-label:lang">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.4 9h17.2M3.4 15h17.2M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+        <span class="lang-label" id="langLabel">English</span>
       </button>
-      <div class="lang" id="langWrap">
-        <button type="button" class="nav-icon lang-btn" id="langBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Language" data-i18n-attr="aria-label:lang">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.4 9h17.2M3.4 15h17.2M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
-          <span class="lang-label" id="langLabel">English</span>
-        </button>
-        <div class="lang-pop" id="langPop" role="listbox" aria-labelledby="langBtn" hidden></div>
-        <select class="lang-select" id="lang" aria-label="Language" data-i18n-attr="aria-label:lang"></select>
-      </div>
-      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="menu" aria-label="Menu">
-        <span class="ln top"></span><span class="ln bot"></span>
-      </button>
+      <div class="lang-pop" id="langPop" role="listbox" aria-labelledby="langBtn" hidden></div>
+      <select class="lang-select" id="lang" aria-label="Language" data-i18n-attr="aria-label:lang" tabindex="-1"></select>
     </div>
-  </header>
+  </nav>
+</header>
 
-  <div class="page-progress" id="pageProgress" aria-hidden="true"></div>
+<main id="main">
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="kicker" style="--d:0"><span class="live" aria-hidden="true"></span><span><span data-i18n="eyebrow">Local LLM gateway</span> · 127.0.0.1</span></p>
+        <h1 style="--d:1"><span data-i18n="h1a">Every coding tool.</span><br><span class="soft" data-i18n="h1b">Any model, any provider.</span></h1>
+        <p class="lead" style="--d:2" data-i18n="lead">Connect your AI coding tools to the providers you choose. Route requests and track usage in one local console.</p>
+        <div style="--d:3">
+          <div class="cmd">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code id="cmd">curl -fsSL https://relo.ifelse.one/install.sh | sh</code>
+            <button class="icon-btn" type="button" id="copy" aria-label="Copy command" title="Copy command" data-i18n-attr="aria-label:copy;title:copy">
+              <svg class="i-copy" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+              <svg class="i-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+            </button>
+          </div>
+          <div class="actions">
+            <a class="btn primary" href="#install"><span data-i18n="install">Install</span> <svg class="arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn" href="https://github.com/jonaskahn/relo" data-i18n="btnGithub">View on GitHub</a>
+          </div>
+        </div>
+      </div>
 
-  <div class="menu" id="menu" inert>
-    <nav aria-label="Page" data-i18n-attr="aria-label:page">
-      <a href="#top" style="--i:0" data-i18n="overview">Overview</a>
-      <a href="#providers" style="--i:1" data-i18n="providers">Providers</a>
-      <a href="#install" style="--i:2" data-i18n="install">Install</a>
-      <a href="https://github.com/jonaskahn/relo" style="--i:3">GitHub</a>
-    </nav>
+      <figure class="stage" aria-label="Illustration" data-i18n-attr="aria-label:routing" style="margin:0">
+        <div class="stage-head"><span data-i18n="routing">Routing</span><span class="mono">:10101</span></div>
+        <div class="route" id="route">
+          <svg class="wires" id="wires" aria-hidden="true"></svg>
+          <div class="col left" id="tools">
+            <p class="col-label" data-i18n="yourTools">Your tools</p>
+            <div class="node" data-id="claude" data-proto="Anthropic"><span class="mark"><img src="../media/logos/claude-code.svg" alt=""></span><span class="name">Claude Code</span></div>
+            <div class="node" data-id="codex" data-proto="OpenAI"><span class="mark"><img src="../media/logos/codex.svg" alt=""></span><span class="name">Codex CLI</span></div>
+            <div class="node" data-id="cursor" data-proto="OpenAI"><span class="mark"><img src="../media/logos/cursor.svg" alt=""></span><span class="name">Cursor</span></div>
+            <div class="node" data-id="opencode" data-proto="OpenAI"><span class="mark"><img src="../media/logos/opencode.svg" alt=""></span><span class="name">OpenCode</span></div>
+            <div class="node" data-id="cline" data-proto="OpenAI"><span class="mark"><img src="../media/logos/cline.svg" alt=""></span><span class="name">Cline</span></div>
+          </div>
+          <div class="hub" id="hub">
+            <div class="hub-core"><img src="../media/logo.png" alt="Relo"></div>
+            <span class="xlate mono" id="xlate" aria-live="off" data-i18n="ready">Ready</span>
+          </div>
+          <div class="col right" id="providers">
+            <p class="col-label" data-i18n="yourProviders">Your providers</p>
+            <div class="node" data-proto="Anthropic" data-model="claude-sonnet"><span class="mark"><img src="../media/logos/anthropic.svg" alt=""></span><span class="name">Anthropic</span></div>
+            <div class="node" data-proto="OpenAI" data-model="gpt-5"><span class="mark"><img src="../media/logos/openai.svg" alt=""></span><span class="name">OpenAI</span></div>
+            <div class="node" data-proto="Gemini" data-model="gemini-pro"><span class="mark"><img src="../media/logos/google.svg" alt=""></span><span class="name">Google</span></div>
+            <div class="node" data-proto="OpenAI" data-model="deepseek-chat"><span class="mark"><img src="../media/logos/deepseek.svg" alt=""></span><span class="name">DeepSeek</span></div>
+            <div class="node" data-proto="OpenAI" data-model="any model"><span class="mark"><img src="../media/logos/openrouter.svg" alt=""></span><span class="name">OpenRouter</span></div>
+          </div>
+        </div>
+        <div class="log mono" id="log" aria-hidden="true">
+          <div class="log-row"><span>12:04:31</span><span>Claude Code → Anthropic</span><span class="tok">—</span><span class="status">200</span></div>
+        </div>
+        <figcaption class="note" data-i18n="illus">Illustration. Model names and token counts are placeholders, not measurements.</figcaption>
+      </figure>
+    </div>
   </div>
 
-  <main id="main">
-    <section class="hero" id="top" data-field="hero" aria-labelledby="hero-heading">
-      <div class="hero-inner hero-enter">
-        <p class="hero-eyebrow" data-i18n="eyebrow">Local LLM gateway</p>
-        <h1 class="hero-title" id="hero-heading">
-          <span class="hero-small" data-i18n="heroSmall" data-kinetic>Your tools, connected</span>
-          <span class="hero-strong"><span data-i18n="heroStrong" data-kinetic>One local gateway</span><span class="dot">.</span></span>
-        </h1>
-        <p class="hero-lead" data-i18n="lead" data-words>Connect your AI coding tools to the providers you choose. Route requests and track usage in one local console.</p>
-        <p class="ticker mono-data" aria-hidden="true"><span class="ticker-line" id="ticker"></span></p>
-        <div class="hero-actions">
-          <a class="btn primary" href="#install" data-i18n="install">Install</a>
-          <a class="btn ghost" href="https://github.com/jonaskahn/relo" data-arrow data-i18n="btnGithub">View on GitHub</a>
-        </div>
-        <ul class="stats">
-          <li><span class="stat-num mono-data">240+</span><span class="stat-label" data-i18n="statProviders">Connection templates</span></li>
-          <li><span class="stat-num mono-data">16</span><span class="stat-label" data-i18n="statHarnesses">Tool integrations</span></li>
-          <li><span class="stat-num mono-data">20</span><span class="stat-label" data-i18n="s3">Website languages</span></li>
-        </ul>
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <h2 data-i18n="howTitle">Set it up once. Every tool follows.</h2>
+        <p data-i18n="howLead">The CLI starts the daemon. Everything else is a page in the local console.</p>
       </div>
-    </section>
-
-    <section class="story" id="story" data-field="story" aria-label="How Relo works" data-i18n-attr="aria-label:storyLabel">
-      <div class="story-pin">
-        <div class="stage" id="stage" aria-hidden="true">
-          <div class="ipad" id="ipad">
-            <div class="screen">
-              <div class="boot" id="boot"><span>Relo<span class="dot">.</span></span></div>
-              <div class="cards" id="cards">
-                <article class="conn" data-from="left">
-                  <span class="conn-logo"><img src="media/logos/anthropic.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>Claude.ai</strong></span>
-                  <span class="pill ok"><i></i><span data-i18n="ready">Ready</span></span>
-                  <span class="meter"><b style="width:21%"></b></span>
-                </article>
-                <article class="conn" data-from="top">
-                  <span class="conn-logo"><img src="media/logos/openai.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>ChatGPT</strong></span>
-                  <span class="pill ok"><i></i><span data-i18n="ready">Ready</span></span>
-                  <span class="meter"><b style="width:7%"></b></span>
-                </article>
-                <article class="conn" data-from="right">
-                  <span class="conn-logo"><img src="media/logos/google.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>Google</strong></span>
-                  <span class="pill ok"><i></i><span data-i18n="ready">Ready</span></span>
-                  <span class="meter"><b style="width:12%"></b></span>
-                </article>
-                <article class="conn" data-from="left">
-                  <span class="conn-logo"><img src="media/logos/deepseek.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>DeepSeek</strong></span>
-                  <span class="pill ok"><i></i><span data-i18n="ready">Ready</span></span>
-                  <span class="meter"><b style="width:34%"></b></span>
-                </article>
-                <article class="conn" data-from="bottom">
-                  <span class="conn-logo"><img src="media/logos/xai.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>Grok</strong></span>
-                  <span class="pill ok"><i></i><span data-i18n="ready">Ready</span></span>
-                  <span class="meter"><b style="width:5%"></b></span>
-                </article>
-                <article class="conn" data-from="right">
-                  <span class="conn-logo"><img src="media/logos/mistral.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>Mistral</strong></span>
-                  <span class="pill warn"><i></i><span data-i18n="nearLimit">Near limit</span></span>
-                  <span class="meter"><b class="is-warn" style="width:92%"></b></span>
-                </article>
-                <article class="conn" data-from="left">
-                  <span class="conn-logo"><img src="media/logos/openrouter.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>OpenRouter</strong></span>
-                  <span class="pill ok"><i></i><span data-i18n="ready">Ready</span></span>
-                  <span class="meter"><b style="width:48%"></b></span>
-                </article>
-                <article class="conn" data-from="bottom">
-                  <span class="conn-logo"><img src="media/logos/togetherai.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>Together</strong></span>
-                  <span class="pill ok"><i></i><span data-i18n="ready">Ready</span></span>
-                  <span class="meter"><b style="width:63%"></b></span>
-                </article>
-                <article class="conn" data-from="right">
-                  <span class="conn-logo"><img src="media/logos/groq.svg" alt="" width="22" height="22" loading="lazy"></span>
-                  <span class="conn-id"><strong>Groq</strong></span>
-                  <span class="pill ok"><i></i><span data-i18n="ready">Ready</span></span>
-                  <span class="meter"><b style="width:17%"></b></span>
-                </article>
-              </div>
+      <div class="steps">
+        <article class="step reveal" style="--d:0">
+          <div class="demo">
+            <div class="chiprow">
+              <span class="chip ok"><span class="mark"><img src="../media/logos/anthropic.svg" alt=""></span>Anthropic</span>
+              <span class="chip ok"><span class="mark"><img src="../media/logos/openai.svg" alt=""></span>OpenAI</span>
+              <span class="chip"><span class="mark"><img src="../media/logos/groq.svg" alt=""></span>Groq</span>
+            </div>
+            <span class="mono">240+</span>
+          </div>
+          <h3 data-i18n="s1t">Connect providers</h3>
+          <p data-i18n="s1d">Sign in with OAuth or paste an API key. Pool several accounts behind one connection.</p>
+        </article>
+        <article class="step reveal" style="--d:1">
+          <div class="demo order mono">
+            <div><span class="n">1</span>anthropic/claude-sonnet</div>
+            <div class="fallback"><span class="n">2</span>openrouter/claude-sonnet</div>
+            <div class="fallback"><span class="n">3</span>deepseek/deepseek-chat</div>
+          </div>
+          <h3 data-i18n="s2t">Route models</h3>
+          <p data-i18n="s2d">Point each tool at a route. Order the providers and models behind it.</p>
+        </article>
+        <article class="step reveal" style="--d:2">
+          <div class="demo">
+            <div class="bars" aria-hidden="true">
+              <i style="--h:30%;--n:0"></i><i style="--h:52%;--n:1"></i><i style="--h:40%;--n:2"></i><i style="--h:70%;--n:3"></i><i style="--h:46%;--n:4"></i><i style="--h:84%;--n:5"></i><i style="--h:62%;--n:6"></i>
             </div>
           </div>
-
-          <div class="bag-scene" id="bagScene">
-            <div class="flyers" id="flyers">
-              <span class="fly"><img src="media/logos/codex.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/claude-code.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/anthropic.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/cursor.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/grok-build.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/opencode.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/cline.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/pi.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/omp.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/hermes.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/openclaw.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/kimi-code-plan-cn.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/dsh.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/mcode.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/zcode.svg" alt="" width="30" height="30" loading="lazy"></span>
-              <span class="fly"><img src="media/logos/raycast.svg" alt="" width="30" height="30" loading="lazy"></span>
-            </div>
-            <div class="bag" id="bag">
-              <span class="bag-handle"></span>
-              <div class="bag-body"><span class="bag-word">Relo<span class="dot">.</span></span></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="captions">
-          <button type="button" class="cap is-active" data-cap="0" id="scrollCue"><span data-i18n="capLid">Scroll</span> <span class="cue-arrow" aria-hidden="true">↓</span></button>
-        </div>
-
+          <h3 data-i18n="s3t">Track usage</h3>
+          <p data-i18n="s3d">Each request is logged by client key, with tokens and cost. All data stays local.</p>
+        </article>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="providers" id="providers" data-field="providers" aria-labelledby="providers-heading">
-      <h2 id="providers-heading" class="section-title" data-i18n="providers">Providers</h2>
-      <p class="section-lead" data-i18n="providersLead">Choose from 240+ connection templates. Manage accounts and models in one place.</p>
-      <ul class="logo-wall" aria-label="Provider logos" data-i18n-attr="aria-label:providers">
-        <li><img src="media/logos/anthropic.svg" alt="Anthropic" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/openai.svg" alt="OpenAI" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/google.svg" alt="Google" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/deepseek.svg" alt="DeepSeek" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/xai.svg" alt="xAI" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/groq.svg" alt="Groq" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/mistral.svg" alt="Mistral" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/moonshotai-cn.svg" alt="Moonshot AI" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/amazon-bedrock.svg" alt="Amazon Bedrock" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/azure.svg" alt="Azure" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/openrouter.svg" alt="OpenRouter" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/togetherai.svg" alt="Together AI" width="26" height="26" loading="lazy"></li>
-        <li><img src="media/logos/github-copilot.svg" alt="GitHub Copilot" width="26" height="26" loading="lazy"></li>
-      </ul>
-    </section>
+  <section id="tools" style="padding-top:24px" aria-labelledby="tools-h">
+    <div class="wrap sec-head reveal">
+      <h2 id="tools-h" data-i18n="toolsTitle">16 tools in. 240+ providers out.</h2>
+      <p data-i18n="harnessLead">Connect Codex, Claude Code, Cursor, and more. Each tool keeps its native protocol.</p>
+    </div>
+    <div class="belt reveal"><div class="track" id="beltTools"></div></div>
+    <div class="belt rev reveal"><div class="track" id="beltProviders"></div></div>
+  </section>
 
-    <section class="harness" id="harness" aria-labelledby="harness-heading">
-      <h2 id="harness-heading" class="section-title" data-i18n="harnessTitle">Coding tools</h2>
-      <p class="section-lead" data-i18n="harnessLead">Connect Codex, Claude Code, Cursor, and more. Each tool keeps its native protocol.</p>
-      <ul class="chips">
-        <li><img src="media/logos/codex.svg" alt="" width="20" height="20" loading="lazy">Codex CLI</li>
-        <li><img src="media/logos/claude-code.svg" alt="" width="20" height="20" loading="lazy">Claude Code</li>
-        <li><img src="media/logos/anthropic.svg" alt="" width="20" height="20" loading="lazy">Claude Desktop</li>
-        <li><img src="media/logos/cursor.svg" alt="" width="20" height="20" loading="lazy">Cursor</li>
-        <li><img src="media/logos/grok-build.svg" alt="" width="20" height="20" loading="lazy">Grok Build</li>
-        <li><img src="media/logos/opencode.svg" alt="" width="20" height="20" loading="lazy">OpenCode</li>
-        <li><img src="media/logos/cline.svg" alt="" width="20" height="20" loading="lazy">Cline</li>
-        <li><img src="media/logos/pi.svg" alt="" width="20" height="20" loading="lazy">Pi</li>
-        <li><img src="media/logos/omp.svg" alt="" width="20" height="20" loading="lazy">Oh My Pi</li>
-        <li><img src="media/logos/hermes.svg" alt="" width="20" height="20" loading="lazy">Hermes</li>
-        <li><img src="media/logos/openclaw.svg" alt="" width="20" height="20" loading="lazy">OpenClaw</li>
-        <li><img src="media/logos/kimi-code-plan-cn.svg" alt="" width="20" height="20" loading="lazy">Kimi Code</li>
-        <li><img src="media/logos/dsh.svg" alt="" width="20" height="20" loading="lazy">DeepSeek Harness</li>
-        <li><img src="media/logos/mcode.svg" alt="" width="20" height="20" loading="lazy">MiniMax Code</li>
-        <li><img src="media/logos/zcode.svg" alt="" width="20" height="20" loading="lazy">ZCode</li>
-        <li><img src="media/logos/raycast.svg" alt="" width="20" height="20" loading="lazy">Raycast</li>
-      </ul>
-    </section>
+  <section class="install" id="install" aria-labelledby="install-heading">
+<div class="wrap">
+      <div class="sec-head reveal"><h2 id="install-heading" data-i18n="installTitle">Get started</h2><p data-i18n="installLead">One daemon. Pick the channel you already use.</p></div>
 
-    <section class="install" id="install" data-field="install" aria-labelledby="install-heading">
-      <h2 class="display" id="install-heading" data-i18n="installTitle">Get started</h2>
-      <p class="section-lead" data-i18n="installLead">One daemon. Pick the channel you already use.</p>
-
-      <div class="install-grid">
-        <div class="channels">
+              <div class="channels reveal">
           <div class="os-tabs" role="tablist" aria-label="Operating system" data-i18n-attr="aria-label:osLabel">
           <button type="button" role="tab" id="tab-macos" aria-controls="panel-macos" aria-selected="true" tabindex="0" data-os="macos"><span class="tab-glyph"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7c-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.6 2 1 0 1.4-.6 2.7-.6s1.6.6 2.7.6 1.8-1 2.5-2c.8-1.2 1.1-2.3 1.1-2.4-.1 0-2.5-1-2.5-3.9zM14.6 6.3c.5-.7.9-1.6.8-2.6-.8 0-1.8.5-2.4 1.2-.5.6-.9 1.6-.8 2.5.9.1 1.9-.4 2.4-1.1z"/></svg></span>macOS</button>
           <button type="button" role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1" data-os="linux"><span class="tab-glyph"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6c2 0 3.2 1.6 3.2 3.6 0 2 .7 2.9 1.5 4.4.8 1.6 1.6 2.9 1.6 4.6 0 2.4-2.6 4-6.3 4s-6.3-1.6-6.3-4c0-1.7.8-3 1.6-4.6.8-1.5 1.5-2.4 1.5-4.4 0-2 1.2-3.6 3.2-3.6z"/><path d="M10.4 6.4h.01M13.6 6.4h.01M10.8 16.6c.7.5 1.7.5 2.4 0"/></svg></span>Linux</button>
@@ -446,26 +373,14 @@
             <p class="notes-body" data-notes-body></p>
           </details>
         </div>
-
-        <aside class="terminal" id="terminal" aria-label="Installation preview" data-i18n-attr="aria-label:termLabel">
-          <div class="term-bar">
-            <span class="term-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="term-title mono-data" id="termTitle">zsh &#8212; relo.ifelse.one/install.sh</span>
-            <button type="button" class="term-replay" id="termReplay" aria-label="Replay" data-i18n-attr="aria-label:replay">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.2 4.4v5h5"/></svg>
-            </button>
-          </div>
-          <pre class="term-body" id="termBody" aria-hidden="true"></pre>
-          <p class="sr-only" data-i18n="termAlt">A terminal running the installer: it picks the release, shows a download bar, verifies the checksum, frees the Relo ports, installs the binary, and starts the daemon.</p>
-        </aside>
-      </div>
+    </div>
     </section>
 
-    <section class="install beta" id="beta" data-field="beta" aria-labelledby="beta-heading">
-      <h2 class="display" id="beta-heading" data-i18n="betaTitle">Try the beta</h2>
-      <p class="section-lead" data-i18n="betaLead">The next build, before it is released.</p>
+    <section class="install beta" id="beta" aria-labelledby="beta-heading">
+<div class="wrap">
+      <div class="sec-head reveal"><h2 id="beta-heading" data-i18n="betaTitle">Try the beta</h2><p data-i18n="betaLead">The next build, before it is released.</p></div>
 
-      <div class="channels">
+      <div class="channels reveal">
         <div class="os-tabs" role="tablist" aria-label="Operating system" data-i18n-attr="aria-label:osLabel">
         <button type="button" role="tab" id="tab-beta-macos" aria-controls="panel-beta-macos" aria-selected="true" tabindex="0" data-os="beta-macos"><span class="tab-glyph"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2 1.6-3 1.7-3.1-.9-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7s-1.6-.7-2.6-.7c-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2 2.6 2 1 0 1.4-.6 2.7-.6s1.6.6 2.7.6 1.8-1 2.5-2c.8-1.2 1.1-2.3 1.1-2.4-.1 0-2.5-1-2.5-3.9zM14.6 6.3c.5-.7.9-1.6.8-2.6-.8 0-1.8.5-2.4 1.2-.5.6-.9 1.6-.8 2.5.9.1 1.9-.4 2.4-1.1z"/></svg></span>macOS</button>
         <button type="button" role="tab" id="tab-beta-linux" aria-controls="panel-beta-linux" aria-selected="false" tabindex="-1" data-os="beta-linux"><span class="tab-glyph"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6c2 0 3.2 1.6 3.2 3.6 0 2 .7 2.9 1.5 4.4.8 1.6 1.6 2.9 1.6 4.6 0 2.4-2.6 4-6.3 4s-6.3-1.6-6.3-4c0-1.7.8-3 1.6-4.6.8-1.5 1.5-2.4 1.5-4.4 0-2 1.2-3.6 3.2-3.6z"/><path d="M10.4 6.4h.01M13.6 6.4h.01M10.8 16.6c.7.5 1.7.5 2.4 0"/></svg></span>Linux</button>
@@ -562,20 +477,21 @@
           <p class="notes-body" data-notes-body></p>
         </details>
       </div>
+    </div>
     </section>
-  </main>
+</main>
 
-  <footer class="footer">
+<footer class="footer">
+  <div class="wrap">
     <div class="foot-mark" aria-hidden="true">Relo<span class="dot">.</span></div>
     <p data-i18n="foot1">The macOS app updates automatically through Sparkle.</p>
     <p data-i18n="foot2">For Windows, Linux, or command-line installations, download the <a href="https://github.com/jonaskahn/relo/releases/latest">latest release</a>.</p>
-  </footer>
+  </div>
+</footer>
+
 
   <script src="js/i18n.js" defer></script>
-  <script src="js/field.js" defer></script>
   <script src="js/releases.js" defer></script>
-  <script src="vendor/motion/motion.js" defer></script>
   <script src="js/script.js" defer></script>
-  <script src="js/scenes.js" defer></script>
 </body>
 </html>

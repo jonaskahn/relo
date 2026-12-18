@@ -6,13 +6,10 @@ Static page for [Relo](https://github.com/jonaskahn/relo), published at
 | Path                  | Purpose                                              |
 | --------------------- | ---------------------------------------------------- |
 | `index.html`          | The page                                             |
-| `css/style.css`       | Styles                                               |
-| `js/field.js`         | The background canvas                                |
-| `js/script.js`        | Menu, theme, language, copy, tabs, terminal          |
-| `js/scenes.js`        | Scroll story over the iPad (needs Motion)            |
+| `css/style.css`       | Styles: console tokens with a liquid-glass layer  |
+| `js/script.js`        | Theme, language, copy, install tabs, the route    |
 | `js/i18n.js`          | Translations for 20 languages                        |
 | `js/releases.js`      | Setup rows and changelogs, filled from the catalog   |
-| `vendor/motion/`      | Motion 12.23.24, MIT, vendored for the story         |
 | `media/`              | Logo, provider marks, JetBrains Mono                 |
 | `install.sh`          | Installer for macOS and Linux                        |
 | `install.ps1`         | Installer for Windows                                |

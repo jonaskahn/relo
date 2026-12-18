@@ -2,8 +2,8 @@
    the page still reads top to bottom and every command is selectable text. */
 (function () {
   var root = document.documentElement;
-  var body = document.body;
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var motion = root.classList.contains("motion");
 
   function t(key) {
     return window.relo && window.relo.t ? window.relo.t(key) : key;
@@ -19,29 +19,22 @@
 
   function applyTheme(theme) {
     root.dataset.theme = theme;
-    var dark = theme === "dark";
     if (themeToggle) {
-      themeToggle.setAttribute("aria-pressed", dark ? "true" : "false");
-      themeToggle.title = t(dark ? "light" : "dark");
+      themeToggle.setAttribute("aria-pressed", theme === "dark" ? "true" : "false");
+      themeToggle.title = t(theme === "dark" ? "light" : "dark");
     }
   }
 
   function setTheme(theme, origin) {
-    /* The View Transitions API repaints the page inside a growing circle
-       centred on the toggle, so the new theme arrives from the button rather
-       than replacing the screen at once. */
-    var supported = typeof document.startViewTransition === "function" && !reduced && origin;
-    if (!supported) {
+    if (typeof document.startViewTransition !== "function" || reduced || !origin) {
       applyTheme(theme);
       return;
     }
-    var cx = origin.x;
-    var cy = origin.y;
-    var reach = Math.hypot(Math.max(cx, window.innerWidth - cx), Math.max(cy, window.innerHeight - cy));
+    var reach = Math.hypot(Math.max(origin.x, window.innerWidth - origin.x), Math.max(origin.y, window.innerHeight - origin.y));
     var swap = document.startViewTransition(function () { applyTheme(theme); });
     swap.ready.then(function () {
       root.animate(
-        { clipPath: ["circle(0px at " + cx + "px " + cy + "px)", "circle(" + reach + "px at " + cx + "px " + cy + "px)"] },
+        { clipPath: ["circle(0px at " + origin.x + "px " + origin.y + "px)", "circle(" + reach + "px at " + origin.x + "px " + origin.y + "px)"] },
         { duration: 620, easing: "cubic-bezier(0.16, 1, 0.3, 1)", pseudoElement: "::view-transition-new(root)" }
       );
     }).catch(function () {});
@@ -56,60 +49,6 @@
       try { localStorage.setItem("relo-theme", next); } catch (e) {}
       setTheme(next, reduced ? null : { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
       if (event.detail > 0) themeToggle.blur();
-    });
-  }
-
-  /* ---------- Menu: the drawer ---------- */
-
-  var navToggle = document.getElementById("navToggle");
-  var menu = document.getElementById("menu");
-  var background = document.querySelectorAll("main, footer");
-
-  function menuLinks() {
-    return menu ? Array.prototype.slice.call(menu.querySelectorAll("a")) : [];
-  }
-
-  function setMenuLabel() {
-    if (!navToggle) return;
-    var open = navToggle.getAttribute("aria-expanded") === "true";
-    navToggle.setAttribute("aria-label", t(open ? "close" : "menu"));
-  }
-
-  function setMenu(open) {
-    if (!navToggle || !menu) return;
-    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    setMenuLabel();
-    menu.classList.toggle("open", open);
-    menu.inert = !open;
-    body.classList.toggle("menu-open", open);
-    body.style.overflow = open ? "hidden" : "";
-    background.forEach(function (node) { node.inert = open; });
-    if (open) {
-      var first = menuLinks()[0];
-      if (first) first.focus({ preventScroll: true });
-    } else {
-      navToggle.focus({ preventScroll: true });
-    }
-  }
-
-  if (navToggle && menu) {
-    navToggle.addEventListener("click", function () {
-      setMenu(navToggle.getAttribute("aria-expanded") !== "true");
-    });
-    menuLinks().forEach(function (link) {
-      link.addEventListener("click", function () { setMenu(false); });
-    });
-    document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape" && menu.classList.contains("open")) {
-        setMenu(false);
-        navToggle.focus();
-      }
-    });
-    document.addEventListener("focusin", function (event) {
-      if (!menu.classList.contains("open")) return;
-      if (menu.contains(event.target)) return;
-      var first = menuLinks()[0];
-      if (first) first.focus({ preventScroll: true });
     });
   }
 
@@ -128,10 +67,8 @@
       item.type = "button";
       item.className = "lang-item";
       item.setAttribute("role", "option");
-      item.dataset.code = option.value;
       item.lang = option.lang || option.value;
       item.textContent = option.textContent;
-      item.style.setProperty("--i", langPop.children.length);
       if (option.value === select.value) item.setAttribute("aria-selected", "true");
       item.addEventListener("click", function () {
         select.value = option.value;
@@ -141,19 +78,25 @@
       });
       langPop.appendChild(item);
     });
-    syncLangLabel();
+    syncLang();
   }
 
-  function syncLangLabel() {
-    if (!langLabel || !select) return;
+  function syncLang() {
+    if (!select) return;
     var option = select.options[select.selectedIndex];
-    if (!option) return;
-    langLabel.textContent = option.textContent;
-    langLabel.lang = option.lang || option.value;
+    if (option && langLabel) {
+      langLabel.textContent = option.textContent;
+      langLabel.lang = option.lang || option.value;
+    }
+    if (langPop) {
+      Array.prototype.forEach.call(langPop.children, function (item, index) {
+        if (index === select.selectedIndex) item.setAttribute("aria-selected", "true");
+        else item.removeAttribute("aria-selected");
+      });
+    }
   }
 
   function openLang() {
-    if (!langPop || !langBtn) return;
     langPop.hidden = false;
     langPop.classList.add("is-open");
     langBtn.setAttribute("aria-expanded", "true");
@@ -162,10 +105,10 @@
   }
 
   function closeLang() {
-    if (!langPop || !langBtn) return;
+    if (!langPop || langPop.hidden) return;
     langPop.classList.remove("is-open");
     langBtn.setAttribute("aria-expanded", "false");
-    window.setTimeout(function () { langPop.hidden = true; }, reduced ? 0 : 180);
+    langPop.hidden = true;
   }
 
   if (langBtn && langPop) {
@@ -174,8 +117,7 @@
       else closeLang();
     });
     document.addEventListener("click", function (event) {
-      if (langPop.hidden) return;
-      if (langPop.contains(event.target) || langBtn.contains(event.target)) return;
+      if (langPop.hidden || langPop.contains(event.target) || langBtn.contains(event.target)) return;
       closeLang();
     });
     langPop.addEventListener("keydown", function (event) {
@@ -194,109 +136,10 @@
     });
   }
 
-  /* ---------- Kinetic type ---------- */
-
-  function splitLines(node, mode) {
-    /* Re-splitting on every language change is the point: the animation is a
-       property of the text, not of the markup. When the dictionary has just
-       replaced the text, that new text is what we split. */
-    var current = node.textContent;
-    var untouched = node.dataset.split === "done" && current === node.dataset.rendered;
-    var text = untouched ? node.dataset.raw : current;
-    node.dataset.raw = text;
-    if (!text) return;
-    var parts = mode === "char" && typeof Intl.Segmenter === "function"
-      ? Array.from(new Intl.Segmenter(root.lang, { granularity: "word" }).segment(text), function (part) { return part.segment; })
-      : text.split(/(\s+)/);
-    node.textContent = "";
-    var index = 0;
-    parts.forEach(function (part) {
-      if (/^\s+$/.test(part)) {
-        node.appendChild(document.createTextNode(part));
-        return;
-      }
-      var word = document.createElement("span");
-      word.className = mode === "char" ? "kinetic-word" : "w";
-      if (mode === "word") {
-        word.textContent = part;
-        word.style.setProperty("--i", index++);
-      } else {
-        Array.from(part).forEach(function (letter) {
-          var span = document.createElement("span");
-          span.className = "c";
-          span.textContent = letter;
-          span.style.setProperty("--i", index++);
-          word.appendChild(span);
-        });
-      }
-      node.appendChild(word);
-    });
-    node.dataset.rendered = node.textContent;
-    node.dataset.split = "done";
-  }
-
-  function applyKinetic() {
-    document.querySelectorAll("[data-kinetic]").forEach(function (node) {
-      splitLines(node, "char");
-    });
-    document.querySelectorAll("[data-words]").forEach(function (node) {
-      splitLines(node, "word");
-    });
-  }
-
-  /* ---------- Section reveals ---------- */
-
-  function reveal() {
-    var targets = document.querySelectorAll(
-      ".section-title, .section-lead, .display, .channels, .terminal, .logo-wall li, .chips li, .stats li, .pick-one, .foot-mark"
-    );
-    if (!("IntersectionObserver" in window) || reduced) {
-      targets.forEach(function (node) { node.classList.add("is-in"); });
-      return;
-    }
-    var watcher = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-in");
-        watcher.unobserve(entry.target);
-      });
-      /* Any intersection counts, and a tall element must not have to show a
-         fraction of itself before it is allowed to appear. */
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0 });
-    targets.forEach(function (node, index) {
-      node.style.setProperty("--stagger", Math.min(index % 8, 7));
-      watcher.observe(node);
-    });
-  }
-
-  /* ---------- The ticker: what Relo does, in one line ---------- */
-
-  var ticker = document.getElementById("ticker");
-  var TRIPS = [
-    "claude-code  →  relo  →  anthropic     212ms",
-    "codex        →  relo  →  openai        180ms",
-    "cursor       →  relo  →  google        236ms",
-    "opencode     →  relo  →  deepseek      174ms",
-    "cline        →  relo  →  groq           98ms",
-    "raycast      →  relo  →  mistral       205ms"
-  ];
-  var tripIndex = 0;
-
-  function nextTrip() {
-    if (!ticker) return;
-    ticker.textContent = TRIPS[tripIndex % TRIPS.length];
-    ticker.classList.remove("is-in");
-    void ticker.offsetWidth;
-    ticker.classList.add("is-in");
-    tripIndex++;
-  }
-
   /* ---------- Copy ---------- */
 
   function copyText(text) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text);
-    }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
     return new Promise(function (resolve, reject) {
       var area = document.createElement("textarea");
       area.value = text;
@@ -318,112 +161,68 @@
 
   function flash(button, ok) {
     var label = t(ok ? "copied" : "failed");
-    button.dataset.copied = ok ? "true" : "false";
+    button.classList.add(ok ? "copied" : "failed");
     button.setAttribute("aria-label", label);
     button.title = label;
-    var block = button.closest(".command");
-    if (block && ok) block.classList.add("is-copied");
     window.setTimeout(function () {
-      delete button.dataset.copied;
+      button.classList.remove("copied", "failed");
       button.setAttribute("aria-label", t("copy"));
       button.title = t("copy");
-      if (block) block.classList.remove("is-copied");
     }, 1600);
   }
 
   document.querySelectorAll("[data-copy-btn]").forEach(function (button) {
     button.addEventListener("click", function () {
-      var block = button.closest(".command");
+      var block = button.closest(".command, .cmd");
       var code = block && block.querySelector("[data-copy]");
       if (!code) return;
-      copyText(code.textContent).then(function () {
-        flash(button, true);
-      }).catch(function () {
-        flash(button, false);
-      });
+      copyText(code.textContent).then(function () { flash(button, true); }, function () { flash(button, false); });
     });
   });
 
-  /* ---------- The nav: condense, and show how far down the page you are ---------- */
-
-  var nav = document.getElementById("nav");
-  var progress = document.getElementById("pageProgress");
-  var ticking = false;
-
-  function onScroll() {
-    if (nav) nav.classList.toggle("is-condensed", window.scrollY > 24);
-    if (progress) {
-      var max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      progress.style.setProperty("--p", Math.min(1, window.scrollY / max).toFixed(4));
-    }
-    ticking = false;
-  }
-
-  window.addEventListener("scroll", function () {
-    if (ticking) return;
-    ticking = true;
-    window.requestAnimationFrame(onScroll);
-  }, { passive: true });
-
-  /* ---------- The install section: tabs, and a terminal that shows the work ---------- */
+  /* ---------- Install: tabs with a sliding lens ---------- */
 
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.os-tabs [role="tab"]'));
 
-  function lensFor(tab) {
-    var list = tab.closest(".os-tabs");
-    return list && list.querySelector(".os-lens");
-  }
-
   function moveLens(tab, animate) {
-    var lens = lensFor(tab);
-    if (!lens || !tab) return;
-    var rect = tab.getBoundingClientRect();
-    var parent = tab.parentElement.getBoundingClientRect();
-    lens.style.setProperty("--x", (rect.left - parent.left) + "px");
-    lens.style.setProperty("--w", rect.width + "px");
+    var lens = tab.parentElement.querySelector(".os-lens");
+    if (!lens) return;
     lens.classList.toggle("no-anim", !animate);
+    lens.style.setProperty("--x", (tab.offsetLeft - 4) + "px");
+    lens.style.setProperty("--w", tab.offsetWidth + "px");
+    if (animate && motion) {
+      lens.classList.remove("moving");
+      void lens.offsetWidth;
+      lens.classList.add("moving");
+    }
   }
 
   function selectOs(tab, animate, focus) {
-    var name = tab.dataset.os;
     var scope = tab.closest("section") || document;
-    var group = Array.prototype.slice.call(scope.querySelectorAll('.os-tabs [role="tab"]'));
-    group.forEach(function (peer) {
+    scope.querySelectorAll('.os-tabs [role="tab"]').forEach(function (peer) {
       var on = peer === tab;
       peer.setAttribute("aria-selected", on ? "true" : "false");
       peer.tabIndex = on ? 0 : -1;
-      if (on && animate) {
-        moveLens(peer, true);
+      if (on) {
+        moveLens(peer, animate);
         if (focus) peer.focus({ preventScroll: true });
       }
     });
-    var panels = scope.querySelectorAll(".os-panel");
-    panels.forEach(function (panel) {
-      var on = panel.id === "panel-" + name;
+    scope.querySelectorAll(".os-panel").forEach(function (panel) {
+      var on = panel.id === "panel-" + tab.dataset.os;
+      panel.hidden = !on;
       if (on) {
-        panel.hidden = false;
         panel.classList.remove("is-in");
         void panel.offsetWidth;
         panel.classList.add("is-in");
-      } else {
-        panel.hidden = true;
       }
     });
-    if (!tab.closest("#install")) return;
-    if (name === "windows") replayScript = "ps1";
-    else replayScript = "sh";
-    startReplay(true);
   }
-
-  document.querySelectorAll(".os-panel").forEach(function (panel) {
-    if (!panel.hidden) panel.classList.add("is-in");
-  });
 
   tabs.forEach(function (tab) {
     tab.addEventListener("click", function () { selectOs(tab, true, false); });
     tab.addEventListener("keydown", function (event) {
-      var scope = tab.closest("section") || document;
-      var group = Array.prototype.slice.call(scope.querySelectorAll('.os-tabs [role="tab"]'));
+      var group = Array.prototype.slice.call((tab.closest("section") || document).querySelectorAll('.os-tabs [role="tab"]'));
       var index = group.indexOf(tab);
       var next = null;
       if (event.key === "ArrowRight") next = group[(index + 1) % group.length];
@@ -436,187 +235,10 @@
     });
   });
 
-  /* ---------- The terminal transcript ---------- */
-
-  var termBody = document.getElementById("termBody");
-  var termTitle = document.getElementById("termTitle");
-  var termReplay = document.getElementById("termReplay");
-  var replayScript = "sh";
-  var replayTimer = 0;
-  var replayRun = 0;
-
-  function bar(pct) {
-    var filled = Math.round(pct / 4);
-    var out = "";
-    for (var i = 0; i < 25; i++) out += i < filled ? "█" : "░";
-    return out;
-  }
-
-  function transcript(kind) {
-    if (kind === "ps1") {
-      return [
-        { kind: "cmd", text: "PS> irm https://relo.ifelse.one/install.ps1 | iex" },
-        { kind: "blank" },
-        { kind: "out", text: "  Relo.  one daemon · many tools · every provider", cls: "accent" },
-        { kind: "out", text: "  Relo installer · windows/amd64", cls: "dim" },
-        { kind: "out", text: "  ✓ No other Relo installation is in the way", cls: "ok" },
-        { kind: "out", text: "  · Release 0.1.0", cls: "dim" },
-        { kind: "bar", label: "relo-windows-amd64.exe" },
-        { kind: "out", text: "  ✓ Checksum verified", cls: "ok" },
-        { kind: "out", text: "  ▸ Checking the ports Relo serves" },
-        { kind: "out", text: "  ✓ 10101 freed   · 10201 free   · 10202 free", cls: "ok" },
-        { kind: "out", text: "  ✓ Added %LOCALAPPDATA%\\Relo\\bin to PATH", cls: "ok" },
-        { kind: "out", text: "  ✓ Installed relo v0.1.0", cls: "ok" },
-        { kind: "out", text: "  ✓ Console is up on http://127.0.0.1:10101", cls: "ok" }
-      ];
-    }
-    return [
-      { kind: "cmd", text: "curl -fsSL https://relo.ifelse.one/install.sh | sh" },
-      { kind: "blank" },
-      { kind: "out", text: "  Relo.  one daemon · many tools · every provider", cls: "accent" },
-      { kind: "out", text: "  Relo installer · darwin/arm64", cls: "dim" },
-      { kind: "out", text: "  ✓ No other Relo installation is in the way", cls: "ok" },
-      { kind: "out", text: "  · Release 0.1.0", cls: "dim" },
-      { kind: "bar", label: "relo-darwin-arm64" },
-      { kind: "out", text: "  ✓ Checksum verified", cls: "ok" },
-      { kind: "out", text: "  ▸ Stopping the running daemon" },
-      { kind: "out", text: "  ▸ Checking the ports Relo serves" },
-      { kind: "out", text: "  · 10101  free", cls: "dim" },
-      { kind: "out", text: "  ✓ 10201  freed   · 10202  free", cls: "ok" },
-      { kind: "out", text: "  ✓ Installed relo v0.1.0", cls: "ok" },
-      { kind: "out", text: "  ▸ Starting the daemon" },
-      { kind: "out", text: "  ✓ Console is up on http://127.0.0.1:10101", cls: "ok" }
-    ];
-  }
-
-  function line(text, cls) {
-    var node = document.createElement("span");
-    node.className = "term-line" + (cls ? " " + cls : "");
-    node.textContent = text;
-    termBody.appendChild(node);
-    termBody.scrollTop = termBody.scrollHeight;
-    return node;
-  }
-
-  function startReplay(force) {
-    if (!termBody) return;
-    window.clearTimeout(replayTimer);
-    replayRun++;
-    var run = replayRun;
-    termBody.innerHTML = "";
-    if (termTitle) {
-      termTitle.textContent = replayScript === "ps1"
-        ? "powershell — relo.ifelse.one/install.ps1"
-        : "zsh — relo.ifelse.one/install.sh";
-    }
-
-    var steps = transcript(replayScript);
-    if (reduced || force === "static") {
-      steps.forEach(function (step) {
-        if (step.kind === "bar") line("  ▸ Downloading " + step.label + " " + bar(100) + " 100%  7.9/7.9 MB", "ok");
-        else if (step.kind === "blank") line("");
-        else line(step.text, step.cls);
-      });
-      return;
-    }
-
-    var index = 0;
-    function advance() {
-      if (run !== replayRun) return;
-      if (index >= steps.length) {
-        /* A slow blink at the end says "this is a terminal", not "this is a
-           screenshot". */
-        var cursor = line("  █", "accent");
-        replayTimer = window.setTimeout(function () {
-          if (run !== replayRun) return;
-          cursor.className = "term-line accent is-blink";
-        }, 400);
-        return;
-      }
-      var step = steps[index++];
-      if (step.kind === "blank") {
-        line("");
-        replayTimer = window.setTimeout(advance, 120);
-      } else if (step.kind === "cmd") {
-        var node = line("", "cmd");
-        var chars = step.text.split("");
-        var at = 0;
-        (function type() {
-          if (run !== replayRun) return;
-          node.textContent += chars[at++];
-          if (at < chars.length) replayTimer = window.setTimeout(type, 22);
-          else replayTimer = window.setTimeout(advance, 340);
-        })();
-      } else if (step.kind === "bar") {
-        var growing = line("", "");
-        var pct = 0;
-        (function fill() {
-          if (run !== replayRun) return;
-          pct += 4 + Math.random() * 7;
-          if (pct >= 100) {
-            growing.className = "term-line ok";
-            growing.textContent = "  ✓ " + step.label + " " + bar(100) + " 100%  7.9/7.9 MB";
-            replayTimer = window.setTimeout(advance, 260);
-            return;
-          }
-          growing.textContent = "  ▸ " + step.label + " " + bar(pct) + " " +
-            String(Math.round(pct)).padStart(3, " ") + "%  " +
-            (pct * 7.9 / 100).toFixed(1) + "/7.9 MB  " + (2.4 + Math.random() * 2).toFixed(1) + " MB/s";
-          replayTimer = window.setTimeout(fill, 90);
-        })();
-      } else {
-        line(step.text, step.cls);
-        replayTimer = window.setTimeout(advance, step.cls === "accent" ? 260 : 170);
-      }
-    }
-    advance();
-  }
-
-  if (termReplay) {
-    termReplay.addEventListener("click", function () {
-      startReplay(true);
-    });
-  }
-
-  /* The transcript runs when it is looked at, and stops when it is not. */
-  var terminal = document.getElementById("terminal");
-  if (terminal && "IntersectionObserver" in window) {
-    var termWatcher = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) startReplay();
-        else window.clearTimeout(replayTimer);
-      });
-    }, { threshold: 0.35 });
-    termWatcher.observe(terminal);
-  } else {
-    startReplay("static");
-  }
-
-  /* ---------- The scroll cue still starts the story ---------- */
-
-  var cue = document.getElementById("scrollCue");
-  if (cue) {
-    cue.addEventListener("click", function () {
-      var story = document.querySelector(".story-pin");
-      if (!story) return;
-      var top = story.getBoundingClientRect().top + window.scrollY;
-      var range = story.offsetHeight - window.innerHeight;
-      window.scrollTo({ top: top + range * 0.08, behavior: reduced ? "auto" : "smooth" });
-    });
-  }
-
-  /* ---------- Boot ---------- */
-
   function guessOs() {
     var platform = "";
-    try {
-      if (navigator.userAgentData && navigator.userAgentData.platform) {
-        platform = navigator.userAgentData.platform;
-      }
-    } catch (e) {}
-    if (!platform) platform = navigator.platform || "";
-    if (!platform) platform = navigator.userAgent || "";
-    platform = platform.toLowerCase();
+    try { if (navigator.userAgentData && navigator.userAgentData.platform) platform = navigator.userAgentData.platform; } catch (e) {}
+    platform = (platform || navigator.platform || navigator.userAgent || "").toLowerCase();
     if (platform.indexOf("mac") >= 0 || platform.indexOf("darwin") >= 0) return "macos";
     if (platform.indexOf("win") >= 0) return "windows";
     if (platform.indexOf("linux") >= 0 || platform.indexOf("x11") >= 0) return "linux";
@@ -630,41 +252,198 @@
     });
   }
 
-  function preselectOs() {
-    var os = guessOs();
-    document.querySelectorAll(".os-tabs").forEach(function (list) {
-      var tab = list.querySelector('[role="tab"][data-os="' + os + '"], [role="tab"][data-os$="-' + os + '"]');
-      if (tab) selectOs(tab, false, false);
+  /* ---------- Marquees: the same marks the console ships, doubled for a seamless loop ---------- */
+
+  var TOOLS = [["claude-code", "Claude Code"], ["codex", "Codex CLI"], ["cursor", "Cursor"], ["grok-build", "Grok Build"], ["opencode", "OpenCode"], ["cline", "Cline"], ["pi", "Pi"], ["omp", "Oh My Pi"], ["hermes", "Hermes"], ["openclaw", "OpenClaw"], ["kimi-code-plan-cn", "Kimi Code"], ["dsh", "DeepSeek Harness"], ["mcode", "MiniMax Code"], ["zcode", "ZCode"], ["raycast", "Raycast"], ["anthropic", "Claude Desktop"]];
+  var PROVIDERS = [["anthropic", "Anthropic"], ["openai", "OpenAI"], ["google", "Google"], ["deepseek", "DeepSeek"], ["xai", "xAI"], ["groq", "Groq"], ["mistral", "Mistral"], ["moonshotai-cn", "Moonshot AI"], ["amazon-bedrock", "Amazon Bedrock"], ["azure", "Azure"], ["openrouter", "OpenRouter"], ["togetherai", "Together AI"], ["github-copilot", "GitHub Copilot"]];
+
+  function fillBelt(id, list) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var html = "";
+    list.concat(list).forEach(function (item, index) {
+      html += '<span class="chip"' + (index >= list.length ? ' aria-hidden="true"' : "") + '><span class="mark"><img src="media/logos/' + item[0] + '.svg" alt="" width="16" height="16" loading="lazy"></span>' + item[1] + "</span>";
     });
-    placeLenses();
+    el.innerHTML = html;
   }
 
-  document.querySelectorAll(".os-panel").forEach(function (panel) {
-    Array.prototype.slice.call(panel.children).forEach(function (child, index) {
-      child.style.setProperty("--i", index);
-    });
-  });
+  fillBelt("beltTools", TOOLS);
+  fillBelt("beltProviders", PROVIDERS);
 
-  applyKinetic();
-  reveal();
-  nextTrip();
+  /* ---------- Reveal on scroll, armed only here so a failed script shows everything ---------- */
+
+  if (motion && "IntersectionObserver" in window) {
+    root.classList.add("armed");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("in");
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: "0px 0px -10% 0px" });
+    document.querySelectorAll(".reveal, .step").forEach(function (el) { io.observe(el); });
+  } else {
+    document.querySelectorAll(".step").forEach(function (el) { el.classList.add("in"); });
+  }
+
+  /* ---------- Pointer sheen on glass ---------- */
+
+  if (motion && !window.matchMedia("(pointer: coarse)").matches) {
+    var glass = document.querySelectorAll(".stage, .panel, .step, .btn, .cmd, .hub-core, .nav");
+    document.addEventListener("pointermove", function (event) {
+      glass.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (event.clientX < r.left - 200 || event.clientX > r.right + 200 || event.clientY < r.top - 200 || event.clientY > r.bottom + 200) return;
+        el.style.setProperty("--mx", (event.clientX - r.left) + "px");
+        el.style.setProperty("--my", (event.clientY - r.top) + "px");
+      });
+    }, { passive: true });
+  }
+
+  /* ---------- Route: wires drawn from real node positions, one request at a time ---------- */
+
+  var route = document.getElementById("route");
+  var svg = document.getElementById("wires");
+
+  if (route && svg) {
+    var left = [].slice.call(document.querySelectorAll("#tools .node"));
+    var right = [].slice.call(document.querySelectorAll("#providers .node"));
+    var hub = document.getElementById("hub");
+    var core = hub.querySelector(".hub-core");
+    var xlate = document.getElementById("xlate");
+    var log = document.getElementById("log");
+    var NS = "http://www.w3.org/2000/svg";
+    var wiresL = [];
+    var wiresR = [];
+
+    var anchor = function (el, side) {
+      var r = el.getBoundingClientRect();
+      var b = route.getBoundingClientRect();
+      return { x: (side === "r" ? r.right : r.left) - b.left, y: r.top + r.height / 2 - b.top };
+    };
+    var curve = function (a, b) {
+      var mx = (a.x + b.x) / 2;
+      return "M" + a.x + "," + a.y + " C" + mx + "," + a.y + " " + mx + "," + b.y + " " + b.x + "," + b.y;
+    };
+    var wire = function (d) {
+      var p = document.createElementNS(NS, "path");
+      p.setAttribute("class", "wire");
+      p.setAttribute("d", d);
+      svg.appendChild(p);
+      return p;
+    };
+    var draw = function () {
+      var on = [wiresL, wiresR].map(function (list) {
+        return list.map(function (p) { return p.classList.contains("on"); });
+      });
+      svg.innerHTML = "";
+      var hl = anchor(core, "l");
+      var hr = anchor(core, "r");
+      wiresL = left.map(function (n) { return wire(curve(anchor(n, "r"), hl)); });
+      wiresR = right.map(function (n) { return wire(curve(hr, anchor(n, "l"))); });
+      [wiresL, wiresR].forEach(function (list, k) {
+        list.forEach(function (p, i) { if (on[k][i]) p.classList.add("on"); });
+      });
+    };
+    draw();
+    new ResizeObserver(draw).observe(route);
+
+    var ready = function () { xlate.textContent = t("ready"); };
+
+    if (!motion) {
+      left[0].classList.add("on");
+      right[0].classList.add("on");
+      wiresL[0].classList.add("on");
+      wiresR[0].classList.add("on");
+      xlate.textContent = left[0].dataset.proto + " → " + right[0].dataset.proto;
+    } else {
+      var packet = document.createElement("span");
+      packet.className = "packet";
+      route.appendChild(packet);
+
+      var travel = function (d, reverse, ms) {
+        packet.style.offsetPath = 'path("' + d + '")';
+        return packet.animate(
+          [{ offsetDistance: reverse ? "100%" : "0%", opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { offsetDistance: reverse ? "0%" : "100%", opacity: 0 }],
+          { duration: ms, easing: "cubic-bezier(.45,0,.25,1)", fill: "forwards" }
+        ).finished;
+      };
+      var wait = function (ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); };
+      var pad = function (n) { return String(n).padStart(2, "0"); };
+      var addLog = function (tool, provider, model) {
+        var d = new Date();
+        var row = document.createElement("div");
+        row.className = "log-row new";
+        var tokens = (800 + Math.floor(Math.random() * 4200)).toLocaleString("en");
+        row.innerHTML = "<span>" + pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds()) + "</span><span></span><span class=\"tok\">" + tokens + " tok</span><span class=\"status\">200</span>";
+        row.children[1].textContent = tool + " → " + provider + " · " + model;
+        log.insertBefore(row, log.firstChild);
+        while (log.children.length > 4) log.removeChild(log.lastChild);
+      };
+
+      var i = 0;
+      var running = true;
+      var busy = false;
+      var loop = async function () {
+        if (busy) return;
+        busy = true;
+        while (running) {
+          var a = i % left.length;
+          var b = (i * 3 + 1) % right.length;
+          i++;
+          var tool = left[a];
+          var prov = right[b];
+          tool.classList.add("on");
+          wiresL[a].classList.add("on");
+          xlate.textContent = tool.dataset.proto;
+          await travel(wiresL[a].getAttribute("d"), false, 900);
+          hub.classList.remove("pulse");
+          void hub.offsetWidth;
+          hub.classList.add("pulse");
+          xlate.textContent = tool.dataset.proto + " → " + prov.dataset.proto;
+          await wait(260);
+          prov.classList.add("on");
+          wiresR[b].classList.add("on");
+          await travel(wiresR[b].getAttribute("d"), false, 900);
+          packet.classList.add("back");
+          await travel(wiresR[b].getAttribute("d"), true, 700);
+          await travel(wiresL[a].getAttribute("d"), true, 700);
+          packet.classList.remove("back");
+          addLog(tool.querySelector(".name").textContent, prov.querySelector(".name").textContent, prov.dataset.model);
+          tool.classList.remove("on");
+          prov.classList.remove("on");
+          wiresL[a].classList.remove("on");
+          wiresR[b].classList.remove("on");
+          ready();
+          await wait(700);
+        }
+        busy = false;
+      };
+      document.addEventListener("visibilitychange", function () {
+        running = !document.hidden;
+        if (running) loop();
+      });
+      window.setTimeout(loop, 900);
+    }
+  }
+
+  /* ---------- Boot ---------- */
+
   buildLang();
-  preselectOs();
+  var os = guessOs();
+  document.querySelectorAll(".os-tabs").forEach(function (list) {
+    var tab = list.querySelector('[role="tab"][data-os="' + os + '"], [role="tab"][data-os$="-' + os + '"]');
+    if (tab) selectOs(tab, false, false);
+  });
+  placeLenses();
 
   document.addEventListener("relo:lang", function () {
-    applyKinetic();
-    syncLangLabel();
+    syncLang();
     applyTheme(currentTheme());
-    setMenuLabel();
-  });
-
-  if (ticker && !reduced) window.setInterval(nextTrip, 2600);
-
-  window.addEventListener("resize", function () {
     placeLenses();
   });
-
-  window.setTimeout(function () {
-    placeLenses();
-  }, 400);
+  window.addEventListener("resize", placeLenses);
+  window.setTimeout(placeLenses, 400);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(placeLenses);
 })();
+
