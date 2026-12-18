@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-16T11:29:10Z",
-  "latest": "v0.3.9",
+  "generated": "2026-12-18T10:46:19Z",
+  "latest": "v0.3.10",
   "latest_beta": "v0.3.10-beta.232.5ce88550",
   "install": {
     "stable": {
@@ -17,6 +17,86 @@
     }
   },
   "releases": [
+    {
+      "tag": "v0.3.10",
+      "version": "0.3.10",
+      "name": "v0.3.10 - Matcha Latte 🍵",
+      "channel": "stable",
+      "draft": false,
+      "published_at": "2026-12-18T10:46:00Z",
+      "page": "https://github.com/jonaskahn/relo/releases/tag/v0.3.10",
+      "notes": "# 🚀 v0.3.10\n\n### ✨ Improvements\n\n- Added **OpenKodo** and **Experiential Labs** as connection presets, each with a monochrome provider logo. OpenKodo also supports quota monitoring.\n- Added the ability to **delete models** from a connection's model list in the console.\n\n### 🐛 Fixes\n\n- The Logs detail now shows the recorded attempt error code, so the reason for a refused attempt is visible.\n- Updated the OpenCode Zen Free lane's pinned client user agent to 2.5.1.\n\n### 📖 Docs\n\n- Documented the OpenCode free lane's transport-dependent refusal and its pass and fail outcomes.\n\n**Full Changelog**: https://github.com/jonaskahn/relo/compare/v0.3.9...v0.3.10\n",
+      "install": {
+        "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh -s -- --version 0.3.10",
+        "powershell": "& ([scriptblock]::Create((irm https://relo.ifelse.one/install.ps1))) -Version 0.3.10",
+        "npm": "npm i -g @jonaskahn/relo@0.3.10"
+      },
+      "files": [
+        {
+          "name": "checksums.txt",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.10/checksums.txt",
+          "size": 588,
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt"
+        },
+        {
+          "name": "relo-0.3.10-darwin-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.10/relo-0.3.10-darwin-amd64.tar.gz",
+          "size": 16180631,
+          "os": "macos",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.10-darwin-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.10/relo-0.3.10-darwin-arm64.tar.gz",
+          "size": 15704236,
+          "os": "macos",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.10-linux-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.10/relo-0.3.10-linux-amd64.tar.gz",
+          "size": 15862751,
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.10-linux-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.10/relo-0.3.10-linux-arm64.tar.gz",
+          "size": 15008550,
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.10-windows-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.10/relo-0.3.10-windows-amd64.tar.gz",
+          "size": 15820033,
+          "os": "windows",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.10-windows-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.10/relo-0.3.10-windows-arm64.tar.gz",
+          "size": 14856262,
+          "os": "windows",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        }
+      ]
+    },
     {
       "tag": "v0.3.10-beta.232.5ce88550",
       "version": "0.3.10-beta.232.5ce88550",
