@@ -36,7 +36,8 @@ const (
 		"advisor-tool-2026-03-01,advanced-tool-use-2025-11-20,effort-2025-11-24," +
 		"dangerous-tool-use-2026-09-03,thinking-binding-controls-2026-08-01," +
 		"afk-mode-2026-01-31,extended-cache-ttl-2025-04-11," +
-		"cache-diagnosis-2026-04-07,message-threads-2026-08-12"
+		"cache-diagnosis-2026-04-07,message-threads-2026-08-12," +
+		"mid-conversation-system-clear-at-2026-08-21"
 
 	// ClaudeCodeBeta is the profile a call that named a separate million-token
 	// entry advertises: the same list plus the long-context beta, which is an
