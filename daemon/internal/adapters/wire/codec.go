@@ -74,6 +74,10 @@ type CodecOpts struct {
 	// attempt the route keeps on the requested model. Empty means the codec
 	// always builds the body from the canonical request.
 	NativeBody []byte
+	// ClientBetas are the beta tokens the client named on the request whose
+	// body NativeBody carries. That body may use fields only those betas
+	// enable, so a codec that forwards it advertises them too.
+	ClientBetas []string
 	// RequestID names the request in Relo's own log, which a dialect that
 	// carries a correlation identifier of its own puts on the wire.
 	RequestID string

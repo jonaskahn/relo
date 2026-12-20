@@ -411,6 +411,7 @@ func (s *Server) attemptCodecOptions(spec attemptSpec, in attemptCodecInputs) wi
 		DeviceID:               s.deviceID(authorized.AccountID),
 		SessionID:              account.AccountSessionID(candidate.ProviderID, authorized.CredentialID, anchor),
 		NativeBody:             s.nativeBody(outcome, candidate),
+		ClientBetas:            clientBetas(spec.request),
 		RequestID:              outcome.requestID,
 		SessionAnchor:          anchor,
 		ExtraHeaders:           in.extra,
@@ -459,6 +460,13 @@ func (s *Server) nativeBody(outcome *requestOutcome, candidate routing.Candidate
 		return nil
 	}
 	return outcome.native
+}
+
+func clientBetas(request *http.Request) []string {
+	if request == nil {
+		return nil
+	}
+	return request.Header.Values("anthropic-beta")
 }
 
 func codexIdentityHeaders(request *http.Request) map[string]string {

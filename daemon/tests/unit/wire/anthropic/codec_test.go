@@ -590,6 +590,24 @@ func TestClaudeCodeOAuthFingerprint(t *testing.T) {
 		}
 	})
 
+	t.Run("a native body advertises the betas its client named", func(t *testing.T) {
+		beta := func(opts wire.CodecOpts) string {
+			opts.CredentialRef, opts.AuthMethod, opts.SessionAnchor = "oauth-token", "oauth", "sess-1"
+			return newTestRequest(t, canonicalRequest(false), opts).Header.Get("anthropic-beta")
+		}
+		client := []string{"per-turn-control-2026-07-01,effort-2025-11-24", "context-1m-2025-08-07"}
+		got := beta(wire.CodecOpts{NativeBody: []byte(`{"messages":[]}`), ClientBetas: client})
+		if !strings.Contains(got, "per-turn-control-2026-07-01") || contextBetaSent(got) {
+			t.Fatalf("beta = %q, want the client token kept and the long-context token left to the profile", got)
+		}
+		if strings.Count(got, "effort-2025-11-24") != 1 {
+			t.Fatalf("beta = %q, want a token the profile already names sent once", got)
+		}
+		if got := beta(wire.CodecOpts{ClientBetas: client}); got != anthropic.ClaudeCodeBetaShort {
+			t.Fatalf("beta = %q, want the plain profile without a native body", got)
+		}
+	})
+
 	t.Run("a non-official host may override the client identity", func(t *testing.T) {
 		proxied := newTestRequest(t, canonicalRequest(false), wire.CodecOpts{
 			BaseURL: "http://127.0.0.1:9000", CredentialRef: "oauth-token", AuthMethod: "oauth",

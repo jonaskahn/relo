@@ -140,10 +140,35 @@ func applyClaudeCodeHeaders(request *http.Request, opts wire.CodecOpts) {
 }
 
 func claudeBetaFor(opts wire.CodecOpts) string {
+	base := ClaudeCodeBetaShort
 	if opts.LongContext && !opts.NativeMillion && contextBetaApplies(opts.UpstreamModel) {
-		return ClaudeCodeBeta
+		base = ClaudeCodeBeta
 	}
-	return ClaudeCodeBetaShort
+	if len(opts.NativeBody) == 0 {
+		return base
+	}
+	return withClientBetas(base, opts.ClientBetas)
+}
+
+// withClientBetas appends the client's own beta tokens to a profile. The
+// long-context token stays out: the profile decides it from the routed model.
+func withClientBetas(base string, client []string) string {
+	have := map[string]bool{}
+	for _, token := range strings.Split(base, ",") {
+		have[token] = true
+	}
+	merged := base
+	for _, value := range client {
+		for _, token := range strings.Split(value, ",") {
+			token = strings.TrimSpace(token)
+			if token == "" || token == contextBeta || have[token] {
+				continue
+			}
+			have[token] = true
+			merged += "," + token
+		}
+	}
+	return merged
 }
 
 // contextBetaApplies reports whether the upstream model takes the opt-in
