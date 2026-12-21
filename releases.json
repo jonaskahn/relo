@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-21T04:10:06Z",
+  "generated": "2026-12-21T07:59:12Z",
   "latest": "v0.3.10",
-  "latest_beta": "v0.3.11-beta.237.bef2d5db",
+  "latest_beta": "v0.3.11-beta.238.801152ea",
   "install": {
     "stable": {
       "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh",
@@ -17,6 +17,86 @@
     }
   },
   "releases": [
+    {
+      "tag": "v0.3.11-beta.238.801152ea",
+      "version": "0.3.11-beta.238.801152ea",
+      "name": "v0.3.11-beta.238.801152ea",
+      "channel": "beta",
+      "draft": false,
+      "published_at": "2026-12-21T07:58:39Z",
+      "page": "https://github.com/jonaskahn/relo/releases/tag/v0.3.11-beta.238.801152ea",
+      "notes": "**Full Changelog**: https://github.com/jonaskahn/relo/compare/v0.3.11-beta.237.bef2d5db...v0.3.11-beta.238.801152ea",
+      "install": {
+        "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh -s -- --version 0.3.11-beta.238.801152ea",
+        "powershell": "& ([scriptblock]::Create((irm https://relo.ifelse.one/install.ps1))) -Version 0.3.11-beta.238.801152ea",
+        "npm": "npm i -g @jonaskahn/relo@0.3.11-beta.238.801152ea"
+      },
+      "files": [
+        {
+          "name": "checksums.txt",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11-beta.238.801152ea/checksums.txt",
+          "size": 696,
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt"
+        },
+        {
+          "name": "relo-0.3.11-beta.238.801152ea-darwin-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11-beta.238.801152ea/relo-0.3.11-beta.238.801152ea-darwin-amd64.tar.gz",
+          "size": 16216135,
+          "os": "macos",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-beta.238.801152ea-darwin-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11-beta.238.801152ea/relo-0.3.11-beta.238.801152ea-darwin-arm64.tar.gz",
+          "size": 15731231,
+          "os": "macos",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-beta.238.801152ea-linux-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11-beta.238.801152ea/relo-0.3.11-beta.238.801152ea-linux-amd64.tar.gz",
+          "size": 15892222,
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-beta.238.801152ea-linux-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11-beta.238.801152ea/relo-0.3.11-beta.238.801152ea-linux-arm64.tar.gz",
+          "size": 15035673,
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-beta.238.801152ea-windows-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11-beta.238.801152ea/relo-0.3.11-beta.238.801152ea-windows-amd64.tar.gz",
+          "size": 15847219,
+          "os": "windows",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-beta.238.801152ea-windows-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11-beta.238.801152ea/relo-0.3.11-beta.238.801152ea-windows-arm64.tar.gz",
+          "size": 14886133,
+          "os": "windows",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        }
+      ]
+    },
     {
       "tag": "v0.3.11-beta.237.bef2d5db",
       "version": "0.3.11-beta.237.bef2d5db",
