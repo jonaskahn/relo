@@ -190,8 +190,6 @@ func TestSpentLaneWaitOutlivesAShorterModelPark(t *testing.T) {
 		t.Fatal("LaneSpentUntil() = zero, want the lane marked spent")
 	}
 
-	// A rate limit that named a one-minute wait, the kind a single account
-	// answers. It describes the model, not the shared allowance.
 	pool.MarkModelUnavailable("alpha", time.Minute)
 	pool.MarkModelUnavailable("alpha", 0)
 

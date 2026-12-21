@@ -2,10 +2,6 @@ import type { ProviderTemplate, TemplateFormatOption } from '$lib/types';
 
 import { defaultAccountName } from './account-name';
 
-// The add flow as plain state, so every step, every refusal and the exact
-// body the daemon probes are decided here rather than in markup. A component
-// reads this and renders; it never decides what a step means.
-
 /** Which add flow an operator is in, which decides the steps the flow walks. */
 export type StepperPath = 'new' | 'addKey' | 'signin' | 'custom';
 /** One page of the add-connection flow. */
@@ -18,16 +14,12 @@ export type ConnectKind =
 
 /** The sign-in form as an operator is filling it. */
 export interface CredentialDraft {
-	// kind is what the daemon stores the credential as, and what decides
-	// which fields below are read.
 	kind: 'api_key' | 'aws_keys' | 'gcp_service_account' | 'none' | string;
 	secret: string;
 	accessKeyId: string;
 	secretAccessKey: string;
 	sessionToken: string;
 	serviceAccount: string;
-	// useAccessKeys picks AWS access keys over a Bedrock API key, and
-	// useServiceAccount picks a service account over a Vertex API key.
 	useAccessKeys: boolean;
 	useServiceAccount: boolean;
 }
@@ -55,9 +47,6 @@ export interface CustomForm {
 export interface StepperState {
 	path: StepperPath;
 	templateId: string;
-	// targetProviderId is set when the operator adds a key to a provider that
-	// already exists, which is what makes the probe carry provider_id rather
-	// than a template.
 	targetProviderId: string;
 	label: string;
 	accountLabel: string;
@@ -108,8 +97,6 @@ export function presetStepperState(
 		...emptyStepperState(),
 		path: signIn ? 'signin' : 'addKey',
 		templateId: provider.templateId,
-		// A sign-in stores its account on the connection it was opened from, so
-		// the id is set for both paths. A blank one would start a second connection.
 		targetProviderId: provider.id,
 		label: provider.label,
 		loginFlow: template.login_methods?.[0]?.flow ?? '',
@@ -307,10 +294,6 @@ export function validateConnect(
 			problems['variables.' + variable.name] = needs(variable.name);
 		}
 	}
-	// A connection that publishes no model list gets every id from the
-	// operator, so the flow asks for at least one before it probes. Azure has
-	// its own wording for the same requirement, and a sign-in adds its models
-	// after the login.
 	if (
 		kind !== 'azure' &&
 		kind !== 'signin' &&
@@ -411,8 +394,6 @@ export function buildProbeBody(
 			break;
 	}
 
-	// The ids an operator typed are the roster of a connection that publishes
-	// no model list, so they travel with the probe that would store them.
 	if (declaresNoList(state, template) && kind !== 'signin') {
 		body.manual_models = typedModels(state);
 	}

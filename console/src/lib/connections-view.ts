@@ -1,8 +1,3 @@
-// The Connections page keeps its view in the URL, so a link to one provider is
-// a link to its models and a reload lands where the operator left. The narrow
-// layout reads the same state to decide which of its two panes is on screen,
-// which is what paneOpen reports.
-
 /** Which of a connections page's two views a query string names. */
 export type ConnectionsViewName = 'provider' | 'models';
 
@@ -11,9 +6,6 @@ export interface ConnectionsView {
 	view: ConnectionsViewName;
 	tab: string;
 	selectedId: string;
-	// paneOpen is whether the detail pane is the one an operator is looking at.
-	// A query that names a provider or the all-models view opens it; anything
-	// else opens the list.
 	paneOpen: boolean;
 	addOpen: boolean;
 }

@@ -39,19 +39,12 @@
 		quotaLoading?: boolean;
 		quotaFailed?: boolean;
 		tab?: string;
-		// version is the page's update counter: the pane reads its models again
-		// whenever an update ran, because a price or a name can change without
-		// the connection row itself changing.
 		version?: number;
-		// labelFilter is the one filter the page asked the model list to open
-		// on, such as unpriced after the attention strip named the count.
 		labelFilter?: ModelLabelFilter;
-		// onback returns to the connection grid, which owns the selection.
 		onback: () => void;
 		onchanged: (updated: Provider) => void;
 		ondeleted: () => void;
 		onquotas?: () => void;
-		// onaddaccount opens the add flow already inside this connection.
 		onaddaccount?: () => void;
 		ontab: (tab: string) => void;
 	}
@@ -73,8 +66,6 @@
 		ontab
 	}: Props = $props();
 
-	// The models tab holds every model of one provider, which is what makes
-	// the search and the chips instant.
 	const pageSize = 1000;
 
 	let models = $state.raw<Model[]>([]);
@@ -92,21 +83,12 @@
 
 	const status = $derived(providerStatus(provider));
 	const paidFree = $derived(splitsPaidFree(models));
-	// The lane logs what it is sent, so the header says so beside what it is.
 	const experimental = $derived(isExperimentalConnection(provider.template_id || provider.id));
-	// A connection the vendor has closed says so only while it is switched on:
-	// switched off it already reads as paused, and the reason is not news.
 	const sunsetKey = $derived(
 		provider.enabled ? sunsetNoticeKey(provider.template_id || provider.id) : ''
 	);
 	const quotaStale = $derived(windows.some((window) => window.stale));
-	// modelFilters lives here so search and the one filter menu can sit beside
-	// Back on the models tab while the list below keeps filtering.
 	let modelFilters = $state<ModelFilters>({ ...EMPTY_MODEL_FILTERS });
-	// The page may already have asked for one filter, such as unpriced after
-	// the attention strip named the count. That intent resets the list onto
-	// exactly that filter, and every change the operator makes afterwards is
-	// their own state; intent names the one already taken up.
 	let intent = $state<ModelLabelFilter | ''>('');
 	const shownFilters = $derived(
 		intent === labelFilter ? modelFilters : { ...EMPTY_MODEL_FILTERS, label: labelFilter }
@@ -117,8 +99,6 @@
 		intent = labelFilter;
 	}
 
-	// The connection and the page's update counter together are the key of the
-	// effect below, so either one sends it to the daemon for a fresh read.
 	const loaded = $derived({ id: provider.id, revision: version });
 
 	$effect(() => {
@@ -172,10 +152,7 @@
 	async function refreshProvider(id: string) {
 		try {
 			onchanged(await api<Provider>('/connections/' + encodeURIComponent(id)));
-		} catch {
-			// The row the page holds is the best answer a failed read leaves,
-			// and the pane's own error line reports what the operator asked for.
-		}
+		} catch {}
 	}
 
 	function reloadModels() {
@@ -183,8 +160,6 @@
 		void refreshProvider(provider.id);
 	}
 
-	// The bulk menu acts on the rows currently shown, so a filter keeps its
-	// meaning when a button is pressed.
 	const visibleModels = $derived(filterModels(models, shownFilters));
 	const bulkPaidIds = $derived(
 		visibleModels.filter((model) => !isFreeModelRow(model)).map((model) => model.model_id)

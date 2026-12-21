@@ -160,8 +160,6 @@ func (s *Server) registerSettingsRoutes(mux *http.ServeMux) {
 func (s *Server) registerIntegrationRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET "+apiPrefix+"integrations", s.handleListIntegrations)
 	mux.HandleFunc("GET "+apiPrefix+"integrations/{id}", s.handleGetIntegration)
-	// The key file behind the manage modal's eye control. It is a GET so the
-	// console reads the same secret the agent reads, without minting a new one.
 	mux.HandleFunc("GET "+apiPrefix+"integrations/{id}/token", s.handleGetIntegrationToken)
 	mux.HandleFunc("POST "+apiPrefix+"integrations/{id}/enable", s.handleEnableIntegration)
 	mux.HandleFunc("POST "+apiPrefix+"integrations/{id}/disable", s.handleDisableIntegration)
@@ -182,13 +180,8 @@ func (s *Server) registerIntegrationRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST "+apiPrefix+"integrations/{id}/reload", s.handleReloadIntegration)
 	mux.HandleFunc("POST "+apiPrefix+"integrations/{id}/restore", s.handleRestoreIntegration)
 	mux.HandleFunc("POST "+apiPrefix+"integrations/{id}/verify", s.handleVerifyIntegration)
-	// The two calls a console makes to test a key: the models that client
-	// shape sees, and one turn sent through it.
 	mux.HandleFunc("GET "+apiPrefix+"integrations/{id}/models", s.handleIntegrationModels)
 	mux.HandleFunc("POST "+apiPrefix+"integrations/{id}/chat", s.handleIntegrationChatTurn)
-	// The chat tester runs one turn through the same relay a client uses,
-	// recorded as internal traffic so an operator can tell a test from a real
-	// request in the log.
 	mux.HandleFunc("POST "+apiPrefix+"integrations/chat", s.handleIntegrationChat)
 }
 
@@ -207,9 +200,6 @@ func (s *Server) registerAuthRoutes(mux *http.ServeMux) {
 }
 
 func (s *Server) registerOAuthRoutes(mux *http.ServeMux) {
-	// One pattern per method. A wildcard flow and a literal "operations"
-	// segment both match /oauth/operations/port-status, and ServeMux panics
-	// when it is asked to register that overlap.
 	mux.HandleFunc("GET "+apiPrefix+"oauth/{flow}/{action}", s.handleOAuthGet)
 	mux.HandleFunc("POST "+apiPrefix+"oauth/{flow}/{action}", s.handleOAuthPost)
 }
@@ -526,13 +516,9 @@ func logsQuery(r *http.Request) (appactivity.LogQuery, error) {
 		Model: query.Get("model"), Credential: query.Get("credential"),
 		Account: query.Get("account"),
 		Surface: query.Get("surface"), RequestID: query.Get("request_id"),
-		// client names one access key, and client_app names the coding client a
-		// key was issued for; the console offers one filter of each.
 		Client: query.Get("client"), AccessClient: query.Get("client_app"),
 		Origin: query.Get("origin"),
 		Group:  query.Get("group"),
-		// The status filter names codes and classes (4xx), which the service
-		// reads so the console and the API accept the same spellings.
 		Status: query.Get("status"), Cursor: query.Get("cursor"), Limit: limit,
 	}, nil
 }
@@ -542,9 +528,6 @@ func usageQuery(r *http.Request) (appactivity.UsageQuery, error) {
 	if err != nil {
 		return appactivity.UsageQuery{}, err
 	}
-	// The rollup takes one connection by name as before, and several with
-	// repeated provider parameters, which is how the console totals its
-	// paid connections in one read.
 	providers := r.URL.Query()["provider"]
 	filterProvider, providerList := usageProviders(query.Provider, providers)
 	return appactivity.UsageQuery{

@@ -78,8 +78,6 @@ describe('the review step', () => {
 		}
 	});
 
-	// The keyless pool is free because the provider logs what it is sent, so an
-	// operator reads that where they choose what routes to it.
 	it('warns that the keyless pool may log prompts', () => {
 		const html = render(StepReview, {
 			props: { probe, templateId: 'kilo-free', onchange: () => {} }
@@ -96,8 +94,6 @@ describe('the review step', () => {
 		expect(html).not.toContain('may be logged by the provider');
 	});
 
-	// Review is the last look before the write, so it names what the connection
-	// will cost through the same chip every other surface wears.
 	it('names the billing lane the connection will be stored under', () => {
 		const plan = render(StepReview, {
 			props: {

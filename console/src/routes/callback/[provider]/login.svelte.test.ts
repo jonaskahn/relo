@@ -36,8 +36,6 @@ function harness(answers: (Partial<CallbackStatus> | null | Error)[]) {
 			if (index < answers.length) run();
 		}
 	});
-	// Every answer is read through a promise chain, so the sequence settles
-	// once the microtask queue has drained.
 	return { seen, waits, settled: () => new Promise((resolve) => setTimeout(resolve, 0)) };
 }
 
@@ -80,8 +78,6 @@ describe('pollCallback', () => {
 	it.each(['waiting', 'exchanging'])('keeps a login %s working', async (phase) => {
 		const run = harness([{ phase }]);
 		await run.settled();
-		// A login on its way is not a refusal: it stays working and the poll
-		// keeps asking.
 		expect(run.seen).toEqual([initialState()]);
 		expect(run.waits).toEqual([700]);
 	});
@@ -98,8 +94,6 @@ describe('pollCallback', () => {
 			account: 'a@b.test',
 			error: ''
 		});
-		// One wait for each answer that did not settle the login, and none after
-		// the one that did.
 		expect(run.waits).toHaveLength(2);
 	});
 
@@ -113,8 +107,6 @@ describe('pollCallback', () => {
 	it('keeps waiting through a daemon that did not answer', async () => {
 		const run = harness([new Error('connection refused')]);
 		await run.settled();
-		// An outage is not a login that failed: nothing is reported and the wait
-		// continues, more slowly.
 		expect(run.seen).toEqual([]);
 		expect(run.waits).toEqual([1500]);
 	});
@@ -132,23 +124,14 @@ describe('statusPath', () => {
 
 describe("the page's wait before it leaves", () => {
 	it('reads the result, then dissolves, before the tab goes', () => {
-		// There is no wait before the result: it is the only thing this tab has
-		// left to say. What follows it is the one stretch in which the operator
-		// can read it, and then the page comes apart. The three are asserted
-		// together because together they are the whole of the page's life.
 		expect(readMs + windMs).toBe(3200);
 	});
 
 	it('dissolves slowly enough that the edge reads as pixels rather than a wipe', () => {
-		// Over the 400ms every other moment is capped at
-		// (docs/design/specs/foundations/motion.md). Below roughly this, the
-		// quantised rows have too few frames to be seen.
 		expect(windMs).toBeGreaterThan(600);
 	});
 
 	it('leaves the operator long enough to read what happened', () => {
-		// A tab that closes itself has no time to explain, so this stretch is the
-		// only one in which the result can be taken in.
 		expect(readMs).toBeGreaterThanOrEqual(1000);
 	});
 });

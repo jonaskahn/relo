@@ -32,8 +32,6 @@ func TestDesktopProfileListsComparesRenderedValues(t *testing.T) {
 		t.Fatal("a malformed profile was accepted")
 	}
 
-	// The same values in another formatting and with unrelated settings and a
-	// different credential still describe the same list.
 	reformatted := []byte(`{"theme":"dark","inferenceGatewayApiKey":"other","inferenceModels":` +
 		`[{"name":"` + desktopModels(models)[0].Name + `","labelOverride":"GPT Pro",` +
 		`"anthropicFamilyTier":"opus","behavesAs":"claude-opus-4-6","isFamilyDefault":true}],` +

@@ -48,7 +48,6 @@ export function bindingBody(row: ClaudeBinding): ClaudeBinding {
 		native_id: row.native_id,
 		target: row.target,
 		direction: row.direction,
-		// A fallback binding asks Anthropic first, so what Relo does on failure is not a choice.
 		on_failure: row.direction === 'fallback' ? 'none' : row.on_failure,
 		enabled: row.enabled
 	};

@@ -75,8 +75,6 @@ func serveTray(cmd *cobra.Command, home string, serving *serveSession, localized
 		if published, running := platform.RunningInstanceOn(ctx, home, serving.port); running {
 			openCommandDashboard(cmd, published.Address)
 		}
-		// Another process already serves this home; a second icon would only
-		// fight it for the menu bar.
 		return nil
 	}
 	err = serving.runDesktop(ctx, home, supervisor, localized, startupLog, language)
@@ -107,10 +105,6 @@ type serveSession struct {
 }
 
 func openServeSession(home string, port int, startupLog string) (*serveSession, error) {
-	// The tray needs the same picture of the configuration the run serves
-	// with: the logger it logs through and the address the dashboard link
-	// points at. A configuration that does not parse is the run's to report;
-	// the app starts with defaults and shows the failure.
 	cfg := config.DefaultConfig()
 	if loaded, err := config.LoadConfig(config.ConfigPath(home), nil); err == nil {
 		cfg = *loaded

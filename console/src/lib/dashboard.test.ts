@@ -196,10 +196,6 @@ describe('paidProviders', () => {
 		);
 	});
 
-	// A subscription is not only a token plan. models.dev sells the same
-	// fixed-fee model under coding-plan, code-plan, and step-plan identifiers,
-	// Alibaba serves its Coding Plan off its own DashScope host, and a curated
-	// template can be a plan with nothing in its identifier saying so.
 	it('classifies a coding, code, step, or curated plan as plan usage', () => {
 		for (const id of [
 			'alibaba-coding-plan-cn',
@@ -220,9 +216,6 @@ describe('paidProviders', () => {
 		expect(spendKindOf(provider('alibaba', 'key'))).toBe('paid');
 	});
 
-	// The chip and the spend board read one lane, so the curated templates that
-	// are sold as a subscription count as plan usage here too. They used to
-	// disagree: the chip said Paid plan and the board counted API spend.
 	it('counts a curated plan template as plan usage on the spend board', () => {
 		for (const id of PLAN_TEMPLATES) {
 			expect(spendKindOf({ ...provider(id, 'key'), template_id: id }), id).toBe('plan');
@@ -447,8 +440,6 @@ describe('healthCards', () => {
 			[window({ used_percent: 85 })],
 			now
 		);
-		// The account whose connection is not configured has nothing to show and
-		// is left off the board.
 		expect(cards).toHaveLength(1);
 		expect(cards[0].account.id).toBe('a1');
 		expect(cards[0].provider?.id).toBe('openai');
@@ -571,7 +562,6 @@ describe('showsDayLabels', () => {
 
 describe('activityYearStart', () => {
 	it('starts 52 weeks before the Monday of the current week', () => {
-		// 2026-09-27 is a Sunday, so its week opens on Monday 2026-09-21.
 		const start = activityYearStart(now);
 		expect(new Date(start).toISOString()).toBe('2025-09-22T00:00:00.000Z');
 		expect((Date.parse('2026-09-21T00:00:00Z') - start) / 86_400_000).toBe(364);

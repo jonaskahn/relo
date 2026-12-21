@@ -10,11 +10,6 @@
 	import { formatDateTime } from '$lib/format';
 	import { startupOutcomeTone, type DaemonLine, type StartupEntry } from '$lib/process-logs';
 
-	// StartupSection is one row per boot transcript, newest first. A row opens
-	// its transcript in place; the transcript loads once, on first open. It
-	// mounts only while its section shows, so the list reads on mount. The
-	// page owns the toolbar row, so refresh is exposed for its button.
-
 	interface Props {
 		loading?: boolean;
 		onloadingchange?: (next: boolean) => void;

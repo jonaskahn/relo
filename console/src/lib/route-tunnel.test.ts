@@ -513,7 +513,6 @@ describe('tunnelBend', () => {
 	it('arrives from above when the hub is below', () => {
 		const curve = tunnelBend({ x: 20, y: 10 }, { x: 100, y: 90 }, 'x', 'y');
 
-		// The last control point sits above the hub, so the curve comes down into it.
 		expect(curve).toContain('90');
 	});
 });

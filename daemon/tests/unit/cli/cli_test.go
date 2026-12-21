@@ -52,13 +52,9 @@ func TestRootCommand(t *testing.T) {
 		if err != nil {
 			t.Fatalf("NewRootCommand() error = %v", err)
 		}
-		// The console owns provider and account management now, so the tree
-		// holds the commands that run the app and nothing else.
 		want := []string{"autostart", "daemon", "uninstall", "version"}
 		got := make([]string, 0, len(want))
 		for _, command := range root.Commands() {
-			// help and completion are cobra's own, created ahead of Execute
-			// so Relo can word them in the language of the run.
 			if command.Name() == "help" || command.Name() == "completion" {
 				continue
 			}
@@ -128,8 +124,6 @@ func TestStatusCommand(t *testing.T) {
 		if !strings.Contains(stdout, "Relo is not running") {
 			t.Fatalf("stdout = %q, want the not-running message", stdout)
 		}
-		// A daemon that is not running is its own outcome, so a script can
-		// tell it apart from a check that failed.
 		if got := cli.ExitCode(err); got != 3 {
 			t.Fatalf("exit code = %d, want 3", got)
 		}

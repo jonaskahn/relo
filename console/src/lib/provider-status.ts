@@ -1,9 +1,5 @@
 import type { Account, Provider } from '$lib/types';
 
-// One word for the state a provider is in, which every card, pane header and
-// banner reads. The order below is a priority: the first condition a provider
-// meets names it, so a paused provider never also reads as unconfigured.
-
 /** The state a connection reads as, decided by the first condition it meets: the first match in
  *  this union wins. */
 export type ProviderStatusName =

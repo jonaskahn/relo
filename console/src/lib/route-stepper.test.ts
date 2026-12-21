@@ -194,9 +194,6 @@ describe('route draft from a stored route', () => {
 		expect(routeSnapshot(draft)).toEqual(routeSnapshot(draft));
 	});
 
-	// The failover switches are the route's own choice, so a draft reads them
-	// from the stored route, sends them back on save, and counts them as a
-	// change a close would throw away.
 	it('keeps the failover choice, saves it back, and counts it as a change', () => {
 		const group: Group = {
 			id: 'fast',

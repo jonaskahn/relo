@@ -1,10 +1,3 @@
-// The routing tunnel: the routes one window's requests took through Relo. The agents
-// stand on one rail, Relo in the middle, and the connections on the other, and every
-// request is a line from an agent through Relo to the connection that served it.
-//
-// The model is pure, so the geometry can be tested without a canvas: the component draws
-// what these functions decide and decides nothing itself.
-
 import { CLIENT_OPTIONS, type ClientOption } from './client-setup';
 import type { AccessKey, Provider, UsageLogRow, UsageRollupRow } from './types';
 
@@ -493,8 +486,6 @@ function wideGeometry(tunnel: RouteTunnel, width: number, height: number): Tunne
 	};
 	const hubLeft = { x: hub.x, y: centre };
 	const hubRight = { x: hub.x + hub.width, y: centre };
-	// The rails hug the hub: a pill stands on the edge the curve leaves from, so the
-	// lines run the space between the rail and the hub.
 	const clientEdge = hub.x - CURVE_ROOM;
 	const providerEdge = hub.x + hub.width + CURVE_ROOM;
 	const agentHeights = railHeights({

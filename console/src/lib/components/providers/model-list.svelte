@@ -37,24 +37,14 @@
 		onenable?: (ids: string[]) => Promise<void>;
 		ondisable?: (ids: string[]) => Promise<void>;
 		onopenprovider?: (id: string) => void;
-		// onallowoverrides changes a connection's override policy from a row in
-		// the combined list; a connection pane leaves it unset.
 		onallowoverrides?: (providerId: string, allowed: boolean) => void;
 		hasMore?: boolean;
 		onloadmore?: () => void;
 		canAdd?: boolean;
 		paidFree?: boolean;
-		// A connection pane renders the search field and the filter menu in its
-		// own toolbar while the list keeps filtering, so the pane owns the
-		// filter and hears what this list changes it to.
 		filters?: ModelFilters;
 		onfilters?: (next: ModelFilters) => void;
-		// hideSearchFilters drops this list's own search row when the pane
-		// above renders them; bulk groups and the add control stay here.
 		hideSearchFilters?: boolean;
-		// toolbarStart and toolbarTitle let a page put its own row around the
-		// controls: the all-models view renders Back and its title here, while
-		// a connection tab keeps the plain control row.
 		toolbarStart?: Snippet;
 		toolbarTitle?: Snippet;
 	}
@@ -82,8 +72,6 @@
 		toolbarTitle
 	}: Props = $props();
 
-	// active is the model the modal holds; editing asks the modal to open on
-	// its form rather than the read view.
 	let active = $state<Model | null>(null);
 	let modalOpen = $state(false);
 	let editing = $state(false);
@@ -91,15 +79,11 @@
 	let working = $state(false);
 	let notice = $state('');
 
-	// deleting holds the row a confirm dialog is open for. The removal itself
-	// is one API write; the dialog only restates what it will do.
 	let deleteTarget = $state<Model | null>(null);
 	let deleteOpen = $state(false);
 	let deleteBusy = $state(false);
 	let deleteFailed = $state('');
 
-	// cloning holds the row a dialog is open for, so a dialog never renders
-	// without the model it acts on.
 	let cloning = $state<Model | null>(null);
 
 	function openModel(model: Model) {
@@ -119,8 +103,6 @@
 	const cloneIds = $derived(
 		models.filter((model) => model.provider_id === providerId).map((model) => model.model_id)
 	);
-	// providerModelIDs names every model of the connection this table shows,
-	// which is what a connection-wide context window is written on.
 	const providerModelIDs = $derived([
 		...new Set(
 			models.filter((model) => model.provider_id === providerId).map((model) => model.model_id)
@@ -133,8 +115,6 @@
 	);
 
 	const connectionBulk = $derived(providerId !== '' && providerModelIDs.length > 0);
-	// The context-window and capability bulk menus stay off; the on/off menu is
-	// gated on the enable/disable handlers being wired (a connection tab) below.
 	const showBulkActions = false;
 	const capabilityBulk = [
 		{ field: 'tools', labelKey: 'ui.pages.providersPage.modelsTable.columnTools', icon: 'wrench' },
@@ -478,8 +458,6 @@
 				{providerId}
 				onadded={(model) => {
 					adding = false;
-					// A row is named by its provider and its model, so the added
-					// one opens rather than leaving the list behind it.
 					openModel(model);
 					notice = $t('ui.pages.providersPage.models.addModelDone', {
 						values: { id: model.model_id }

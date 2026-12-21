@@ -9,11 +9,6 @@
 	import { CLIENT_OPTIONS, setupSnippet, type DataPlaneURLs } from '$lib/client-setup';
 	import type { IssuedAccessKey } from '$lib/types';
 
-	// KeyRevealModal shows a key once, the moment it exists: after a create,
-	// or after a rotation minted a new one. Closing it drops the token from
-	// the page's memory, and the Done control asks before it lets a key leave
-	// the screen uncopied.
-
 	interface Props {
 		open?: boolean;
 		issued: IssuedAccessKey | null;
@@ -26,8 +21,6 @@
 
 	let copied = $state(false);
 	let doneOpen = $state(false);
-	// The snippet tab starts on the client the key was minted for, and only
-	// moves when an operator picks the other one.
 	let chosenTab = $state<'codex' | 'env' | null>(null);
 	const setupTab = $derived(chosenTab ?? (issuedFor === 'codex' ? 'codex' : 'env'));
 
@@ -84,8 +77,6 @@
 	{/snippet}
 	{#if issued}
 		<div class="flex flex-col gap-4">
-			<!-- The one-time notice is a banner, not a stripe: a full tinted
-			     border, a tinted fill and a leading icon tile. -->
 			<div class="flex items-start gap-3 rounded-card bg-warn/10 shadow-float-1 px-4 py-3">
 				<span
 					class="flex size-[30px] shrink-0 items-center justify-center rounded-panel bg-warn/15 text-warn"

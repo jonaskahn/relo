@@ -157,7 +157,6 @@ func TestDecodeFailsClosed(t *testing.T) {
 		if _, err := writer.Write([]byte("partial")); err != nil {
 			t.Fatalf("write gzip: %v", err)
 		}
-		// No Close: the checksum and the trailer are missing.
 		response := &http.Response{
 			Header: http.Header{"Content-Encoding": {"gzip"}},
 			Body:   io.NopCloser(bytes.NewReader(compressed.Bytes()[:compressed.Len()/2])),

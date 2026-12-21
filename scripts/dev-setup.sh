@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Writes the development state directory once, with its own console port and
-# no login-item registration, so a run started from an editor never collides
-# with the daemon on ~/.relo. An existing configuration is left alone: a
-# developer's edits outrank this script.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

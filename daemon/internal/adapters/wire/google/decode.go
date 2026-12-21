@@ -144,9 +144,6 @@ func (d *streamDecoder) Finish() ([]inference.Event, error) {
 		return nil, nil
 	}
 	d.terminated = true
-	// A stream that never said how it ended is refused before its id is
-	// filed, so a dropped connection is retried rather than remembered as
-	// the execution the next turn follows.
 	truncated := d.truncatedEvents()
 	d.rememberExecution()
 	events := append(textEvent(d.plan.flush()), d.usageEvents()...)
@@ -226,8 +223,6 @@ func (d *streamDecoder) candidateEvents(source *candidate) []inference.Event {
 		d.carried = rememberSignatures(d.replay, source.Content.Parts, d.carried)
 		events = d.partEvents(source.Content.Parts)
 	}
-	// A usage-only frame carries no finish reason of its own; only a frame
-	// that names one moves the stream's end.
 	if source.FinishReason != "" {
 		d.finishReason = source.FinishReason
 	}

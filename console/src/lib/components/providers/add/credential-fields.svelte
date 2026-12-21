@@ -33,9 +33,6 @@
 		oncredential({ ...draft.credential, ...change });
 	}
 
-	// A connection that publishes no model list of its own gets every id from
-	// the operator, so the flow asks for them here. Adding a key to a provider
-	// that already exists keeps the roster it holds.
 	const manualModels = $derived(
 		kind !== 'azure' && draft.path !== 'addKey' && declaresNoList(draft, template)
 	);

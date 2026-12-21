@@ -123,7 +123,6 @@ func TestPatchModelContextWindowSetsAndClearsOneField(t *testing.T) {
 	if patched.ContextSource != "override" {
 		t.Fatalf("context source = %q, want the override", patched.ContextSource)
 	}
-	// The rest of the layer the operator set stays put.
 	if patched.Name != "Model 1" || patched.Category != "chat" {
 		t.Fatalf("model = %+v, want the other override fields untouched", patched)
 	}

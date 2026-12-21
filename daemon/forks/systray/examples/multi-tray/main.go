@@ -17,15 +17,12 @@ import (
 )
 
 func main() {
-	// First tray: red icon.
 	iconRed := generateCircleIcon(22, color.RGBA{R: 220, G: 40, B: 40, A: 255})
-	// Second tray: blue icon.
 	iconBlue := generateCircleIcon(22, color.RGBA{R: 40, G: 80, B: 220, A: 255})
 
 	tray1 := systray.New()
 	tray2 := systray.New()
 
-	// Menu for tray 1.
 	menu1 := systray.NewMenu()
 	menu1.Add("Red: Say Hello", func() {
 		fmt.Printf("[Tray %d] Hello from RED tray!\n", tray1.ID())
@@ -41,7 +38,6 @@ func main() {
 		os.Exit(0)
 	})
 
-	// Menu for tray 2.
 	menu2 := systray.NewMenu()
 	menu2.Add("Blue: Say Hello", func() {
 		fmt.Printf("[Tray %d] Hello from BLUE tray!\n", tray2.ID())
@@ -69,7 +65,6 @@ func main() {
 	fmt.Println("Right-click either tray icon for its menu.")
 	fmt.Println("Select 'Quit All' from either menu to exit.")
 
-	// Only one Run() call is needed; the message loop serves all tray icons.
 	if err := tray1.Run(); err != nil {
 		fmt.Println("Run error:", err)
 	}

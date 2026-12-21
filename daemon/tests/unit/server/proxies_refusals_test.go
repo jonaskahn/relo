@@ -181,7 +181,6 @@ func TestProxyListReportsACoolingProxy(t *testing.T) {
 		t.Fatalf("listed = %+v, want one cooling row naming its end", listed)
 	}
 
-	// A proxy whose check fails reports the state the test found.
 	detached := h.newServerWithOptions(h.cfg, nil, func(options *server.Options) {
 		options.Proxies = h.failingPool()
 	})

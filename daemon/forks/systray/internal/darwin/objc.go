@@ -61,8 +61,8 @@ type objcRuntime struct {
 	objectSetClass        unsafe.Pointer
 
 	// Reusable call interfaces
-	cifVoidPtr  *types.CallInterface // Returns pointer, 2 args (self, _cmd)
-	cifSelector *types.CallInterface // Returns pointer, 1 arg (const char*)
+	cifVoidPtr  *types.CallInterface
+	cifSelector *types.CallInterface
 }
 
 // rt is the global Objective-C runtime state.
@@ -91,27 +91,23 @@ func initRuntime() error {
 func loadRuntime() error {
 	var err error
 
-	// Load libobjc.A.dylib
 	rt.libobjc, err = ffi.LoadLibrary("/usr/lib/libobjc.A.dylib")
 	if err != nil {
 		return errors.Join(ErrLibraryNotLoaded, err)
 	}
 
-	// Load Foundation framework
 	rt.foundation, err = ffi.LoadLibrary(
 		"/System/Library/Frameworks/Foundation.framework/Foundation")
 	if err != nil {
 		return errors.Join(ErrLibraryNotLoaded, err)
 	}
 
-	// Load AppKit framework
 	rt.appKit, err = ffi.LoadLibrary(
 		"/System/Library/Frameworks/AppKit.framework/AppKit")
 	if err != nil {
 		return errors.Join(ErrLibraryNotLoaded, err)
 	}
 
-	// Resolve symbols
 	rt.objcGetClass, err = ffi.GetSymbol(rt.libobjc, "objc_getClass")
 	if err != nil {
 		return errors.Join(ErrSymbolNotFound, err)
@@ -147,31 +143,27 @@ func loadRuntime() error {
 		return errors.Join(ErrSymbolNotFound, err)
 	}
 
-	// Prepare reusable call interfaces.
-
-	// CIF for generic pointer-returning calls: (self, _cmd) -> pointer
 	rt.cifVoidPtr = &types.CallInterface{}
 	err = ffi.PrepareCallInterface(
 		rt.cifVoidPtr,
 		types.DefaultCall,
 		types.PointerTypeDescriptor,
 		[]*types.TypeDescriptor{
-			types.PointerTypeDescriptor, // self (ID)
-			types.PointerTypeDescriptor, // _cmd (SEL)
+			types.PointerTypeDescriptor,
+			types.PointerTypeDescriptor,
 		},
 	)
 	if err != nil {
 		return err
 	}
 
-	// CIF for sel_registerName: (const char*) -> SEL
 	rt.cifSelector = &types.CallInterface{}
 	err = ffi.PrepareCallInterface(
 		rt.cifSelector,
 		types.DefaultCall,
 		types.PointerTypeDescriptor,
 		[]*types.TypeDescriptor{
-			types.PointerTypeDescriptor, // name
+			types.PointerTypeDescriptor,
 		},
 	)
 	if err != nil {
@@ -306,10 +298,9 @@ func msgSend(self ID, sel SEL, args ...uintptr) ID {
 		return 0
 	}
 
-	// Build argument type list: self, _cmd, then user args
 	argTypes := make([]*types.TypeDescriptor, 2+len(args))
-	argTypes[0] = types.PointerTypeDescriptor // self
-	argTypes[1] = types.PointerTypeDescriptor // _cmd
+	argTypes[0] = types.PointerTypeDescriptor
+	argTypes[1] = types.PointerTypeDescriptor
 	for i := range args {
 		argTypes[2+i] = types.PointerTypeDescriptor
 	}
@@ -325,7 +316,6 @@ func msgSend(self ID, sel SEL, args ...uintptr) ID {
 		return 0
 	}
 
-	// Build argument values: self, sel, then user args (heap-backed).
 	argVals := make([]uintptr, 2+len(args))
 	argVals[0] = uintptr(self)
 	argVals[1] = uintptr(sel)
@@ -380,9 +370,9 @@ func (id ID) SendSize(sel SEL, size NSSize) ID {
 	}
 
 	argTypes := []*types.TypeDescriptor{
-		types.PointerTypeDescriptor, // self
-		types.PointerTypeDescriptor, // _cmd
-		nsSizeType,                  // size
+		types.PointerTypeDescriptor,
+		types.PointerTypeDescriptor,
+		nsSizeType,
 	}
 
 	cif := &types.CallInterface{}
@@ -437,9 +427,9 @@ func (id ID) SendDouble(sel SEL, arg float64) ID {
 	}
 
 	argTypes := []*types.TypeDescriptor{
-		types.PointerTypeDescriptor, // self
-		types.PointerTypeDescriptor, // _cmd
-		types.DoubleTypeDescriptor,  // arg
+		types.PointerTypeDescriptor,
+		types.PointerTypeDescriptor,
+		types.DoubleTypeDescriptor,
 	}
 
 	cif := &types.CallInterface{}
@@ -494,11 +484,11 @@ func MsgSend3Ptr(id ID, sel SEL, arg0, arg1, arg2 uintptr) ID {
 	if err := ffi.PrepareCallInterface(cif, types.DefaultCall,
 		types.PointerTypeDescriptor,
 		[]*types.TypeDescriptor{
-			types.PointerTypeDescriptor, // self
-			types.PointerTypeDescriptor, // _cmd
-			types.PointerTypeDescriptor, // arg0
-			types.PointerTypeDescriptor, // arg1
-			types.PointerTypeDescriptor, // arg2
+			types.PointerTypeDescriptor,
+			types.PointerTypeDescriptor,
+			types.PointerTypeDescriptor,
+			types.PointerTypeDescriptor,
+			types.PointerTypeDescriptor,
 		},
 	); err != nil {
 		return 0
@@ -739,10 +729,6 @@ func NewNSString(s string) ID {
 		return 0
 	}
 
-	// A raw uintptr argument is invisible to the collector, so the buffer
-	// must be pinned across the call: without KeepAlive the GC may reclaim
-	// it mid-flight and initWithUTF8String: reads freed memory, returning
-	// nil for a string that was never nil.
 	cstr := append([]byte(s), 0)
 	nsstr = nsstr.SendPtr(selInitWithUTF8String, uintptr(unsafe.Pointer(&cstr[0])))
 	runtime.KeepAlive(cstr)
@@ -805,27 +791,20 @@ func PostAppDefinedEvent(app ID) {
 		"otherEventWithType:location:modifierFlags:timestamp:windowNumber:context:subtype:data1:data2:")
 	selPost := RegisterSelector("postEvent:atStart:")
 
-	// NSEventTypeApplicationDefined = 15. otherEventWithType: rejects types
-	// outside its "weird" set (NSInternalInconsistencyException otherwise).
 	const nsEventTypeApplicationDefined = 15
 
-	// +[NSEvent otherEventWithType:...] — argument types match the Apple
-	// header (and gogpu's createApplicationDefinedEvent reference): type and
-	// modifierFlags are NSUInteger (uint64), windowNumber/data1/data2 are
-	// NSInteger (int64), subtype is short (int16), and location is an NSPoint
-	// (16-byte HFA of two doubles — same layout as NSSize, see nsSizeType).
 	argTypes := []*types.TypeDescriptor{
-		types.PointerTypeDescriptor, // self (NSEvent class)
-		types.PointerTypeDescriptor, // _cmd (SEL)
-		types.UInt64TypeDescriptor,  // type (NSUInteger)
-		nsSizeType,                  // location (NSPoint)
-		types.UInt64TypeDescriptor,  // modifierFlags (NSUInteger)
-		types.DoubleTypeDescriptor,  // timestamp (NSTimeInterval)
-		types.SInt64TypeDescriptor,  // windowNumber (NSInteger)
-		types.PointerTypeDescriptor, // context (NSGraphicsContext*)
-		types.SInt16TypeDescriptor,  // subtype (short)
-		types.SInt64TypeDescriptor,  // data1 (NSInteger)
-		types.SInt64TypeDescriptor,  // data2 (NSInteger)
+		types.PointerTypeDescriptor,
+		types.PointerTypeDescriptor,
+		types.UInt64TypeDescriptor,
+		nsSizeType,
+		types.UInt64TypeDescriptor,
+		types.DoubleTypeDescriptor,
+		types.SInt64TypeDescriptor,
+		types.PointerTypeDescriptor,
+		types.SInt16TypeDescriptor,
+		types.SInt64TypeDescriptor,
+		types.SInt64TypeDescriptor,
 	}
 
 	cif := &types.CallInterface{}
@@ -869,8 +848,5 @@ func PostAppDefinedEvent(app ID) {
 		return
 	}
 
-	// [app postEvent:event atStart:YES] — atStart:YES puts the wake event at
-	// the head of the event queue so the loop stops immediately (gogpu
-	// reference pattern).
 	msgSend(app, selPost, ev, 1)
 }

@@ -211,19 +211,11 @@ func (s *Server) StartLogin(ctx context.Context, providerID, label string) (stri
 		return "", ErrNoLoginFlow
 	}
 	flow := providerID
-	// A provider that registered its redirect address with its vendor hands
-	// the browser to one fixed port, and a listener already on it fails every
-	// later login. The conflict is answered before a browser opens, so the
-	// operator can clear the way instead of a failure after the fact.
 	if conflict := s.portConflict(flow); conflict != nil {
 		return "", conflict
 	}
 	providerID = s.providerIDForFlow(flow)
 	if _, err := catalogAPI.Provider(ctx, providerID); err != nil {
-		// A connection that is not there yet is created by the login itself,
-		// once it has a credential to store: a browser that is opened and then
-		// abandoned then leaves no empty connection behind. Starting one has to
-		// refuse an unknown flow up front, before a browser opens on nothing.
 		if _, found := s.templateByFlow(flow); !found {
 			return "", fmt.Errorf("%s: %w", flow, ErrNoLoginFlow)
 		}
@@ -294,9 +286,6 @@ func (s *Server) runLogin(parent context.Context, catalogAPI *appcatalog.Service
 		s.failLogin(operation, request, err)
 		return
 	}
-	// The login wrote a credential, so the connection it belongs to is created
-	// now, in the same step: nothing a browser leaves half-finished survives as
-	// an empty connection.
 	if _, err := catalogAPI.EnsureProvider(ctx, request.ProviderID, true); err != nil {
 		s.failLogin(operation, request, err)
 		return

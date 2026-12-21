@@ -17,8 +17,6 @@ import (
 func TestModelListingNamesEveryEntryForAnAgent(t *testing.T) {
 	harness := newHarness(t)
 	saveComboRoute(t, harness)
-	// One connection-wide write is how an operator sizes every model at once,
-	// and it is what the listing has to report.
 	bulk := harness.management(http.MethodPost, "/api/v1/connections/openai/models/context", adminToken,
 		strings.NewReader(`{"model_ids":["gpt-4o"],"context_window":1000000}`))
 	if bulk.Code != http.StatusOK {
@@ -26,9 +24,6 @@ func TestModelListingNamesEveryEntryForAnAgent(t *testing.T) {
 	}
 
 	openAI := listOpenAIModels(t, harness, dataPlaneToken)
-	// The connection is not the Claude.ai sign-in, so a million-token model
-	// is published once, under the 1M suffix alone, rather than beside a
-	// base-rate twin that would misreport it.
 	if openAI["relo-openai-gpt-4o-1m"] != "GPT-4o (1M) on OpenAI" ||
 		openAI["reloc-combo-1m"] != "Combo (1M) on Relo" {
 		t.Fatalf("listing = %v, want the model and route names under the suffix alone", openAI)
@@ -41,8 +36,6 @@ func TestModelListingNamesEveryEntryForAnAgent(t *testing.T) {
 			t.Fatalf("listing = %v, want no long-context marker on the OpenAI surface", openAI)
 		}
 	}
-	// The OpenAI model list is open: a missing header and a bearer that is
-	// not a Relo key read the same catalog as a live key.
 	for _, token := range []string{"", "not-a-key"} {
 		got := listOpenAIModels(t, harness, token)
 		if len(got) != len(openAI) {
@@ -59,9 +52,6 @@ func TestModelListingNamesEveryEntryForAnAgent(t *testing.T) {
 	}
 
 	messages := listAnthropicModels(t, harness)
-	// The entry is a million tokens on its own connection without the beta
-	// twin, so it keeps the suffixed name: the marker is its entry, not a
-	// second row beside a base one.
 	if messages["claude-relo-openai--gpt-4o[1m]"] != "GPT-4o (1M) on OpenAI" {
 		t.Fatalf("listing = %v, want the 1M model under its suffixed name", messages)
 	}
@@ -71,7 +61,6 @@ func TestModelListingNamesEveryEntryForAnAgent(t *testing.T) {
 	if _, glued := messages["claude-relo-openai-gpt-4o[1m]"]; glued {
 		t.Fatalf("listing = %v, want the model id after the separator", messages)
 	}
-	// The route above the same member reads the same way.
 	if messages["claude-reloc-combo[1m]"] != "Combo (1M) on Relo" {
 		t.Fatalf("listing = %v, want the 1M route under its suffixed name", messages)
 	}

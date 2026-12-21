@@ -38,16 +38,10 @@ func (e *Executor) runBidirectional(ctx context.Context, att attempt, started ti
 			fmt.Errorf("%w: no bidirectional run", ErrCodecStreamless))
 	}
 	run := &bidirectionalRun{attempt: att, started: started, collector: newUsageCollector()}
-	// The duplex codec builds its own request, so the exchange is captured
-	// here rather than by the dispatcher: without it the traffic log is
-	// blind to every Cursor turn.
 	att.capture.Request = captureCursorExchange(att.exchange)
 	if att.exchange.Request.Stream {
 		prepareStream(att.writer)
 		run.tracker = &streamWriter{ResponseWriter: att.writer}
-		// The 200 is already on the wire, so no other member can answer this
-		// request and a held rate limit would leave the client an empty
-		// stream. The refusal is written where the client is reading.
 		run.attempt.exchange.HoldRateLimit = false
 	}
 	events, err := e.converse(ctx, att, codec, run.emit)
@@ -119,18 +113,11 @@ func (e *Executor) failBidirectional(run *bidirectionalRun, events []inference.E
 	cause := fmt.Errorf("%w: %v", ErrUpstreamFailed, runErr)
 	code := "upstream_unavailable"
 	if errors.Is(runErr, wire.ErrUnsupportedFeature) || errors.Is(runErr, wire.ErrInvalidRequest) {
-		// A refusal the codec decided before dispatch is the caller's to fix,
-		// not a network fault: wrapping it as an upstream failure misnames a
-		// local verdict and sends the caller looking at the wrong end.
 		cause = runErr
 		code = "bad_request"
 	}
 	result, err := e.fail(att, status, code, cause)
 	result.RefreshSettled = att.state.refreshSettled
-	// The request is sound; the conversation it was replayed into is not. The
-	// next request rebuilds on a fresh wire id, which is the resume Phase 4
-	// describes; retrying this one would spend the walk's account allowance on
-	// a conversation that only the next request can leave.
 	result.RotateWire = rotate
 	return result, err
 }
@@ -143,7 +130,6 @@ func failStartedStream(result Result, inbound wire.InboundCodec, tracker *stream
 		return result, fmt.Errorf("%w: %v", ErrRelayFailed, tracker.writeErr)
 	}
 	if errors.Is(runErr, context.Canceled) {
-		// The caller went away: there is no stream left to close.
 		result.Status = StatusClientAborted
 		return result, runErr
 	}

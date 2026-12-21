@@ -70,9 +70,6 @@ func (s *Server) freeCallbackPort(ctx context.Context, port int) error {
 	if !found {
 		return nil
 	}
-	// This daemon listening on the port is a login already in flight, not a
-	// stale listener, so ending it would fail the login the operator is
-	// watching rather than clear the way for a new one.
 	if owner.PID == os.Getpid() {
 		return fmt.Errorf("port %d is held by this daemon: %w", port, ErrCallbackPortBusy)
 	}

@@ -2,8 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { coalesceReload } from './refresh';
 
-// The scheduler must be judged against real timing, so the tests drive the
-// clock themselves and hold a reload open to watch the overlap rules.
 beforeEach(() => {
 	vi.useFakeTimers();
 });
@@ -60,7 +58,6 @@ describe('coalesceReload', () => {
 		gate.resolve();
 		await vi.runAllTimersAsync();
 
-		// Two announcements during one run collapse into a single trailing run.
 		expect(reload).toHaveBeenCalledTimes(2);
 	});
 

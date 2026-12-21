@@ -21,8 +21,6 @@ func TestStatus(t *testing.T) {
 	store := platform.NewQuotaStore(harness.db)
 	snapshot := activity.Snapshot{
 		CredentialID: account.ID, Window: "5h", UsedPercent: 40,
-		// A stored window keeps its reset moment in Unix seconds, the way every
-		// prober reports it, and the console reads milliseconds.
 		ResetAt: 1_800_000_000, Source: "probe", UpdatedAt: harness.clock.Now(),
 	}
 	if err := store.UpsertSnapshots(ctx, []activity.Snapshot{snapshot}); err != nil {

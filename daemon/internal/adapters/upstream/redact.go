@@ -7,14 +7,6 @@ import (
 	"strings"
 )
 
-// A capture is read, copied, and shared, so a key that reaches one is a key
-// that leaks. Redaction happens on the copy a capture keeps and never on the
-// message a provider or an agent sees: what the traffic carried is unchanged,
-// and only the log is quieter.
-//
-// The console masks the same names in the same way, which is what covers a row
-// an older daemon already stored.
-
 const maskedSecret = "••••"
 
 var sensitiveHeaderNames = map[string]bool{

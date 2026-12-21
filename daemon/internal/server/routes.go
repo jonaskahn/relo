@@ -48,8 +48,6 @@ func dataPlaneProtocols() []dataPlaneProtocol {
 	return []dataPlaneProtocol{
 		{id: inference.ProtocolOpenAI, surfaces: []inferenceSurface{chatCompletionsSurface(), responsesSurface()}},
 		{id: inference.ProtocolAnthropic, surfaces: []inferenceSurface{messagesSurface()}},
-		// The Gemini prefix is reserved: the codec that would answer it exists,
-		// the inbound surface that would drive it does not yet.
 		{id: inference.ProtocolGemini},
 	}
 }
@@ -78,8 +76,6 @@ func (s *Server) servedProtocols() []servedProtocol {
 // surfaces left are claimed here so a stale client is told where they are.
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
-	// The health probe is served above the guard, in the open: it answers a
-	// supervisor rather than an operator, and it reports nothing but liveness.
 	mux.HandleFunc("GET "+healthPath, s.handleHealthz)
 	mux.HandleFunc("GET "+faviconPath, serveFavicon)
 	mux.Handle("/", s.managementHandler())
@@ -101,8 +97,6 @@ func (s *Server) DataPlaneHandler(protocol string) (http.Handler, bool) {
 func (s *Server) dataPlaneHandler(served dataPlaneProtocol) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET "+healthPath, s.handleHealthz)
-	// The browser asks every address it opens for the mark, carrying no client
-	// key, so the icon is served above the guard on this port too.
 	mux.HandleFunc("GET "+faviconPath, serveFavicon)
 	guard := s.apiKeyGuard
 	if served.id == inference.ProtocolAnthropic {
@@ -133,8 +127,6 @@ func (s *Server) dataPlaneRoutes(served dataPlaneProtocol) *http.ServeMux {
 		mux.HandleFunc("POST "+surface.path, s.handleInference(surface))
 	}
 	if served.id == inference.ProtocolAnthropic {
-		// A Messages client asks what its prompt costs before sending it, and
-		// the count belongs to the protocol that reads the body.
 		mux.HandleFunc("POST "+countTokensPath, s.handleCountTokens)
 	}
 	mux.HandleFunc("GET "+modelsPath, s.handleListModels(served.id))
@@ -159,8 +151,6 @@ func (s *Server) dataPlaneBaseURL(path string) (string, bool) {
 	if !found {
 		return "", false
 	}
-	// A named protocol always owns a surface, and every surfaced protocol
-	// has a data plane prefix, so the prefix lookup cannot miss.
 	return "http://" + s.opts.Config.Server.Addr() + inference.DataPlanePath(protocol), true
 }
 
@@ -173,9 +163,6 @@ func inferencePathProtocol(path string) (string, bool) {
 			}
 		}
 	}
-	// The model listing is shared by every protocol; a client that asked the
-	// management listener for it is sent to the OpenAI-compatible port, which
-	// is where the clients that look it up point.
 	if trimmed == modelsPath {
 		return inference.ProtocolOpenAI, true
 	}

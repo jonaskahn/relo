@@ -14,10 +14,6 @@
 	import ProviderErrorReport from '$lib/components/logs/provider-error-report.svelte';
 	import type { Model, UsageAttemptRow, UsageCapture, UsageLogRow } from '$lib/types';
 
-	// RequestDetailModal is one request, in full: its identity, what it cost,
-	// and what crossed the wire. It opens on the row the operator chose and
-	// reads everything beside the row itself.
-
 	interface Props {
 		row: UsageLogRow | null;
 		rows?: UsageLogRow[];
@@ -69,9 +65,6 @@
 		}
 	}
 
-	// The three reads the detail needs are independent, so they start
-	// together. A row that closes or changes cancels them: a late answer
-	// would otherwise land on the next row.
 	$effect(() => {
 		const open = row;
 		attempts = [];
@@ -141,9 +134,6 @@
 			<ProviderErrorReport {row} />
 		{/if}
 		{#if traced && row}
-			<!-- The traffic log holds this request whole, so the Chat tester can
-			     send the same conversation again through Relo. Nothing is sent
-			     until the operator presses Send on that page. -->
 			<Button
 				variant="outline"
 				size="sm"

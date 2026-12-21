@@ -182,10 +182,6 @@ func (d *streamDecoder) finishEvents(reason string) []inference.Event {
 	if reason != finishError {
 		return nil
 	}
-	// Some gateways end an empty stream in-band with finish_reason "error"
-	// while keeping HTTP 200, which must surface as an upstream failure
-	// rather than a clean stop so the relay fails over instead of logging
-	// a successful empty turn.
 	d.failure = &inference.ErrorInfo{Code: upstreamErrorCode, Message: `upstream reported finish_reason "error"`, Status: http.StatusBadGateway}
 	return []inference.Event{{Kind: inference.EventError, Error: d.failure}}
 }
@@ -265,8 +261,6 @@ func (d *streamDecoder) consumeTemplateBody(delta string, events []inference.Eve
 // trailing partial tag for the next delta.
 func (d *streamDecoder) flushPlain(delta string, events []inference.Event) []inference.Event {
 	hold := partialPrefix(delta, templateCallOpen)
-	// A connection known to render calls as text treats a bare function tag as
-	// the leak set's own: the call never arrived, so the turn has to fail over.
 	if d.templateMarker(delta) {
 		d.leakedToolCall = true
 	}

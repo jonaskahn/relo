@@ -2,10 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { providerLogoPaths } from './provider-logo-paths';
 
-// The geometry is generated from @lobehub/icons by scripts/extract-lobehub-icons.mjs.
-// These are the invariants a bad regeneration would break, and the ones the
-// universe chart relies on to scale a mark without parsing the viewBox back.
-
 describe('provider logo paths', () => {
 	it('draws every mark from at least one path', () => {
 		const entries = Object.entries(providerLogoPaths);
@@ -28,10 +24,6 @@ describe('provider logo paths', () => {
 		}
 	});
 
-	// One mark ships a 64-unit viewBox rather than the set's 24, and the
-	// generator kept the source height beside it. Nothing reads the height —
-	// the chart scales off the width — so this records the mismatch instead of
-	// leaving it for a reader to find.
 	it('keeps the declared height to the viewBox everywhere but the mark that ships scaled', () => {
 		const disagreeing = Object.entries(providerLogoPaths)
 			.filter(([, logo]) => Number(logo.viewBox.split(' ')[3]) !== logo.height)

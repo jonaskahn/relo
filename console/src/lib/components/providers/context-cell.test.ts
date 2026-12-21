@@ -8,13 +8,7 @@ import type { Model } from '$lib/types';
 
 import ContextPicker from './context-picker.svelte';
 
-// The Context cell is a fixed-size readout with a one-character notice, so a
-// long custom size cannot widen the column and a value above the model's own
-// maximum input is marked rather than hidden.
-
 beforeAll(() => {
-	// The app's own initI18n touches the document, which a server render has
-	// none of; the catalog is what the rendered titles read.
 	addMessages('en', en);
 	init({ fallbackLocale: 'en', initialLocale: 'en' });
 });

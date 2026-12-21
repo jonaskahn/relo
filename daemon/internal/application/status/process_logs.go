@@ -430,8 +430,6 @@ func readAfterLines(file *os.File, size int64, parsed parsedDaemonQuery, query D
 	if _, err := file.ReadAt(window, start); err != nil {
 		return DaemonPage{}, err
 	}
-	// The window opens before After so a line torn by the previous read is
-	// whole here; only lines ending past After are new.
 	kept, offsets, _ := splitData(window, start, start > 0, !endsNewline(window, true))
 	lines := collectAfterLines(kept, offsets, parsed, query)
 	if len(lines) > parsed.limit {

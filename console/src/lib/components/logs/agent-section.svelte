@@ -11,10 +11,6 @@
 	import { buildRequestQuery, computeRequestKpis, type RequestFilters } from '$lib/process-logs';
 	import type { UsageLogRow } from '$lib/types';
 
-	// AgentSection is the request log agents write to. The page owns the
-	// toolbar, so status, search and the live switch arrive from it. The
-	// section mounts only while it shows, so a visit back reads fresh.
-
 	interface Props {
 		status: RequestFilters['status'];
 		query?: string;
@@ -65,8 +61,6 @@
 	async function load(reset = true) {
 		if (!reset && (loadingMore || !nextCursor)) return;
 		if (reset) {
-			// Rows already on screen stay put while a filter reload runs, so
-			// the list animates instead of blanking.
 			loading = logs.length === 0;
 			nextCursor = '';
 		} else {
@@ -80,7 +74,6 @@
 			if (reset) {
 				logs = data.items;
 			} else {
-				// A cursor boundary must not render one request twice.
 				const known = new Set(logs.map((row) => row.ID));
 				logs = [...logs, ...data.items.filter((row) => !known.has(row.ID))];
 			}
@@ -104,9 +97,6 @@
 			const data = await api<{ items: UsageLogRow[]; next_cursor?: string }>(
 				'/activity/requests?' + buildRequestQuery(filters, '')
 			);
-			// Newcomers are the rows newer than anything already shown; the
-			// paging cursor stays where the last page left it, so scrolling on
-			// keeps reading the tail rather than re-reading the newcomers.
 			const known = new Set(logs.map((row) => row.ID));
 			logs = [...data.items.filter((row) => !known.has(row.ID)), ...logs];
 		} catch (error) {
@@ -118,14 +108,8 @@
 		await load(true);
 	});
 
-	// A filter the page changed re-reads from the start. The mount read above
-	// covers the first run, so it is skipped here. The flag is deliberately
-	// not reactive: it must not trigger the effect it guards.
 	let firstFilterRun = true;
 	$effect(() => {
-		// The first run returns before load(), so it must still read the
-		// filters: an effect subscribes only to what a run reads, and a run
-		// that reads nothing never re-runs.
 		buildRequestQuery(filters);
 		if (firstFilterRun) {
 			firstFilterRun = false;
@@ -134,14 +118,10 @@
 		void load(true);
 	});
 
-	// The live tail reloads on the event stream; a burst of announcements
-	// reloads once rather than once per relayed request. The pause control
-	// stops the subscription without closing the page.
 	const reloadLogs = coalesceReload(() => refresh(), 250);
 
 	$effect(() => {
 		if (!live) return;
-		// A visit back to the request log catches up before it listens.
 		reloadLogs.schedule();
 		return subscribe('logs', () => reloadLogs.schedule());
 	});

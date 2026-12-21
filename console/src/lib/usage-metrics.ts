@@ -1,8 +1,3 @@
-// The metric catalog of the usage overview: which cards an operator may
-// show, what each one is counted in, and how it is rendered from a usage
-// read. The daemon validates the same identifiers in config.toml, so the two
-// lists have to stay in step.
-
 import { formatCost, formatDuration, formatTokens } from './format';
 import type { UsageTotals } from './usage-filters';
 import type { UsageRollupRow } from './types';
@@ -12,14 +7,10 @@ import type { UsageRollupRow } from './types';
 export interface MetricValue {
 	id: string;
 	value: string;
-	// exact is the precise figure the compact value rounds, which the card
-	// carries as its accessible label and its tooltip.
 	exact: string;
 	unitKey: string;
 	noteKey: string;
 	noteValues: Record<string, string>;
-	// danger marks a card about something going wrong, so the number itself
-	// carries the emphasis rather than the accent color.
 	danger: boolean;
 }
 

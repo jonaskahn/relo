@@ -52,7 +52,6 @@ func TestUpdateAdminAllowExternalKeepsTheRestOfTheFile(t *testing.T) {
 		t.Fatalf("allow_external appears %d times, want once:\n%s", count, text)
 	}
 
-	// A second update rewrites the key rather than adding another.
 	if err := config.UpdateAdminAllowExternal(path, false); err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +87,6 @@ func TestUpdateAdminAllowExternalRefusesAnUnreachableConsole(t *testing.T) {
 		t.Fatalf("a refused update changed the file:\n%s", content)
 	}
 
-	// With the sign-in on, the same bind may keep external access off.
 	source = "[server]\nbind = \"0.0.0.0\"\n\n[admin]\nlogin = true\nallow_external = true\n"
 	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 		t.Fatal(err)

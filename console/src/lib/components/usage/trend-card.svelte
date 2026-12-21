@@ -30,8 +30,6 @@
 
 	const values = $derived(days.map((row) => ({ key: row.Key, value: metricValueOf(row, metric) })));
 	const max = $derived(Math.max(1, ...values.map((entry) => entry.value)));
-	// The readout answers the bar under the pointer, and states the range's own
-	// figure when nothing is being pointed at.
 	const readout = $derived.by(() => {
 		const hovered = values.find((entry) => entry.key === hoveredKey);
 		if (hovered) return shortDay(hovered.key) + ' · ' + formatChartValue(hovered.value, metric);

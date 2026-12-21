@@ -454,8 +454,6 @@ func (s *Service) walBytes() int64 {
 func toQuotaWindows(item appaccount.Account, rows []activity.Snapshot, now time.Time) []QuotaWindow {
 	windows := make([]QuotaWindow, 0, len(rows))
 	for _, row := range rows {
-		// A window whose period has ended holds a share of a period that is
-		// over. It reports nothing used until the provider reads it again.
 		rolled := row.Rolled(now)
 		used := row.UsedPercent
 		if rolled {

@@ -90,7 +90,6 @@ describe('the sentences behind the readings', () => {
 		expect(refusalDetailKey('relative_path')).toBe('ui.pages.integrationsPage.relativePath');
 		expect(refusalDetailKey('foreign_key')).toBe('ui.pages.integrationsPage.foreignKey');
 		expect(refusalDetailKey('unrecognised')).toBe('ui.pages.integrationsPage.unrecognised');
-		// No refusal has no sentence to name.
 		expect(refusalDetailKey('')).toBe('');
 	});
 
@@ -188,7 +187,6 @@ describe('the agent card coverage and controls', () => {
 
 	it('gives a coding agent its own mark, not its vendor mark', () => {
 		expect(logoIdOf(agentOf({ client: 'codex' }))).toBe('codex');
-		// Claude Desktop has no mark of its own and wears Anthropic's.
 		expect(logoIdOf(agentOf({ client: 'claude-desktop' }))).toBe('anthropic');
 		expect(logoIdOf(agentOf({ client: 'unknown-client' }))).toBe('unknown-client');
 	});
@@ -224,11 +222,8 @@ describe('the agent roster', () => {
 	it('holds a stable order, so a re-sync never reorders a card being read', () => {
 		const codex = agentOf({ id: 'codex', client: 'codex' });
 		const cursor = agentOf({ id: 'cursor', client: 'cursor' });
-		// Claude Code sorts before Codex, and the id breaks a tie between two
-		// clients the catalogue names identically.
 		const claude = agentOf({ id: 'claude-code', client: 'claude-code' });
 		const shared = agentOf({ id: 'shared-2', client: 'shared' });
-		// The labels sort as Claude Code, Codex, Cursor, Shared.
 		const order = byLabel([cursor, codex, shared, claude]).map((agent) => agent.id);
 		expect(order).toEqual(['claude-code', 'codex', 'cursor', 'shared-2']);
 		expect(byLabel([codex, claude, cursor, shared]).map((agent) => agent.id)).toEqual(order);

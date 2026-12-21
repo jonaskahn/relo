@@ -14,9 +14,6 @@
 
 	let { scope = 'deployment', deployments, problem = '', onchange }: Props = $props();
 
-	// The same editor types the deployment names Azure serves and the model ids
-	// of a connection that publishes no list of its own, so its copy follows
-	// what it holds.
 	const KEYS = {
 		deployment: {
 			title: 'ui.pages.providersPage.add.deployments',

@@ -202,14 +202,11 @@ func TestToolCallUpdateCarriesTheArguments(t *testing.T) {
 // the client.
 func TestNativeHandoffAnswersTheWaitingVariant(t *testing.T) {
 	cases := []struct {
-		name    string
-		variant int
-		args    []byte
-		result  int
-		inner   int
-		// textField is where the variant carries its message: the shell and
-		// grep variants hold it in the reason, the path variants beside the
-		// path.
+		name      string
+		variant   int
+		args      []byte
+		result    int
+		inner     int
 		textField int
 	}{
 		{name: "shell", variant: execShell, args: argsFrame(map[int]string{shellCommand: "ls"}, nil), result: resultShell, inner: rejectedNoShell, textField: 3},
@@ -275,8 +272,6 @@ func TestParseNativeToolCallRefusesWhatItCannotRead(t *testing.T) {
 		}
 	})
 
-	// A read update names its own argument message, whose offset and limit
-	// are numbered differently from the execution channel's read.
 	t.Run("a read update carries its own offset and limit", func(t *testing.T) {
 		var call adapterscursor.Writer
 		call.String(callIDField, "call-1")

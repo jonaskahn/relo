@@ -1,10 +1,3 @@
-// Reads the daemon binary out of a release tarball. Prereleases publish one
-// versioned archive per platform instead of the raw binary the stable
-// releases carry, so the installer falls back to this when the manifest
-// lists no raw binary.
-//
-// Pure node:zlib plus a minimal tar walk, no dependency and no system tar,
-// so the postinstall behaves the same on every host the package supports.
 import { gunzipSync } from 'node:zlib';
 
 function text(bytes) {

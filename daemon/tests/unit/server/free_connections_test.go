@@ -28,7 +28,6 @@ func TestFreeConnectionsSettingAndProbeGuard(t *testing.T) {
 		}
 		read := h.management(http.MethodGet, "/api/v1/settings", adminToken, nil)
 
-		// The wire uses snake_case, independently of Go field spelling.
 		var object map[string]json.RawMessage
 		if err := json.Unmarshal(read.Body.Bytes(), &object); err != nil {
 			t.Fatal(err)

@@ -125,8 +125,6 @@ func TestSupervisorFollowsAnotherRun(t *testing.T) {
 
 func TestSupervisorReportsAFailedStart(t *testing.T) {
 	home := testkit.TempHome(t)
-	// A port outside the valid range fails validation before anything binds,
-	// which is the shape of a start an operator has to fix.
 	writeBrokenPortConfig(t, home)
 	logger, _ := testkit.TestLogger(t)
 	supervisor := platform.NewSupervisor(platform.SupervisorOptions{

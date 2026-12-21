@@ -42,8 +42,6 @@ func loadUI(home, language string) (ui, error) {
 func preflight(args []string) (home, language string) {
 	flags := pflag.NewFlagSet("relo", pflag.ContinueOnError)
 	flags.ParseErrorsAllowlist.UnknownFlags = true
-	// The real parse owns every message this run prints, so this pass
-	// stays silent about a command line it only reads two flags from.
 	flags.SetOutput(io.Discard)
 	flags.Usage = func() {}
 	flags.StringVar(&home, homeFlag, "", "")

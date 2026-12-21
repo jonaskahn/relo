@@ -1,7 +1,3 @@
-// Personal Claude Code choices: which model it opens on, and the effort and
-// auto-compact window saved for that model. The settings file stays the source
-// of truth; this only shapes what the manage modal sends and shows.
-
 import type { ClaudeModelChoice, ClaudeModelConfigUpdate } from './types';
 
 export const CLAUDE_COMPACT_MIN = 100_000;
@@ -9,8 +5,6 @@ export const CLAUDE_COMPACT_MAX = 1_000_000;
 
 const contextSuffix = '[1m]';
 
-// Aliases Claude Code documents for CLAUDE_CODE_SUBAGENT_MODEL. default is not
-// an alias, and inherit belongs to an agent definition, which still wins.
 export const claudeSubagentAliases = [
 	{ value: 'best', label: 'ui.pages.integrationsPage.modelPreferencesSubagentBest' },
 	{ value: 'fable', label: 'ui.pages.integrationsPage.modelPreferencesSubagentFable' },

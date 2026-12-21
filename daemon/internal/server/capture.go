@@ -75,8 +75,6 @@ func (s *Server) recordCaptures(ctx context.Context, eventID int64, outcome *req
 }
 
 func (s *Server) appendAnswerCapture(captures []activity.CaptureWrite, outcome *requestOutcome) []activity.CaptureWrite {
-	// The answer belongs beside the request it answers, so a request whose
-	// bytes Relo could not decode still has both halves.
 	if outcome.answer != nil {
 		if message, ok := outcome.answer.captured(); ok {
 			captures = append(captures, s.captureRow(nil, activity.CaptureAgentResponse, message))
@@ -100,9 +98,6 @@ func (s *Server) appendAttemptCaptures(captures []activity.CaptureWrite, ordinal
 }
 
 func (s *Server) captureRow(ordinal *int, kind string, message *CapturedMessage) activity.CaptureWrite {
-	// The traffic log raises the capture bound, so a body kept whole for the
-	// file on disk is cut back to the state cap here: the database keeps the
-	// head and tail, which is enough to debug both ends of a large exchange.
 	kept, truncated := s.clampCapture(kind, message.Body)
 	return activity.CaptureWrite{
 		Ordinal: ordinal, Kind: kind, Method: message.Method, URL: message.URL,

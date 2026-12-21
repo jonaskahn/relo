@@ -31,8 +31,6 @@ func TestAccountModelsAndIntegrationUpgrade(t *testing.T) {
 		"version INTEGER NOT NULL PRIMARY KEY, applied_at INTEGER NOT NULL, checksum TEXT NOT NULL) STRICT"); err != nil {
 		t.Fatalf("create the migration table: %v", err)
 	}
-	// The database an operator already has: everything up to the Codex
-	// dialect, which is where this build's new migrations begin.
 	for _, migration := range migrations[:5] {
 		if err := sqlite.ApplyMigration(db, migration); err != nil {
 			t.Fatalf("ApplyMigration(%d) error = %v", migration.Version, err)
@@ -66,7 +64,6 @@ func TestAccountModelsAndIntegrationUpgrade(t *testing.T) {
 		t.Fatalf("Migrate() error = %v", err)
 	}
 
-	// Everything the operator already had is still there.
 	if _, err := sqlite.NewCatalogRepo(db).GetProvider(ctx, "openai"); err != nil {
 		t.Fatalf("the provider did not survive: %v", err)
 	}
@@ -90,7 +87,6 @@ func TestAccountModelsAndIntegrationUpgrade(t *testing.T) {
 		t.Fatalf("keys = %+v error = %v, want the operator's own key left unowned", keys, err)
 	}
 
-	// The new shapes work on that same database.
 	repo := sqlite.NewCredentialModelRepo(db)
 	if err := repo.SetRoster(ctx, "cred-1", "listing", []string{"gpt-5.5"}, 2); err != nil {
 		t.Fatalf("SetRoster() error = %v", err)

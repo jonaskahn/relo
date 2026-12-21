@@ -13,8 +13,6 @@
 	// way it was left; the page owns the toggle and binds open.
 	interface Props {
 		storageKey: string;
-		// columns is how many fields share a row on a wide screen, chosen per
-		// page so its fields fill their rows without a lone one.
 		columns?: 3 | 4;
 		children: Snippet;
 		open?: boolean;
@@ -25,8 +23,6 @@
 	const panelId = $derived(filterPanelId(storageKey));
 	let reducedMotion = $state(false);
 
-	// A page's toggle writes this itself when it flips open, so the panel only
-	// has to read the settled state once.
 	onMount(() => {
 		open = readPanelOpen(browserStorage(), storageKey);
 		const media = window.matchMedia('(prefers-reduced-motion: reduce)');

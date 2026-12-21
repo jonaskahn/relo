@@ -17,8 +17,6 @@
 
 	let { agent }: Props = $props();
 
-	// The same reasons the card reports, shown with their full sentences and, for
-	// a file fact, the whole path the card truncates.
 	const reasons = $derived(
 		reasonLines(agent).map((line) => ({ ...line, copy: $t(line.key, { values: line.values }) }))
 	);
@@ -56,9 +54,6 @@
 		}
 	}
 
-	// steps are what an operator does by hand for a client Relo does not
-	// configure. A client that publishes none falls back to the two facts that
-	// decide whether it works: the address and the key.
 	const steps = $derived.by(() => {
 		const listed = (agent.steps ?? []).filter((step) => step !== '');
 		if (listed.length > 0) return listed;
@@ -142,8 +137,6 @@
 	</div>
 {/if}
 
-<!-- The plan Relo would write, shown before anything changes so the operator can
-     read the edit and the reason a write would be refused. -->
 {#if !agent.enabled && preview.length > 0}
 	<div class="space-y-2">
 		<h3 class="text-sm font-semibold">{$t('ui.pages.integrationsPage.previewTitle')}</h3>

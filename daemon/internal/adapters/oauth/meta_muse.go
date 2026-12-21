@@ -124,8 +124,6 @@ func (f *metaMuseFlow) applyKey(response tokenResponse, credential *OAuthCredent
 		return err
 	}
 	key := strings.TrimSpace(payload.APIKey)
-	// An inactive subscription is still added so the account shows up; Meta
-	// sends no key then, so the account token stands in until it is renewed.
 	if key == "" && payload.Inactive() {
 		key = credential.RefreshToken
 	}

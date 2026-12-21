@@ -28,7 +28,6 @@
 	const desktop = $derived(agent.id === 'claude-desktop');
 	const stored = $derived(agent.enabled && agent.mode === 'proxy' ? 'proxy' : 'env');
 	const proxyState = $derived(agent.proxy_state ?? '');
-	// The warning reads while proxy is chosen but not yet the stored mode.
 	const warn = $derived(mode === 'proxy' && stored !== 'proxy');
 	const dirty = $derived(agent.enabled && mode !== stored);
 

@@ -1,8 +1,3 @@
-// The chat tester answers a turn frame by frame when the conversation asks it
-// to: one frame per piece of the reply, and one frame at the end carrying the
-// answer the turn is settled with. This module reads that wire, apart from the
-// page, so the parsing holds under a test.
-
 import type { ChatTesterAnswer } from './types';
 
 /** One frame of a streamed tester answer: text the provider wrote, or the answer that closed the

@@ -24,8 +24,6 @@
 	let token = $state('');
 	let failure = $state('');
 	let submitting = $state(false);
-	// Every moment below is gated on this one read, so a visitor who asked for
-	// reduced motion gets the page without its movement.
 	const durations = $derived({ step: prefersReducedMotion() ? 0 : 180 });
 
 	async function signIn(event: SubmitEvent) {
@@ -35,9 +33,6 @@
 		try {
 			await api('/auth/login', { method: 'POST', body: JSON.stringify({ admin_token: token }) });
 			const returnTo = page.url.searchParams.get('return_to');
-			// The session is a cookie the root layout reads once, on mount. A
-			// client-side navigation would leave that layout holding its old
-			// answer, so the console is loaded afresh instead.
 			window.location.href = returnTo && returnTo.startsWith('/') ? returnTo : '/';
 		} catch (error) {
 			failure = error instanceof ApiError ? error.message : $t('ui.login.failure');
@@ -72,9 +67,6 @@
 							required
 						/>
 					</Field>
-					<!-- A refusal rises into the space above the button rather than
-					     appearing in it, so the failure is read before the control
-					     that produced it. -->
 					{#if failure}
 						<p
 							class="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"

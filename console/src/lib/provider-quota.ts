@@ -1,7 +1,3 @@
-// The quota footer of a connection card reads the stored windows of that
-// connection's accounts: which accounts it has, which windows each one
-// reported, and which of them fit on the card.
-
 import type { Account, Provider, QuotaDisplay, QuotaWindow } from './types';
 
 /** Lists the two ways a quota chart may read, in the order the settings control shows them. */

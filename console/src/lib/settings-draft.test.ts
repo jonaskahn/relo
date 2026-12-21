@@ -13,7 +13,6 @@ describe('cloneDraft', () => {
 	});
 
 	it('copies values out of a state proxy', () => {
-		// Svelte 5 state is a proxy; structuredClone would refuse it.
 		const proxy = new Proxy(
 			{ hide: false, window: true, presence: true },
 			{

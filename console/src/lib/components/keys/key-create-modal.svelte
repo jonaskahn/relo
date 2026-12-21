@@ -13,11 +13,6 @@
 	import { CLIENT_OPTIONS } from '$lib/client-setup';
 	import type { IssuedAccessKey } from '$lib/types';
 
-	// KeyCreateModal mints a client key. The client card decides the kind, so
-	// the form stays one choice away from the key the operator wants. The key
-	// itself is never shown here: the flow hands it to the reveal surface the
-	// moment it exists.
-
 	interface Props {
 		open?: boolean;
 		oncreated: (issued: IssuedAccessKey, clientId: string) => void;

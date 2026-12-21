@@ -28,8 +28,6 @@ func TestOpenCodeFreePathUpgradeRenamesOnlyTheShippedDefault(t *testing.T) {
 		"version INTEGER NOT NULL PRIMARY KEY, applied_at INTEGER NOT NULL, checksum TEXT NOT NULL) STRICT"); err != nil {
 		t.Fatalf("create the migration table: %v", err)
 	}
-	// Everything before the path rename, which is where this migration begins.
-	// Later migrations are unrelated and must not become the one under test.
 	const pathRename = 34
 	var rename *sqlite.Migration
 	for i := range migrations {

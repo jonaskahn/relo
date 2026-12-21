@@ -57,8 +57,6 @@
 		};
 	});
 
-	// The tone is the lane's own: a keyless pool reads as the good news it is, a
-	// plan as the product it was bought as, and a key as the neutral default.
 	const tone = $derived(
 		free
 			? 'bg-ok/10 text-ok'

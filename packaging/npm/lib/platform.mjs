@@ -1,7 +1,3 @@
-// Maps the host onto a release asset name. The assets are the ones
-// make build-all writes, so this translates Node's platform and arch into the
-// Go names the release job already publishes rather than keeping a second
-// table of its own.
 import { arch, platform } from 'node:os';
 
 const GOOS = { darwin: 'darwin', linux: 'linux', win32: 'windows' };

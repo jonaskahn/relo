@@ -8,11 +8,6 @@ import (
 	"github.com/jonaskahn/relo/internal/inference"
 )
 
-// The endpoint reads the system prompt, not only the headers, and refuses a
-// turn whose prompt claims another vendor's agent. Each of these is a client
-// identity that a coding agent stamps on the prompt it sends, and each one
-// earned a 429 that reads as a spent quota before it was rewritten.
-
 // identitySystem returns the system instruction an encoded turn carries.
 func identitySystem(t *testing.T, messages []inference.Message) string {
 	t.Helper()

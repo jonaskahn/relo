@@ -9,11 +9,6 @@
 	import { isRequestOrigin, isRequestStatus, type RequestFilters } from '$lib/process-logs';
 	import type { AccessKey, Provider } from '$lib/types';
 
-	// RequestFilterPanel is the fields grid behind the request log's filter
-	// toggle: which provider, which class of answer, whose traffic, and which
-	// agent sent it. The page owns the toggle, so which way the panel stands
-	// arrives bound and only the fields render here.
-
 	interface Props {
 		filters: RequestFilters;
 		onfilters: (patch: Partial<RequestFilters>) => void;
@@ -24,8 +19,6 @@
 
 	let { filters, onfilters, providers, keys, open = $bindable(false) }: Props = $props();
 
-	// The coding clients a key can be issued for, which is what a log row is
-	// filtered by. The shared and free-text rows name no client of their own.
 	const clientOptions = CLIENT_OPTIONS.filter(
 		(option) => option.kind === 'agent' && option.id !== 'other'
 	);

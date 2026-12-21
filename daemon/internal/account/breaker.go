@@ -163,8 +163,6 @@ func (b *Breaker) RecordFailure(status int, retryAfter time.Duration) Credential
 	b.failures++
 	wait := b.nextBackoffLocked(retryAfter)
 	if wait <= 0 {
-		// The step keeps no wait: the credential stays in rotation, and the
-		// failure still counts toward the next step.
 		b.state = BreakerClosed
 		b.backoff = 0
 		b.until = time.Time{}
@@ -262,10 +260,6 @@ func (b *Breaker) Snapshot() BreakerSnapshot {
 func (b *Breaker) settle() {
 	now := b.clock.Now()
 	if b.state == BreakerHalfOpen && b.trialOut && now.Sub(b.trialAt) >= b.trialIdle() {
-		// The trial was handed out and never answered. Waiting on a report
-		// that will not come holds the credential out of rotation for good, so
-		// the trial is taken back and the credential walks one wait of its
-		// ladder again.
 		b.state = BreakerOpen
 		b.until = now.Add(b.backoff)
 		b.trialOut = false

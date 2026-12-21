@@ -1,7 +1,3 @@
-// How a connection is sold, decided once. A plan bills a fixed fee, so its
-// traffic is plan usage and never pay-as-you-go spend; the chip, the spend
-// board, the usage report, and the tray's rows all read this one rule.
-
 import { isFreeConnection } from './provider-free';
 
 /** The identifier families a plan is sold under. models.dev lists a plan

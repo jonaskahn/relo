@@ -36,8 +36,6 @@ func (m platformManager) Enable(exe string) error {
 		return fmt.Errorf("open the Run registry key: %w", err)
 	}
 	defer func() { _ = key.Close() }()
-	// %q would double the backslashes of the path, and Executable reads the
-	// path back to notice a renamed binary.
 	command := fmt.Sprintf(`"%s" %s %s %s`, exe, daemonGroup, daemonStartCommand, daemonSilentFlag)
 	if err := key.SetStringValue(valueName, command); err != nil {
 		return fmt.Errorf("write the Run registry value: %w", err)

@@ -196,9 +196,6 @@ func (p *Proxy) serveConn(conn net.Conn) {
 		_ = conn.Close()
 	}()
 	_ = conn.SetDeadline(time.Now().Add(handshakeTimeout))
-	// The CONNECT request is read through a buffered reader, which may already
-	// hold the first bytes of the stream that follows. Those bytes belong to
-	// the tunnel, so the connection handed on reads them back first.
 	buffered := bufio.NewReader(conn)
 	request, err := http.ReadRequest(buffered)
 	if err != nil {
@@ -206,9 +203,6 @@ func (p *Proxy) serveConn(conn net.Conn) {
 	}
 	conn = &bufferedConn{Conn: conn, reader: buffered}
 	if request.Method != http.MethodConnect {
-		// A client pointed its proxy variable at an https origin still sends
-		// CONNECT for every request. A plain request is not a shape this pair
-		// serves, and answering it would pretend the network was reachable.
 		writeProxyStatus(conn, http.StatusMethodNotAllowed)
 		return
 	}
@@ -285,9 +279,6 @@ func (p *Proxy) terminate(conn net.Conn) {
 		Handler:           http.HandlerFunc(p.handle),
 		ReadHeaderTimeout: handshakeTimeout,
 	}
-	// The server handshakes a *tls.Conn a second time when it is handed one
-	// directly, so the tunnel hands over an opaque wrapper: the handshake
-	// above is the only one.
 	_ = server.Serve(newTunnelListener(tlsConn))
 }
 

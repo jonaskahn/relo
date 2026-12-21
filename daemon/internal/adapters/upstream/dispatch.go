@@ -246,10 +246,6 @@ func (e *Executor) clientFor(ex *Exchange) *http.Client {
 // writing anything, so the caller keeps its choice of what the client sees.
 func (e *Executor) Execute(ctx context.Context, ex Exchange, w http.ResponseWriter) (Result, error) {
 	started := time.Now()
-	// A bidirectional codec converses over one duplex stream instead of
-	// sending one request, so it encodes nothing up front and runs before
-	// the dispatch passes. What it sent is still captured, or the traffic
-	// log would be blind to every stream the provider serves.
 	if _, ok := ex.Codec.(wire.BidirectionalCodec); ok {
 		st := &dispatchState{capture: &Capture{}}
 		att := attempt{writer: w, exchange: ex, started: started, capture: st.capture, state: st}
@@ -258,10 +254,6 @@ func (e *Executor) Execute(ctx context.Context, ex Exchange, w http.ResponseWrit
 		result.RefreshSettled = st.refreshSettled
 		return result, err
 	}
-	// A client that asked for one complete answer still gets one: when the
-	// upstream only speaks streams, the request goes out as a stream on a copy
-	// and the answer is reassembled. The canonical request is shared between
-	// candidates, so it is never mutated.
 	request, aggregate := aggregatedUpstreamRequest(ex)
 	if binder, ok := ex.Codec.(wire.RequestBinder); ok {
 		ex.Codec = binder.Bind(request, ex.Options)
@@ -365,8 +357,6 @@ func (e *Executor) sendDispatchRequest(ctx context.Context, pass dispatchPass, o
 			fmt.Errorf("%w: no response headers within %s", ErrUpstreamFailed, ex.CallWait))
 		return false, true, result, err
 	}
-	// The body owns the call context from here: closing it, whichever
-	// path closes it, releases the request the way its cancel would.
 	response.Body = newIdleBody(ctx, response.Body, ex.CallWait, clock.release)
 	pass.state.response = response
 	return e.settleDispatchPass(ctx, pass, num)

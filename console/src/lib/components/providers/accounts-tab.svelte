@@ -31,8 +31,6 @@
 		accounts: Account[];
 		loading?: boolean;
 		failed?: string;
-		// windows is a reading the caller already holds. The tab shows it until
-		// the next probe or live response replaces it.
 		windows?: QuotaWindow[];
 		quotaRevision?: number;
 		onreload: () => void | Promise<void>;
@@ -76,8 +74,6 @@
 		}
 	}
 	let notice = $state('');
-	// editing is the account whose name is open, and draft is what the field holds
-	// until Enter writes it or Escape throws it away.
 	let editing = $state('');
 	let draft = $state('');
 	let removing = $state<Account | null>(null);
@@ -85,30 +81,20 @@
 	let removeFailed = $state('');
 	let removeOpen = $state(false);
 	let quotas = $state<QuotaWindow[]>(untrack(() => windows));
-	// signingIn is the account whose sign-in panel is open. One card signs in
-	// at a time, and cancel returns that card to the button.
 	let signingIn = $state('');
 	let unsubscribe: (() => void) | null = null;
-	// Every live response can announce a fresh reading, so the windows reload
-	// once per burst rather than once per announcement.
 	const reloadQuotas = coalesceReload(() => loadQuotas());
-	// A rename fades the card's chrome out. Nothing slides, so the card keeps
-	// its height. Reduced motion drops the fade as well.
 	const reducedMotion = $derived(
 		typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 	);
 	const swap = $derived({ duration: reducedMotion ? 0 : 120 });
 
-	// What the rename field sits over stays in layout and blurs behind it, so
-	// the card keeps its height.
 	const fadeAway = (id: string) =>
 		'transition-[filter,opacity] duration-150 motion-reduce:transition-none ' +
 		(editing === id ? 'pointer-events-none opacity-50 blur-[3px] select-none' : '');
 
 	const needsCredential = $derived(provider.auth !== 'none');
 
-	// The daemon names the flows a provider signs in with; a provider stored
-	// without methods falls back to the flows it was saved with.
 	const providerMethods = $derived<LoginMethod[]>(
 		provider.login_methods && provider.login_methods.length > 0
 			? provider.login_methods
@@ -122,8 +108,6 @@
 		gcp_service_account: 'ui.pages.providersPage.accounts.kindGCP'
 	};
 
-	// The quota of one account is whatever the daemon has stored for its
-	// credential, which a probe or a live response wrote.
 	const windowsOf = $derived.by(() => {
 		const byCredential = new Map<string, QuotaWindow[]>();
 		for (const window of quotas) {
@@ -165,9 +149,6 @@
 		reloadQuotas.cancel();
 	});
 
-	// The quota belongs to the connection on screen, so a switch to another
-	// connection reads again: the windows that were open are not an answer
-	// about this one's accounts.
 	$effect(() => {
 		void provider.id;
 		void quotaRevision;
@@ -178,10 +159,7 @@
 		try {
 			const data = await api<{ items: QuotaWindow[] }>('/activity/quota');
 			quotas = (data.items ?? []).filter((window) => window.connection_id === provider.id);
-		} catch {
-			// The quota is a report about an account, so a read that fails
-			// leaves the account itself untouched.
-		}
+		} catch {}
 	}
 
 	// A new account usually reaches more models than the connection served
@@ -192,10 +170,7 @@
 			await api('/connections/' + encodeURIComponent(provider.id) + '/models/refresh', {
 				method: 'POST'
 			});
-		} catch {
-			// The account is stored either way, so a listing that failed is
-			// reported by the connection's own status rather than here.
-		}
+		} catch {}
 		onreload();
 		await loadQuotas();
 		onquotas?.();
@@ -407,8 +382,6 @@
 							</div>
 						{/if}
 						{#if editing === account.id}
-							<!-- The field covers the whole header, so it gets the room the
-							     badges and the secret line leave without moving the card. -->
 							<div
 								class="absolute inset-x-6 inset-y-0 z-10 flex"
 								transition:scale={{ start: 0.96, duration: reducedMotion ? 0 : 150 }}
@@ -508,9 +481,6 @@
 								</QuotaMeterRows>
 							{/if}
 						</div>
-						<!-- What changes the account sits on the left: its name, its
-						     context, then whether it serves. Removing it stands alone
-						     on the right. -->
 						<div class="relative border-t border-border pt-3">
 							<div
 								class="flex items-center gap-1 transition-opacity duration-150 motion-reduce:transition-none {editing ===

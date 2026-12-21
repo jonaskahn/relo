@@ -842,8 +842,6 @@ func (s *Service) sendIntegrationTurn(ctx context.Context, target integrationTar
 
 func describeChatAnswer(agent Agent, response *http.Response, payload []byte, model string, started time.Time) IntegrationChat {
 	answer := IntegrationChat{Status: response.StatusCode, Model: model, DurationMs: time.Since(started).Milliseconds()}
-	// The advisory notes a served turn accepted travel on the answer, so the
-	// tester shows what a real client would have seen.
 	answer.Warnings = integrationWarnings(response.Header)
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
 		answer.Error = integrationRefusal(payload, response.Status)
@@ -1074,9 +1072,6 @@ func (s *Service) describeAgents(ctx context.Context, manager *Manager, agents [
 		}
 		views = append(views, view)
 	}
-	// The console renders what the roster gives it, so one agent that cannot be
-	// read carries its failure instead of taking the others with it. Nothing
-	// readable means the read itself is broken, which stays an error.
 	if readable == 0 && firstErr != nil {
 		return nil, firstErr
 	}
@@ -1088,8 +1083,6 @@ func failedIntegrationView(s *Service, agent Agent, cause error) IntegrationView
 		ID: agent.ID, Client: agent.Client, Summary: agent.Summary,
 		Protocol: agent.Protocol, BaseURL: s.paths.BaseURL(agent.Protocol),
 		ManagesFiles: agent.ManagesFiles, EnvKey: agent.EnvKey,
-		// An entry that cannot be read stays set up and failed: a card offering a
-		// set-up would mint a new key over the one the daemon may already hold.
 		Enabled: true, State: StateError, LastError: cause.Error(),
 		Files: []FileView{}, Steps: s.integrationSteps(agent, nil),
 	}
@@ -1524,8 +1517,6 @@ func (s *Service) claudePickerModels() []ModelRef {
 func claudeModelRefs(snap *catalog.Snapshot, model catalog.Model) []ModelRef {
 	ref := claudeNamedRef(snap, model)
 	ref.Connection = connectionLabel(snap, model.ProviderID)
-	// The picker id is an alias; the behavior mapping needs the model the
-	// connection actually serves, which a clone's local name does not name.
 	ref.Upstream = model.UpstreamID
 	if strings.TrimSpace(ref.Upstream) == "" {
 		ref.Upstream = model.ID
@@ -1536,14 +1527,9 @@ func claudeModelRefs(snap *catalog.Snapshot, model catalog.Model) []ModelRef {
 			ref.ID = catalog.AnthropicModelAlias(model.ProviderID, model.ID, ref.ContextWindow)
 			return []ModelRef{ref}
 		}
-		// The marker names the long-context beta variant of a 200K model, so it is
-		// spelled only on the entry published as that variant. With no twin there is
-		// nothing to select, and a model the provider already named kimi-k3[1M]
-		// keeps that name rather than gaining a second marker.
 		ref.ID = catalog.AnthropicModelAlias(model.ProviderID, model.ID, nil)
 		return []ModelRef{ref}
 	}
-	// A paired Claude model is published once, as its 1M entry alone.
 	ref.ID = catalog.AnthropicModelAlias(model.ProviderID, model.ID, ref.ContextWindow)
 	return []ModelRef{ref}
 }
@@ -1565,7 +1551,6 @@ func claudeRouteRefs(snap *catalog.Snapshot, group catalog.Group) []ModelRef {
 		}
 		return []ModelRef{ref}
 	}
-	// A paired route is published once, as its 1M entry alone.
 	ref.ID = catalog.AnthropicClientID(ref.ID, ref.ContextWindow)
 	return []ModelRef{ref}
 }
@@ -1596,7 +1581,6 @@ func appendModelRefVariants(models []ModelRef, ref ModelRef, enabled bool) []Mod
 	if !paired {
 		return append(models, ref)
 	}
-	// A paired entry is published once, as its 1M entry alone.
 	ref.ID = catalog.MillionAlias(ref.ID)
 	return append(models, ref)
 }
@@ -1734,9 +1718,6 @@ func modelRef(model catalog.Model) ModelRef {
 		ref.Vision = new(*model.SupportsVision)
 	}
 	if model.ReasoningEfforts != nil {
-		// Keep an explicitly empty ladder distinct from an unstated one, so a
-		// client can project a toggle-only model instead of offering the
-		// shared effort list.
 		ref.ReasoningEfforts = append([]string{}, model.ReasoningEfforts...)
 	}
 	if model.ReasoningToggleKnown {

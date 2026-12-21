@@ -1,10 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// The console's state is one holder the whole shell reads, and the appearance
-// it saves is shared with every other console through the daemon's config. What
-// is under test is that a failed write puts back only what it owns, and that an
-// answer which arrives after a later choice is dropped rather than applied.
-
 const mocks = vi.hoisted(() => {
 	const store = new Map<string, string>();
 	const element = {
@@ -74,12 +69,10 @@ describe('console state', () => {
 		);
 		const first = consoleState.setTheme('light');
 		const second = consoleState.setTheme('dark');
-		// The queue reaches the daemon a microtask after the choice is made.
 		await Promise.resolve();
 		fail(new Error('offline'));
 		await Promise.all([first, second]);
 
-		// The failed write no longer owns the choice, so it puts nothing back.
 		expect(consoleState.settings.theme).toBe('dark');
 	});
 

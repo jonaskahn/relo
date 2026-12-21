@@ -14,8 +14,6 @@
 		loading: boolean;
 		pending: Snippet;
 		children: Snippet;
-		// delta is the change against the window before this one, as a signed
-		// percentage. A tile without one shows no change at all.
 		delta?: number | null;
 	}
 

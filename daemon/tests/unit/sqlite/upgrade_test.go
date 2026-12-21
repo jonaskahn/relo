@@ -26,8 +26,6 @@ func TestQuotaUpgrade(t *testing.T) {
 	if len(migrations) < 2 {
 		t.Fatalf("migrations = %d, want the baseline and the quota upgrade", len(migrations))
 	}
-	// Apply the baseline alone, which is what a database written by an
-	// earlier build looks like.
 	if _, err := db.SQL().Exec(`CREATE TABLE schema_migrations (
 		version    INTEGER NOT NULL PRIMARY KEY,
 		applied_at INTEGER NOT NULL,
@@ -202,8 +200,6 @@ func TestProviderModelsFormatUpgrade(t *testing.T) {
 			t.Fatalf("%s holds %d rows after the upgrade, want the seeded one", table, counts[table])
 		}
 	}
-	// The row the console could not write before is storable now, and the
-	// vocabulary is still closed to everything else.
 	repo := sqlite.NewCatalogRepo(db)
 	if err := repo.SaveProvider(ctx, sqlite.ProviderRow{
 		ID: "openai-codex", TemplateID: "openai-codex", Origin: "signin", Label: "ChatGPT (Codex sign-in)",

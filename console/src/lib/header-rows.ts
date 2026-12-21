@@ -1,7 +1,3 @@
-// The headers editor holds one editable pair per row. The id names the row rather than the
-// header: an operator can retype a row while it sits in the list, and a removal has to take the
-// row they pointed at rather than whatever moved into its place.
-
 /** One editable header pair as the editor holds it. */
 export interface HeaderRow {
 	id: number;

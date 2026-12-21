@@ -10,8 +10,6 @@ import {
 import { EMPTY_TOTALS, type UsageTotals } from './usage-filters';
 import type { UsageRollupRow } from './types';
 
-// One read with a figure in every field, so a metric that reads a total is
-// exercised with something to state rather than with the empty default.
 const BUSY: UsageTotals = {
 	requests: 200,
 	errors: 5,
@@ -57,8 +55,6 @@ describe('metricValue', () => {
 			const value = metricValue(id, BUSY);
 			expect(value, id + ' rendered nothing').not.toBeNull();
 			expect(value?.id).toBe(id);
-			// Every card states a figure: a metric that drew nothing would be a
-			// card with no number on it.
 			expect(value?.value, id + ' drew no figure').not.toBe('');
 			expect(value?.exact, id + ' has no exact figure').not.toBe('');
 		}
@@ -85,7 +81,6 @@ describe('metricValue', () => {
 	});
 
 	it('states a rate to one decimal place and a dash without a whole', () => {
-		// 195 of 200 succeeded, and 5 of 200 errored.
 		expect(metricValue('success_rate', BUSY)?.value).toBe('97.5%');
 		expect(metricValue('error_rate', BUSY)?.value).toBe('2.5%');
 
@@ -99,7 +94,6 @@ describe('metricValue', () => {
 		expect(metricValue('duration_avg', BUSY)?.noteKey).toBe('noteSlowest');
 		expect(metricValue('duration_max', BUSY)?.noteValues.value).not.toBe('—');
 
-		// No requests means there is nothing to average.
 		expect(metricValue('attempts', EMPTY_TOTALS)?.noteValues.value).toBe('—');
 		expect(metricValue('tokens_per_request', EMPTY_TOTALS)?.value).toBe('—');
 		expect(metricValue('duration_max', EMPTY_TOTALS)?.value).toBe('—');
@@ -116,7 +110,6 @@ describe('metricValue', () => {
 		expect(metricValue('priced_requests', BUSY)?.value).toBe('180');
 		expect(metricValue('unpriced_requests', BUSY)?.value).toBe('20');
 		expect(metricValue('spend', BUSY)?.noteValues.value).toBe('20');
-		// A per-request figure is only meaningful over the priced requests.
 		expect(metricValue('spend_per_request', EMPTY_TOTALS)?.value).toBe('—');
 	});
 
@@ -128,8 +121,6 @@ describe('metricValue', () => {
 	});
 
 	it('never states a negative figure', () => {
-		// A read that reported more errors than requests is a broken read, not
-		// a negative count of successes.
 		const inconsistent = { ...BUSY, requests: 3, errors: 10 };
 		expect(metricValue('successes', inconsistent)?.value).toBe('0');
 		expect(

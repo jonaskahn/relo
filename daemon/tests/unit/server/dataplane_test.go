@@ -58,9 +58,6 @@ func TestDataPlaneListeners(t *testing.T) {
 				_ = response.Body.Close()
 				continue
 			}
-			// The stub console answers every GET with a page, so an icon that
-			// is really the icon is what proves the default is served here
-			// rather than the console falling through to it.
 			icon, err := io.ReadAll(response.Body)
 			if err != nil {
 				t.Errorf("%s favicon.ico: read the icon: %v", address, err)

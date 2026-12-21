@@ -11,11 +11,6 @@ import (
 	appintegration "github.com/jonaskahn/relo/internal/application/integration"
 )
 
-// Cowork routing hands the connections Claude Desktop's Cowork virtual machine
-// makes for api.anthropic.com to Relo's intercept, through the picker's egress
-// proxy. It is its own switch, off by default, because it makes Relo terminate
-// TLS for the vendor API, which the picker alone never does.
-
 func (p *DesktopPicker) coworkMarkerPath() string { return filepath.Join(p.stateDir(), "cowork") }
 
 func (p *DesktopPicker) coworkEnabled() bool {

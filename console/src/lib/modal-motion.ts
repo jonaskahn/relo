@@ -46,8 +46,6 @@ function onClick(event: MouseEvent) {
 }
 
 function onKeyDown() {
-	// Keyboard shortcuts do not have a trigger position. Clear a recent
-	// pointer so they use the modal's centred fallback instead.
 	lastOrigin = null;
 }
 
@@ -91,7 +89,6 @@ export function modalMotionMode(width: number, reducedMotion: boolean): ModalMot
 }
 
 function drawerOut(t: number): number {
-	// cubic-bezier(0.32, 0.72, 0, 1), solved for y at the supplied x.
 	let parameter = t;
 	for (let index = 0; index < 6; index += 1) {
 		const inverse = 1 - parameter;

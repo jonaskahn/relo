@@ -29,14 +29,10 @@ func TestPlanConnectionsAreNotSpend(t *testing.T) {
 		{"a coding-plan models.dev id", sqlite.ProviderRow{ModelsDevProviderID: "zai-coding-plan"}, true},
 		{"a step-plan id", sqlite.ProviderRow{ID: "stepfun-step-plan"}, true},
 		{"a coding host", sqlite.ProviderRow{BaseURL: "https://coding-intl.dashscope.aliyuncs.com/v1"}, true},
-		// The curated templates are sold as subscriptions with nothing in their
-		// identifier or host saying so, which is what planTemplates is for.
 		{"the OpenDesign plan template", sqlite.ProviderRow{TemplateID: "open-design"}, true},
 		{"the OpenCode Go plan template", sqlite.ProviderRow{TemplateID: "opencode-go"}, true},
 		{"a sign-in account", sqlite.ProviderRow{Origin: "signin"}, true},
 		{"an OpenAI key", sqlite.ProviderRow{TemplateID: "openai", BaseURL: "https://api.openai.com/v1"}, false},
-		// The pay-as-you-go twin of a Coding Plan stays metered: same vendor,
-		// different product and host.
 		{"the Alibaba pay-as-you-go template", sqlite.ProviderRow{TemplateID: "alibaba", BaseURL: "https://dashscope.aliyuncs.com/compatible-mode/v1"}, false},
 	}
 	for _, tt := range tests {

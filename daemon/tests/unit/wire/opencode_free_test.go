@@ -25,9 +25,7 @@ func TestOpenCodeFreeIsNotOpenCodeGo(t *testing.T) {
 		{baseURL: "https://opencode.ai/zen", free: true},
 		{baseURL: "https://OPENCODE.AI/zen/v1", free: true},
 		{baseURL: "https://opencode.ai/zen/go/v1", goPath: true},
-		// The gateway's current Go path is the same lane as the older one.
 		{baseURL: "https://opencode.ai/inference/go/v1", goPath: true},
-		// The current signed-out path, which the installed client resolves.
 		{baseURL: "https://opencode.ai/inference/openai/v1", free: true},
 		{baseURL: "https://opencode.ai/inference/v1", free: true},
 		{baseURL: "https://opencode.ai/v1"},
@@ -489,8 +487,6 @@ func TestOpenCodeFreeRequestShortensToolNamesPastTheGatewayLimit(t *testing.T) {
 		got.ToolChoice.Name != alias {
 		t.Fatalf("tool choice = %+v, want the demand under the same alias", got.ToolChoice)
 	}
-	// OpenCode's prompt is appended to messages[0], so the assistant turn that
-	// carried the replayed call moved to index 1.
 	if got.Messages[1].ToolCalls[0].Name != alias {
 		t.Fatalf("replayed call = %q, want the alias its declaration went out under",
 			got.Messages[1].ToolCalls[0].Name)

@@ -18,8 +18,6 @@
 	} from '$lib/i18n';
 	import type { QuotaDisplay } from '$lib/types';
 
-	// ConsoleCard is the appearance and language every surface shares: the
-	// same controls as the appearance popover, applied on selection.
 	let savingLanguage = $state(false);
 	let languageError = $state('');
 
@@ -48,10 +46,7 @@
 				try {
 					const status = await api<{ language?: string }>('/status');
 					await setLanguage(status.language);
-				} catch {
-					// The choice was saved; the browser locale is the best immediate
-					// approximation until the next status read or page load.
-				}
+				} catch {}
 			}
 		} catch (error) {
 			savedLanguage.set(previous);

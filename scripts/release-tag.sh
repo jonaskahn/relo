@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Tags a release from latest main, callable from any branch.
-#
-# TAG defaults to the version main declares (scripts/version.py), so a bare
-# `make release-tag` tags what the release tree already declares. The tag always
-# lands on main: a clean tree is required, main is checked out and
-# fast-forwarded to origin/main first. The default is read after that, since a
-# called-from branch may still declare the previous version.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

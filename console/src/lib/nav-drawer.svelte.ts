@@ -1,10 +1,3 @@
-// The shell shows its navigation as a rail docked beside the page or as a
-// drawer opened over it, and the top bar is the one control that switches
-// between them. That state lives here rather than being threaded through the
-// shell, because the sidebar, the top bar, and the page frame all read it.
-// Closing the drawer hands focus back to the button that opened it, which is
-// what keeps a keyboard from being dropped on the page behind the scrim.
-
 import { consoleState } from './console-state.svelte';
 import { isOverlayOpen, isPinned, sidebarCompact, toggleTarget } from './nav-shell';
 
@@ -26,10 +19,6 @@ class NavDrawer {
 	 *  for that page. */
 	workspaceMenuExpanded = $state(false);
 
-	// A workspace page, such as Chat, keeps the console rail docked but starts
-	// in the icon column when the saved menu is full. The page hands over a
-	// reader rather than a copy, so the rail follows the page it is on without
-	// a second value to keep in step.
 	#workspaceAutoCompact: () => boolean = () => false;
 
 	get pinned() {

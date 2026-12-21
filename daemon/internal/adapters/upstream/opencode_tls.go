@@ -143,7 +143,6 @@ func OpenCodeTransport(proxy func(*http.Request) (*url.URL, error)) *http.Transp
 	base.DialTLSContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
 		return dialOpenCode(ctx, addr)
 	}
-	// The fingerprint offers http/1.1 only, so the h2 probe is noise here.
 	base.ForceAttemptHTTP2 = false
 	return base
 }

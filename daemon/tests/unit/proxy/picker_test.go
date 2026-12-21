@@ -255,12 +255,9 @@ func TestThePickerIsNotADoorIntoThisMachine(t *testing.T) {
 func TestPickerCountsWhatItIsAskedAndNamesOnlyTheHostsReloIntercepts(t *testing.T) {
 	rig := newPickerRig(t, desktopBootstrap)
 	client := rig.client(false)
-	// One connection per request, so each GET is one CONNECT.
 	client.Transport.(*http.Transport).DisableKeepAlives = true
 	get(t, client, "https://claude.ai/api/bootstrap")
 	get(t, client, "https://claude.ai/api/bootstrap")
-	// A host the picker does not terminate is spliced to the upstream the rig
-	// dials; the answer does not matter here, only that it was counted.
 	other, err := client.Get("https://telemetry.example.test/ping")
 	if err == nil {
 		_ = other.Body.Close()

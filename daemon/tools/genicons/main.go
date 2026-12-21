@@ -39,8 +39,8 @@ import (
 // better than drawing small.
 const (
 	renderSize       = 1024
-	trayIconSize     = 64 // Windows asks for SM_CXSMICON, which is 16–48px
-	templateIconSize = 44 // 22pt @2x, so the menu bar draws it sharp on Retina
+	trayIconSize     = 64
+	templateIconSize = 44
 
 	// macPlateSide is the plate's width in the macOS 27 icon grid, measured
 	// off the system's own app icons: 824 of a 1024 canvas, which is the
@@ -126,34 +126,21 @@ func generate(root string, check bool) error {
 }
 
 func writeAll(root string, logo, mark *image.RGBA, check bool) error {
-	// The macOS master and the favicon are the one geometry drawn inside the
-	// macOS grid. Everything else fills its canvas, because nothing draws it
-	// within a rounded frame of its own.
 	mac := withShadow(macPlate(logo))
 	trayDir := filepath.Join(root, "daemon", "internal", "desktop", "assets")
 	outputs := []output{
-		// The repo logo is the plate at the brand-art size, so the README
-		// shows a full square rather than a floating shadow.
 		{filepath.Join(root, "assets", "logo.png"), func(path string) error {
 			return writePNG(path, logo, check)
 		}},
-		// The macOS master keeps the canvas margins and the baked shadow the
-		// Dock expects from a legacy icns.
 		{filepath.Join(root, "packaging", "darwin", "app-icon.png"), func(path string) error {
 			return writePNG(path, mac, check)
 		}},
-		// The Dock icon is set from a single PNG at runtime, where the system
-		// draws it in its own slot and scales the backing image to match, so
-		// it carries the full-resolution master rather than one screen size.
 		{filepath.Join(trayDir, "app-icon.png"), func(path string) error {
 			return writePNG(path, mac, check)
 		}},
 		{filepath.Join(root, "packaging", "windows", "icon.ico"), func(path string) error {
 			return writeICO(path, logo, winSizes, check)
 		}},
-		// The icon every listener serves, and the copy the console build
-		// ships: one rendering, written to both trees so the icon an inference
-		// port shows is the icon the console shows.
 		{filepath.Join(root, "daemon", "internal", "server", "assets", "favicon.ico"), func(path string) error {
 			return writeICO(path, mac, faviconSizes, check)
 		}},
@@ -501,7 +488,7 @@ func encodeICO(entries []icoEntry) ([]byte, error) {
 	for _, entry := range entries {
 		dimension := byte(entry.size)
 		if entry.size >= 256 {
-			dimension = 0 // zero means 256 in the ICO directory
+			dimension = 0
 		}
 		if _, err := out.Write([]byte{dimension, dimension, 0, 0}); err != nil {
 			return nil, err

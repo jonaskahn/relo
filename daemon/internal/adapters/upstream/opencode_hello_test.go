@@ -39,19 +39,19 @@ var (
 	// The values are the IANA extension numbers; uTLS keeps its own copy
 	// unexported.
 	capturedExtensionOrder = []uint16{
-		0,     // server_name
-		23,    // extended_master_secret
-		65281, // renegotiation_info
-		10,    // supported_groups
-		11,    // ec_point_formats
-		35,    // session_ticket
-		16,    // alpn
-		5,     // status_request
-		13,    // signature_algorithms
-		18,    // sct
-		51,    // key_share
-		45,    // psk_key_exchange_modes
-		43,    // supported_versions
+		0,
+		23,
+		65281,
+		10,
+		11,
+		35,
+		16,
+		5,
+		13,
+		18,
+		51,
+		45,
+		43,
 	}
 )
 
@@ -261,8 +261,6 @@ func TestClientHelloOnTheWireMatchesTheCapturedNativeHello(t *testing.T) {
 		}
 	}
 
-	// The hybrid share first, X25519 as the fallback. The lengths matter too:
-	// the hybrid key is what makes the share 1216 bytes.
 	if len(hello.keyShares) != 2 {
 		t.Fatalf("key shares = %v, want the hybrid group and X25519", hello.keyShares)
 	}
@@ -307,8 +305,6 @@ func TestClientHelloOnTheWireCarriesTheHybridKeyShare(t *testing.T) {
 			keyLength := int(binary.BigEndian.Uint16(payload[cursor+2:]))
 			cursor += 4 + keyLength
 			if group == uint16(utls.X25519MLKEM768) {
-				// 1184 bytes of ML-KEM encapsulation key plus 32 bytes of
-				// X25519 key: the hybrid share the native client sent.
 				if keyLength != 1216 {
 					t.Fatalf("hybrid key share = %d bytes, want 1216", keyLength)
 				}

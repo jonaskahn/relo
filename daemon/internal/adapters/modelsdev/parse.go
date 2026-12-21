@@ -22,7 +22,6 @@ type TransportVia = catalog.ModelsDevTransport
 type Model = catalog.ModelsDevModel
 
 func parseIndex(data []byte) (*Index, error) {
-	// First check if it is snapshot format: {"providers": [...]}
 	var snap struct {
 		Providers []rawSnapshotProvider `json:"providers"`
 	}
@@ -30,7 +29,6 @@ func parseIndex(data []byte) (*Index, error) {
 		return parseSnapshotIndex(snap.Providers), nil
 	}
 
-	// Otherwise it is map format: {"openai": {...}, "anthropic": {...}}
 	var rawMap map[string]rawProvider
 	if err := json.Unmarshal(data, &rawMap); err != nil {
 		return nil, err

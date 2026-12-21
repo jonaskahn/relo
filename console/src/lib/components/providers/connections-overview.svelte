@@ -16,12 +16,6 @@
 	import { cardLayoutGrid } from '$lib/theme.svelte';
 	import { isFreeAvailableProvider } from '$lib/provider-free';
 
-	// ConnectionsOverview is the list pane: the search and filter that narrow
-	// it, the attention reading across every connection, and the card grid.
-	// The search narrows in place, so finding one connection among many never
-	// opens a detail pane. The attention reading is derived from the same
-	// quota the cards close with, so the strip and the cards never disagree.
-
 	interface Props {
 		cards: ConnectionCard[];
 		updating?: boolean;

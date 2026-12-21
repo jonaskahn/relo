@@ -3,11 +3,6 @@ import { describe, expect, it } from 'vitest';
 
 import Button from './button.svelte';
 
-// A control that renders nothing is a total UI outage that no type checker
-// sees: a block tag missing its brace is still valid markup, so the branch
-// after it is read as text and the element never reaches the page. These
-// assertions render the real component and read the markup it produced.
-
 function markup(props: Record<string, unknown>): string {
 	return render(Button, { props }).body;
 }

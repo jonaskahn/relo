@@ -1,9 +1,6 @@
 import { isFreeConnection } from '$lib/provider-free';
 import type { Provider, ProviderTemplate } from '$lib/types';
 
-// The picker starts with free pools; the long key list stays last so the
-// short sections remain reachable. Existing connections keep their kind grouping.
-
 /** The group a connection is filed under: the account it signs into, the cloud it runs on, a
  *  server on this machine, or a key from a dashboard. */
 export type ProviderSection = 'free' | 'account' | 'cloud' | 'local' | 'key';
@@ -92,11 +89,7 @@ export interface TemplateRow {
 	template: ProviderTemplate | null;
 	added: boolean;
 	disabledReason: string;
-	// hint is a translation key, or an empty string for a row whose hint is a
-	// value rather than prose.
 	hintKey: string;
-	// hintValue carries a value the row shows verbatim, such as the address a
-	// local server listens on.
 	hintValue: string;
 }
 
@@ -163,8 +156,6 @@ export function buildTemplateRows(
 	}
 
 	for (const section of SECTION_ORDER) {
-		// A row Relo cannot speak to stays visible and moves to the end of its
-		// section, so the reason is readable without hiding the row.
 		rows[section] = [
 			...rows[section].filter((row) => row.disabledReason === ''),
 			...rows[section].filter((row) => row.disabledReason !== '')

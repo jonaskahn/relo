@@ -77,8 +77,6 @@ func runUninstall(cmd *cobra.Command, _ []string, localized ui) error {
 	if keep && wipe {
 		return ErrBothDataFlags
 	}
-	// A native remover runs this before it deletes the program, so the program
-	// stays where it is: it runs again for the operator.
 	prepare := flagBool(cmd, "prepare")
 	out := cmd.OutOrStdout()
 

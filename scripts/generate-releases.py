@@ -10,9 +10,6 @@ from pathlib import Path
 INSTALL_SCRIPT = "https://relo.ifelse.one/install.sh"
 INSTALL_POWERSHELL = "https://relo.ifelse.one/install.ps1"
 
-# One rule per artifact the release workflow publishes. A name no rule
-# recognizes keeps its place in the catalog as "other", so a new artifact is
-# never silently dropped from the site.
 ASSET_RULES = (
     (re.compile(r"^Relo-(?P<version>.+)-universal\.zip$"), "macos", "universal", "app", "zip"),
     (re.compile(r"^Relo-(?P<version>.+)-arm64\.zip$"), "macos", "arm64", "app", "zip"),
@@ -42,7 +39,6 @@ def load_releases(path):
         raise SystemExit(f"{path} is not valid JSON: {failure}")
     if not isinstance(releases, list):
         raise SystemExit(f"{path} must hold an array of releases")
-    # gh api --paginate --slurp hands back one array per page.
     if releases and all(isinstance(page, list) for page in releases):
         releases = [release for page in releases for release in page]
     return releases

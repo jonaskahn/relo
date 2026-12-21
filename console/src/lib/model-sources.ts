@@ -17,10 +17,6 @@ export const CAPABILITY_SOURCE_LABEL_KEY: Record<string, string> = {
 	override: 'ui.pages.providersPage.models.sourceManual'
 };
 
-// The models.dev catalog prices a whole family at once, so a model the
-// provider did not price itself names that one source for both rates. The
-// pricing heading says it once instead of printing it under every number.
-
 /** Names the layer the pricing heading carries as a chip, which is models.dev when either rate
  *  resolves from the catalog. */
 export function headingPriceSource(prices: ModelPrices | null | undefined): string {

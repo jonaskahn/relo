@@ -50,7 +50,6 @@ func TestUpdateSystemConfigRoundTrip(t *testing.T) {
 		}
 	}
 
-	// A second update rewrites the keys rather than adding another.
 	level = "warn"
 	if err := config.UpdateSystemConfig(path, config.SystemConfigPatch{LogLevel: &level}); err != nil {
 		t.Fatal(err)
@@ -88,7 +87,6 @@ func TestUpdateSystemConfigRefusesInvalidValues(t *testing.T) {
 		t.Fatalf("a refused update wrote the file")
 	}
 
-	// An empty update feed turns the check off and is accepted.
 	empty := ""
 	if err := config.UpdateSystemConfig(path, config.SystemConfigPatch{UpdatesURL: &empty}); err != nil {
 		t.Fatalf("UpdateSystemConfig() error = %v", err)
@@ -141,7 +139,6 @@ func TestUpdateServerConfigRefusesImpossibleListeners(t *testing.T) {
 	if err := config.UpdateServerConfig(path, config.ServerConfigPatch{Port: &badPort}); !errors.Is(err, config.ErrInvalidPort) {
 		t.Fatalf("UpdateServerConfig() error = %v, want ErrInvalidPort", err)
 	}
-	// A non-loopback bind needs the sign-in or external access on.
 	source = "[admin]\nlogin = false\nallow_external = false\n"
 	if err := os.WriteFile(path, []byte(source), 0o600); err != nil {
 		t.Fatal(err)

@@ -231,5 +231,4 @@ func TestTrafficLogIndexFileError(t *testing.T) {
 }
 
 func TestTrafficLogOpenFileStatError(t *testing.T) {
-	// Force open() to hit stat error by using a directory path as file? Hard; skip.
 }

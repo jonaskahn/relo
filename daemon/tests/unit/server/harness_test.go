@@ -152,8 +152,6 @@ func newHarness(t *testing.T) *harness {
 		ConfigPath:   harness.settingsPath,
 		Clock:        harness.clock,
 	})
-	// The startup file matches the boot configuration, so a fresh harness
-	// reports no restart pending: that is the state a running daemon is in.
 	harness.storeBootConfig(t)
 	harness.events = server.NewEventBus(server.EventBusOptions{Now: harness.clock.Now})
 	harness.sessions = server.NewSessions(harness.clock)
@@ -218,8 +216,6 @@ func (h *harness) newServerWithOptions(cfg *config.Config, entries []account.Poo
 	h.usage = recorder
 	h.t.Cleanup(func() { _ = recorder.Close() })
 	captures := sqlite.NewCaptureStore(h.db)
-	// The catalog rows come first: a credential names the provider it belongs
-	// to, so the provider has to exist before one is stored.
 	h.saveMockProvider()
 	pools := h.newPools(entries...)
 	h.pools = pools
@@ -252,8 +248,6 @@ func (h *harness) newServerWithOptions(cfg *config.Config, entries []account.Poo
 		Keys:       h.keys,
 		Settings:   h.settings,
 		Proxies:    h.proxyPool,
-		// The shipped retry waits are seconds long; tests run the same path
-		// with a millisecond so a retry costs nothing.
 		RetryDelay: func(int) time.Duration { return time.Millisecond },
 		Integrations: appintegration.NewService(appintegration.ServiceOptions{
 			Paths:     platform.NewPathResolver(h.integrationPaths()),
@@ -273,9 +267,6 @@ func (h *harness) newServerWithOptions(cfg *config.Config, entries []account.Poo
 	if apply != nil {
 		apply(&options)
 	}
-	// The harness wires the callback surface the way the daemon does: one
-	// broker the page and the login share, the shared brand icon, and the
-	// default port registry.
 	if options.Callbacks == nil {
 		options.Callbacks = platform.NewCallbackBridge(callbackBroker(cfg.Server.Port))
 	}
@@ -286,8 +277,6 @@ func (h *harness) newServerWithOptions(cfg *config.Config, entries []account.Poo
 		options.CallbackIcon = oauth.CallbackIcon
 	}
 	served := server.New(options)
-	// The management guard is what the tests exercise, so the console is a
-	// stub rather than a compiled console build.
 	served.SetDashboard(stubConsole())
 	return served
 }
@@ -333,8 +322,6 @@ func (h *harness) integrationPaths() codingclients.Paths {
 		return h.clientPaths
 	}
 	home := h.t.TempDir()
-	// Codex and Claude Code export their homes into this process. Leaving
-	// those set writes the operator's install and restarts the live daemon.
 	h.t.Setenv("CODEX_HOME", filepath.Join(home, ".codex"))
 	h.t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(home, ".claude"))
 	paths := codingclients.Paths{
@@ -576,8 +563,6 @@ func (h *harness) settle() {
 // The handler tests reach a protocol's routes through DataPlaneHandler.
 func defaultConfig() *config.Config {
 	cfg := config.DefaultConfig()
-	// The guard the handler tests exercise is the one an operator asks for by
-	// turning the login on; a test of the open console turns it back off.
 	cfg.Admin.Login = true
 	return &cfg
 }

@@ -42,8 +42,6 @@ func TestStandardContextPairsMillionWindowWhenOffered(t *testing.T) {
 }
 
 func TestDefaultContextStaysAtBaseRateBoundary(t *testing.T) {
-	// The console copy says 200K, so changing the constant without changing
-	// the label would make the Settings tab lie.
 	if DefaultContext != 200_000 {
 		t.Fatalf("DefaultContext = %d, want 200000", DefaultContext)
 	}
@@ -131,8 +129,6 @@ func TestProviderMillionMarkerNamesTheUpstreamSpelling(t *testing.T) {
 		})
 	}
 
-	// The marker is stripped before Relo applies its own, or the published
-	// identifier ends in two of them and resolves to nothing.
 	stripped := map[string]string{
 		"kimi-k3[1M]":     "kimi-k3",
 		"kimi-k3[1m]":     "kimi-k3",
@@ -227,7 +223,6 @@ func TestOnlyTheClaudeSignInPairsWithOneMillion(t *testing.T) {
 		})
 	}
 
-	// A window under a million never pairs, whatever the format.
 	small := int64(DefaultContext)
 	model := millionPolicyModel("claude", "claude-opus-4-6", FormatAnthropic, &small)
 	if snapshot.pairsWithOneMillion(model) {

@@ -1,15 +1,4 @@
 #!/usr/bin/env bash
-# Fails when the committed artwork no longer matches what the brand
-# sources generate, whether the sources are the plated logo.svg or the
-# bare logo-mark.svg the tray reads. genicons compares the rasters as
-# decoded pixels rather than as bytes: compressing the same rendering is
-# the encoder's business, and the encoder's output moves between Go
-# releases, so a byte compare reports drift no designer caused. oksvg
-# antialiasing moves with the build platform, so the pixel check only
-# binds on linux/amd64, where CI runs; other hosts prove the generator
-# runs and every derived file exists. The Windows resource object is
-# generated into a temporary tree, so a developer's working copy is never
-# rewritten by the check.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -45,8 +34,6 @@ else
   done
 fi
 
-# The resource object wraps the committed icon and the generator is pinned,
-# so it compares byte for byte.
 "$root/scripts/gen-syso.sh" "$staging/daemon/cmd/relo" >/dev/null
 drift=0
 for arch in amd64 arm64; do

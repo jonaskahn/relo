@@ -44,8 +44,6 @@
 			})
 		)
 	);
-	// monthMarks names the week that opens a new month, so the gutter reads as
-	// a calendar rather than seven anonymous rows.
 	const monthMarks = $derived.by(() => {
 		let previous = '';
 		return weeks.map((week) => {

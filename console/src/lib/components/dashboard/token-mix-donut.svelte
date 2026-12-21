@@ -45,14 +45,11 @@
 			return $t('ui.pages.usagePage.' + hovered.key) + ' · ' + formatTokens(hovered.value);
 		return formatTokens(total);
 	});
-	// SeriesKey names the shares the ring carries, so the readout fades when
-	// the data changes while a hover swap stays instant.
 	const seriesKey = $derived(
 		shares.map((share) => share.key + ':' + share.share.toFixed(1)).join('|')
 	);
 	const hoveredSegment = $derived(segments.find((segment) => segment.key === hoveredKey));
 
-	// The readout fades in once, with the first series the card is handed.
 	$effect(() => {
 		if (played || loading || segments.length === 0) return;
 		played = true;
@@ -85,8 +82,6 @@
 				{readout}
 			</p>
 		{/key}
-		<!-- The legend keeps a floor of room, so a narrow card moves it under
-		     the ring instead of squeezing it. -->
 		<div class="flex flex-1 flex-wrap items-center justify-center gap-4">
 			<svg
 				viewBox="0 0 140 140"
@@ -162,8 +157,6 @@
 </div>
 
 <style>
-	/* The token-mix donut glides to a new share when the window changes; the
-	   hover widen is part of the same record. */
 	.mix-segment {
 		transition:
 			stroke-dasharray 220ms cubic-bezier(0.2, 0.8, 0.2, 1),

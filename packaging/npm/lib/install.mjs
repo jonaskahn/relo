@@ -1,18 +1,3 @@
-// Puts the binary for this host inside the installed package. The launcher
-// in bin/ execs it, so the daemon and its tray run as their own process and
-// do not need node at run time. The install refuses a machine where another
-// Relo already owns the relo command, whether an installer or an older
-// package put it there: two installs would fight over the name, the home
-// directory, and the ports. A relo running from this home is quiesced before
-// its binary is replaced -- its daemon is stopped and the ports it served
-// are freed -- and before the download the install asks whether to start the
-// new one; the answers carry the rest of the run, so once the work begins it
-// never waits on keys again.
-//
-// The binary always comes from a GitHub release: the one --relo-version names,
-// else the one this package was published as, so the binary and the shim stay
-// on one version. Rerun this file by hand with the flag to install a specific
-// release.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -59,8 +44,6 @@ async function writeAtomic(destination, body) {
 	await rename(staging, destination);
 }
 
-// LOGO is the installer's block-letter mark. Six rows of shadow type give
-// the title card its arcade weight.
 const LOGO = [
 	'██████╗ ███████╗██╗      ██████╗',
 	'██╔══██╗██╔════╝██║     ██╔═══██╗',
@@ -70,7 +53,6 @@ const LOGO = [
 	'╚═╝  ╚═╝╚══════╝╚══════╝ ╚═════╝'
 ];
 
-// label pads a step name to one column, so the values line up under it.
 const label = (name) => name.padEnd(8);
 
 // downloadStats renders the running download: the shimmering bar, the
@@ -81,8 +63,6 @@ function downloadStats(received, total, elapsed, tick) {
 	const parts = [];
 	if (total > 0) parts.push(`${Math.floor((received / total) * 100)}%`);
 	parts.push(total > 0 ? `${bytes(received)}/${bytes(total)}` : bytes(received));
-	// A rate needs a moment to mean anything: the first chunk lands before
-	// any time has passed, which reads as an absurd speed and a wrong ETA.
 	if (elapsed >= 500) {
 		parts.push(`${bytes(rate)}/s`);
 		if (total > received && rate > 0) {
@@ -98,11 +78,6 @@ async function fromRelease(tag, asset, startedAt) {
 	const checksums = await fetchBytes(checksumsUrl(tag), 'checksums.txt', { onRetry: warn });
 	done(`${label('MANIFEST')}  ${bytes(checksums.length)}`);
 
-	// One manifest lists every asset in the release, so a single fetch
-	// verifies the binary before anything executable is written. A release
-	// carrying the raw binary uses it; one carrying only the versioned
-	// tarballs falls back to this host's archive, and the binary inside is
-	// what the launcher beside it already expects.
 	const manifest = parse(checksums);
 	const pick = selectBundle(manifest, asset);
 	step(label('DOWNLOAD'));
@@ -132,8 +107,6 @@ async function fromRelease(tag, asset, startedAt) {
 	}
 
 	const destination = resolve(binaryDir, asset.name);
-	// Quiesced first: on windows the rename below fails over a running exe, and
-	// the new daemon cannot bind a port the old one still serves.
 	step(label('DAEMON'));
 	const { stopped } = quiesce(home, { binary: existsSync(destination) ? destination : undefined });
 	done(`${label('DAEMON')}  ${stopped ? 'stopped the running daemon' : 'not running'}`);
@@ -154,11 +127,6 @@ try {
 		version ? `v${version}` : 'latest release',
 		`${asset.os} · ${asset.arch}`.toUpperCase()
 	]);
-	// The questions come first, install.sh's way: the preflight hears the
-	// choices while the screen is fresh, and the run the answers carry --
-	// conflict, download, install, start -- never waits on keys again. With
-	// no terminal to ask on nothing is asked or started: an automated
-	// install must not launch a daemon.
 	separator();
 	const labels = ['YES', 'NO'];
 	const startNow = interactive()
@@ -171,8 +139,6 @@ try {
 	if (startNow !== 'yes' && startNow !== 'no') {
 		note('Running without prompts. Start later: relo daemon start');
 	}
-	// install.sh pairs the two: the login question only follows a yes on
-	// starting, so an install that starts nothing registers nothing.
 	let loginNow = 'no';
 	if (startNow === 'yes' && interactive()) {
 		loginNow = await askStart({
@@ -182,11 +148,6 @@ try {
 		});
 	}
 	step(label('CONFLICT'));
-	// One binary answers the relo command now, whether it came from this
-	// package or an installer, so a command this package did not install
-	// stops this one: it already provides the name, and a second Relo would
-	// fight it for the home directory and the ports. A previous install from
-	// this package is simply replaced below.
 	const conflict = findConflictingRelo({ selfDir: binaryDir });
 	if (conflict) {
 		throw new Error(
@@ -194,8 +155,6 @@ try {
 				'  remove that install first to install this package, or keep using that install instead'
 		);
 	}
-	// Relo.app installs no command on PATH, so the search above never sees
-	// it; Relo-Setup without its PATH entry is invisible the same way.
 	const app = findReloApp();
 	if (app) {
 		throw new Error(
@@ -219,9 +178,6 @@ try {
 	}
 	if (startNow === 'yes') {
 		closeScreen();
-		// The daemon's error goes into the result block rather than through
-		// the screen: a start refused before it spawned anything names the
-		// cause on stderr, and that is the whole answer.
 		const started = spawnSync(destination, ['daemon', 'start'], {
 			stdio: ['inherit', 'inherit', 'pipe'],
 			encoding: 'utf8'
@@ -235,10 +191,6 @@ try {
 					: 'start it later: relo daemon start'
 			);
 		}
-		// The login item belongs to the binary, not to a running daemon, so
-		// the toggle runs after a refused start too. A disable goes after
-		// the start because the headless start reconciles the item from the
-		// config default on the way up; disabling first would be undone.
 		if (loginNow === 'yes') {
 			const enabled = spawnSync(destination, ['autostart', 'enable'], { stdio: 'ignore' });
 			if (enabled.status === 0) done('autostart enabled');
@@ -253,9 +205,6 @@ try {
 		closeScreen();
 	}
 } catch (error) {
-	// Remove only the staging file this install wrote. Removing the directory
-	// would take bin/relo.mjs with it, leaving a package whose `relo` command
-	// no longer exists.
 	await rm(resolve(binaryDir, `${target().name}.download`), { force: true }).catch(() => {});
 	clear();
 	closeScreen();

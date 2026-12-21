@@ -136,7 +136,7 @@ type Service struct {
 	proxyURL         func(context.Context) string
 	afterReload      func(ctx context.Context)
 	lifetime         context.Context
-	probes           sync.Map // probeID -> *probeSession
+	probes           sync.Map
 }
 
 // New returns the catalog use cases over the given ports.

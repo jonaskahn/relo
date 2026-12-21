@@ -69,9 +69,6 @@ func SelectCursorVariant(configs []CursorVariant, groupID, effort string) (Curso
 	if member, found := cursorCeiling(configs, groupID, selection.Level); found {
 		return member, true
 	}
-	// A group whose members are all defaults states no reasoning choice at
-	// all, so any requested effort resolves to that one member instead of
-	// reporting a selection the account does not have.
 	if !groupStatesReasoning(configs, groupID) {
 		return defaultCursorVariant(configs, groupID)
 	}

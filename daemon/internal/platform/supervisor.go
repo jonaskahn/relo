@@ -124,9 +124,6 @@ func (s *Supervisor) start() (bool, error) {
 		}
 	}
 	go func() { done <- Serve(runCtx, options) }()
-	// One watcher owns the run's channel: it reports the start outcome to
-	// the caller and the end outcome to the state, and it is what releases
-	// Stop and a restart.
 	go s.watchStart(runCtx, done, ready, followed, started, cancel)
 
 	result := <-started
@@ -168,8 +165,6 @@ func (s *Supervisor) watchStart(runCtx context.Context, done chan error, ready c
 		<-done
 		s.finish(runCtx, nil)
 	case err := <-done:
-		// Record the failure before reporting it, so a caller that reads
-		// State right after Start sees the run it was just told about.
 		s.finish(runCtx, err)
 		started <- startResult{err: err}
 	case <-timer.C:
@@ -187,8 +182,6 @@ type startResult struct {
 }
 
 func (s *Supervisor) finish(runCtx context.Context, err error) {
-	// A run this supervisor cancelled is a stop it asked for, whatever the
-	// run reports: only a run that ended on its own is a failure.
 	if errors.Is(runCtx.Err(), context.Canceled) {
 		err = nil
 	}

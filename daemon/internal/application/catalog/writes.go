@@ -260,8 +260,6 @@ func (s *Service) DeleteProvider(ctx context.Context, id string) error {
 }
 
 func (s *Service) deleteProvider(ctx context.Context, id string) error {
-	// The reference check comes first: a group that routes to this provider's
-	// models has to leave its accounts and secrets exactly where they are.
 	if names := s.groupsUsingProvider(id); len(names) > 0 {
 		return fmt.Errorf("%s: %w (a group routes to its models: %s)",
 			id, ErrCatalogConflict, strings.Join(names, ", "))
@@ -417,9 +415,6 @@ const maxContextWindow = 100_000_000
 // PatchModel applies an operator's edits to one model, so its facts,
 // capabilities, or prices change without re-reading the provider.
 func (s *Service) PatchModel(ctx context.Context, providerID, modelID string, patch ModelPatch) (Model, error) {
-	// A single-field write and a whole-override write say the same thing, so
-	// asking for both at once is refused rather than resolved in an order the
-	// operator cannot see.
 	if patch.Override != nil && (patch.ContextWindow.Set || patch.MaxOutput.Set || patch.Tools.Set || patch.Reasoning.Set || patch.Vision.Set || patch.Prices != nil) {
 		return Model{}, fmt.Errorf("override cannot be set together with a single field: %w", ErrInvalidCatalogRow)
 	}
@@ -476,7 +471,6 @@ func (s *Service) applyModelPricedAs(mRow *catalog.ModelRecord, pricedAs *string
 	}
 	ref := strings.TrimSpace(*pricedAs)
 	if ref == "" {
-		// An empty reference returns the model to automatic matching.
 		mRow.ModelsDevRef = ""
 		mRow.Match = string(catalog.ModelsDevMatchNone)
 		return nil
@@ -513,8 +507,6 @@ func (s *Service) writeModelOverrides(ctx context.Context, providerID, modelID s
 	if patch.PricedAs == nil {
 		return nil
 	}
-	// A reference an operator chose reads from the copy Relo holds, so the
-	// prices the console reads next are the ones just chosen.
 	return s.rematchModel(ctx, providerID, modelID)
 }
 
@@ -779,10 +771,6 @@ func (s *Service) rematchModel(ctx context.Context, providerID, modelID string) 
 // AddModel adds a model by hand, which is how an operator routes to an id of a
 // connection that publishes no list of its own.
 func requireHandListed(modelsFormat string, providerID string) error {
-	// A connection that publishes its own model list is the authority on which
-	// models it serves, so an id typed here would name a model nothing proved
-	// reachable. Azure, Vertex and Kiro publish no list and are the ones that
-	// take an id by hand.
 	if modelsFormat != string(catalog.ModelsNone) {
 		return fmt.Errorf("%s: %w", providerID, ErrListAuthoritative)
 	}
@@ -918,8 +906,6 @@ func (s *Service) saveClone(ctx context.Context, providerID, newID string, sourc
 }
 
 func cloneUpstreamID(source catalog.ModelRecord, override *string) (string, error) {
-	// Cloning a clone keeps the real upstream id rather than pointing at the
-	// clone, so a second copy still reaches the same provider model.
 	upstream := strings.TrimSpace(source.UpstreamModelID)
 	if upstream == "" {
 		upstream = source.ModelID

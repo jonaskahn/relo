@@ -28,23 +28,17 @@
 
 	let query = $state('');
 
-	// The search appears only once the list is long enough to need it, which
-	// keeps a short list free of chrome.
 	const showSearch = $derived(providers.length > 8);
 	const groups = $derived(groupProviders(providers, showSearch ? query : ''));
 	const visible = $derived(
 		providers.filter((p) => matchesQuery(showSearch ? query : '', p.id, p.label))
 	);
 
-	// Roving focus keeps arrow keys inside the list, which is what makes the
-	// list a listbox rather than a column of buttons.
 	let cursor = $state(0);
 
 	function move(delta: number) {
 		if (visible.length === 0) return;
 		cursor = Math.min(visible.length - 1, Math.max(-1, cursor + delta));
-		// Cursor -1 is the All models row, so Up from the first provider
-		// climbs back to it the way the list reads top to bottom.
 		if (cursor === -1) {
 			onselectAll();
 			requestAnimationFrame(() => {
@@ -55,8 +49,6 @@
 		const target = visible[cursor];
 		if (!target) return;
 		onselect(target.id);
-		// Roving focus follows the cursor so the next arrow press lands on
-		// the row the operator just moved to.
 		requestAnimationFrame(() => {
 			document
 				.querySelector<HTMLElement>('[data-provider-row="' + CSS.escape(target.id) + '"]')

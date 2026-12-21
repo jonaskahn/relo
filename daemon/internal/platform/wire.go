@@ -152,8 +152,6 @@ func (w *wiring) foundation() error {
 	}
 	clk := clock.New()
 	pools := newPoolManager(w.db, secrets, clk, w.cfg)
-	// Startup reads run to completion even when the serve context is
-	// already cancelled, so a fast shutdown still leaves a coherent state.
 	if err := pools.LoadFromDB(context.WithoutCancel(w.ctx)); err != nil {
 		return err
 	}
@@ -312,8 +310,6 @@ func (w *wiring) integrations() {
 	dropCatalog := func() { codingclients.DropServedCatalog(clientPaths.ClaudeConfigDir()) }
 	bindings := w.claudeBindings(func(context.Context, string) { dropCatalog() })
 	w.built.bindings = bindings
-	// The picker rows come from the integration service, which is built after
-	// the runtime that serves them.
 	var pickerModels func() []appintegration.ModelRef
 	proxyRuntime := w.proxyRuntime(bindings, dropCatalog, func() []appintegration.ModelRef { return pickerModels() })
 	store := NewIntegrationStore(w.db)
@@ -490,8 +486,6 @@ type loginRunner struct {
 // loopback listener the provider calls back on.
 func (r loginRunner) Login(ctx context.Context, request server.LoginRequest) (server.LoginResult, error) {
 	registry := oauth.DefaultRegistry(oauth.WithCallbacks(r.broker))
-	// The request names the login to run, which is the provider's own flow
-	// unless the operator picked another way in.
 	flowID := request.Flow
 	if flowID == "" {
 		flowID = request.ProviderID
@@ -676,8 +670,6 @@ func newServer(ctx context.Context, built deps) *server.Server {
 	options := newServerOptions(built)
 	served := server.New(options)
 	built.drain.bind(served)
-	// The console is the build this binary embedded; a binary compiled
-	// without one serves a stub that reports it.
 	served.SetDashboard(dashboard.Handler(dashboard.Options{
 		Language: func() string { return consoleLanguage(built) },
 		Appearance: func() (string, string) {
@@ -872,9 +864,6 @@ func hostQuotaProber(host catalog.Provider, clk clock.Clock) (activity.QuotaProb
 	if wire.OpenCodeGo(host.BaseURL) {
 		return quota.NewOpenCodeGoProber(quota.ProberOptions{BaseURL: quotaProbeBase(host.BaseURL)}), true
 	}
-	// The DeepSeek account shares its host with the DeepSeek API key, so the
-	// host alone would send an account grant to the key-balance endpoint. Its
-	// template is named here so the account prober answers instead.
 	if host.TemplateID == deepSeekAccountTemplate {
 		return quota.NewDeepSeekAccountProber(quota.ProberOptions{}), true
 	}

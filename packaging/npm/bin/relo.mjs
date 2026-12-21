@@ -1,6 +1,4 @@
 #!/usr/bin/env node
-// Entry point npm links as `relo`. It execs the platform binary the postinstall
-// placed beside it, passing through arguments, streams, and exit status.
 import { spawn } from 'node:child_process';
 import { accessSync, constants } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -22,8 +20,6 @@ try {
 
 const child = spawn(binary, process.argv.slice(2), { stdio: 'inherit' });
 
-// A terminal interrupt already reaches the child through the process group.
-// These cover a service manager or a shell that signals only the launcher.
 if (process.platform !== 'win32') {
 	for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
 		process.on(signal, () => child.kill(signal));
@@ -36,7 +32,5 @@ child.on('error', (error) => {
 });
 
 child.on('exit', (code, signal) => {
-	// A signalled child reports no code; pass the shell convention through so a
-	// caller waiting on relo still sees a failure.
 	process.exit(code ?? (signal === 'SIGINT' ? 130 : 1));
 });

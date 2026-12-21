@@ -23,9 +23,6 @@ func (s *Service) EnsureProvider(ctx context.Context, templateID string, signInO
 		return existing, nil
 	}
 
-	// The template is read from the copy Relo already holds: adding a
-	// connection never waits on a download, and an offline install still adds
-	// the templates this build ships.
 	mdIdx, _ := s.modelsDev.Cached()
 	t, found := s.templates.Get(templateID, mdIdx)
 	if !found || t.UnsupportedReason != "" {
@@ -121,13 +118,8 @@ func (s *Service) refreshProvider(ctx context.Context, providerID string) (Refre
 		return RefreshResult{}, err
 	}
 
-	// Only a connection that declares a listing dialect is ever asked for its
-	// models.
 	canList := host.ModelsFormat != catalog.ModelsNone && s.discover != nil && host.BaseURL != ""
 	if !canList {
-		// A connection that publishes no model list has nothing to verify: its
-		// models are the ids an operator typed, and reading a catalog is not
-		// evidence that this connection serves any of them.
 		return RefreshResult{Status: RefreshSkipped, ModelsDev: mdState}, nil
 	}
 
@@ -172,16 +164,9 @@ func (s *Service) openRefreshHost(ctx context.Context, providerID string) (catal
 		return catalog.Provider{}, catalog.Template{}, nil, catalog.ModelsDevState{}, nil, ErrProviderNotFound
 	}
 
-	// A roster refresh reads the copy Relo already holds. A download is what
-	// startDiscovery and the connections page's update button do, so pricing
-	// never has to reach the network mid-add.
 	mdIdx, _ := s.modelsDev.Cached()
 	mdState := s.modelsDev.CurrentState()
 
-	// The stored row keeps connection details, not the catalog policy the
-	// template declares, so the roster mode and the listing dialect come from
-	// the template this row was added from. A row whose template is gone keeps
-	// what it was stored with.
 	t, found := s.templates.Get(host.TemplateID, mdIdx)
 	if found {
 		host.ModelsSource = t.ModelsSource
@@ -205,9 +190,6 @@ func (s *Service) prefixesFor(ctx context.Context, templateID string, defaults [
 func (s *Service) fetchRefreshRoster(ctx context.Context, host catalog.Provider) ([]catalog.Listed, *accountRosters, []string, error) {
 	accounts := s.activeAccounts(host.ID)
 	if catalog.PerAccountRoster(host.ModelsFormat) && len(accounts) > 0 {
-		// An account's own entitlement can be narrower than the connection's,
-		// so every account is asked and the union is what the connection
-		// lists. What each account answered is remembered against it.
 		acc, err := s.discoverAccounts(ctx, host, accounts)
 		if err != nil {
 			return nil, nil, acc.failures, err
@@ -219,13 +201,9 @@ func (s *Service) fetchRefreshRoster(ctx context.Context, host catalog.Provider)
 }
 
 func (s *Service) recordRefreshFailure(ctx context.Context, providerID string, atMs int64, mdState catalog.ModelsDevState, err error) (RefreshResult, error) {
-	// A listing that failed says nothing about which models the provider
-	// serves, so the roster the row already has stays as it is.
 	if recordErr := s.store.RecordRefresh(ctx, providerID, atMs, err.Error()); recordErr != nil {
 		return RefreshResult{}, recordErr
 	}
-	// A refused credential is the operator's to correct and any other
-	// failure is the provider's, so the console can say which it was.
 	if errors.Is(err, catalog.ErrListRejected) {
 		return RefreshResult{Status: RefreshFailed, ModelsDev: mdState}, fmt.Errorf("%s: %w", err, ErrCredentialRejected)
 	}
@@ -236,8 +214,6 @@ func (s *Service) keepAccountRosters(ctx context.Context, rosters *accountRoster
 	if rosters == nil {
 		return
 	}
-	// A roster that was read is stored whether or not the rest of the refresh
-	// succeeds: it is what the next request filters accounts by.
 	for credentialID, modelIDs := range rosters.rosters {
 		if err := s.pools.SetRoster(ctx, credentialID, modelIDs, account.ModelSourceListing); err != nil {
 			s.logger.Warn("store an account's model roster", "credential", credentialID, "error", err)
@@ -287,9 +263,6 @@ func assembleRefreshModels(roster []rosterEntry, mdIdx *catalog.ModelsDevIndex, 
 func (a *refreshAssembly) add(entry rosterEntry, mdIdx *catalog.ModelsDevIndex, providerID, modelsDevID string, existing map[string]catalog.Model, freeOnly bool) {
 	pmMatch, pmRef, mdModel, foundMD := matchRefreshEntry(entry, mdIdx, modelsDevID)
 	effPrices := refreshEffectivePrices(entry, mdModel, foundMD)
-	// A free-only connection never stores a model that costs anything, so a
-	// paid entry is left out of the roster and out of seen: stored paid rows
-	// are then marked unavailable rather than kept.
 	if freeOnly && !refreshEntryFree(entry, mdModel, foundMD, effPrices) {
 		return
 	}
@@ -377,12 +350,7 @@ func refreshEntryFree(entry rosterEntry, mdModel catalog.ModelsDevModel, foundMD
 }
 
 func refreshModelEnabled(entry rosterEntry, existing map[string]catalog.Model, pmMatch, pmRef string) (bool, string, string, bool) {
-	// A model the provider lists is on: a catalog that labels it deprecated
-	// describes it, and the operator's own switch is what decides whether it
-	// routes.
 	if prev, ok := existing[entry.ID]; ok {
-		// The switch belongs to the operator, and a hand-picked price stays
-		// hand-picked, so a refresh re-decides neither.
 		if prev.Match == string(catalog.ModelsDevMatchManual) {
 			return prev.Enabled, prev.Match, prev.ModelsDevRef, false
 		}
@@ -397,9 +365,6 @@ func factsForRefresh(providerID string, entry rosterEntry, mdModel catalog.Model
 	if entry.Prices != nil {
 		provPrices = toPrices(*entry.Prices)
 	}
-	// The provider's own facts are recorded whatever it publishes, so a
-	// provider that states a name or a context window and no price keeps
-	// what it said.
 	providerFact := catalog.FactsRecord{
 		ProviderID:    providerID,
 		ModelID:       entry.ID,
@@ -434,12 +399,7 @@ type refreshFinish struct {
 }
 
 func (s *Service) finishRefresh(ctx context.Context, providerID string, fin refreshFinish) (RefreshResult, error) {
-	// A model the provider no longer lists is kept for the groups that still
-	// reference it, and marked unavailable. A listing that answered with nothing
-	// at all is the same evidence as a listing that dropped one id.
 	unavailable := markRefreshUnavailable(fin.existing, fin.assembly.seen)
-	// A row an earlier refresh stored for a backend SKU is what the collapsed
-	// model replaced, so it is removed rather than left beside it.
 	superseded := markRefreshSuperseded(fin.existing, fin.assembly)
 	if err := s.store.RefreshProviderModels(ctx, providerID, fin.assembly.records, fin.assembly.facts, unavailable, superseded, fin.atMs, ""); err != nil {
 		return RefreshResult{}, err
@@ -460,9 +420,6 @@ func (s *Service) finishRefresh(ctx context.Context, providerID string, fin refr
 func markRefreshUnavailable(existing []catalog.Model, seen map[string]bool) []string {
 	var unavailable []string
 	for _, m := range existing {
-		// A clone is not part of the provider's own list, so a refresh is not
-		// evidence about it and never marks it unavailable. The listing takes
-		// the row over only when it claims the clone's id.
 		if m.ClonedFrom != "" {
 			continue
 		}
@@ -754,10 +711,6 @@ func (s *Service) RefreshCatalog(ctx context.Context) (CatalogRefreshResult, err
 }
 
 func refreshTargets(ctx context.Context, s *Service, hosts []Provider) []Provider {
-	// A connection is connected when it holds an active credential, and the
-	// stored rows are the half of that a connection added in this run has: the
-	// pool the snapshot counts is loaded at startup, so the row is what tells
-	// the update about a connection nothing has restarted since.
 	holders := map[string]bool{}
 	if rows, readErr := s.entries.List(ctx); readErr == nil {
 		for _, row := range rows {
@@ -768,8 +721,6 @@ func refreshTargets(ctx context.Context, s *Service, hosts []Provider) []Provide
 	}
 	targets := make([]Provider, 0, len(hosts))
 	for _, host := range hosts {
-		// A connection with no account cannot reach its provider, and one that
-		// publishes no model list has no list to read.
 		if !host.Enabled || host.ModelsFormat == string(catalog.ModelsNone) {
 			continue
 		}

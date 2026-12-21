@@ -160,9 +160,6 @@ func (r Remover) installerFor(executable string) string {
 	goos := r.goos()
 	channel := updates.InstallerFor(executable, goos)
 	if channel == updates.InstallerUnknown && goos == "windows" {
-		// Windows paths are case-insensitive, and the setup lives under the
-		// path the installer chose. The detector compares slash paths, so ask
-		// the registry as a second witness before calling it manual.
 		if r.SetupUninstaller != nil {
 			if _, found := r.SetupUninstaller(); found {
 				return updates.InstallerSetup
@@ -184,8 +181,6 @@ func (r Remover) removeBundle(out io.Writer, executable string, report Text) err
 	if !inside {
 		return r.removeManual(out, executable, report)
 	}
-	// The tray holds no port, so it is asked to quit rather than required:
-	// the deletion below works whether or not it is still listening.
 	r.AskTrayToQuit()
 	if err := removeHomebrewLinks(bundle); err != nil {
 		return err

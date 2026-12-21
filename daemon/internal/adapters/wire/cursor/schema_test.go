@@ -276,8 +276,6 @@ func TestStrictRunRequest(t *testing.T) {
 	if err != nil {
 		t.Fatalf("BuildHistory() error = %v", err)
 	}
-	// buildRunRequest already returns the whole client message; wrapping it
-	// again would test a shape Relo never sends.
 	assertStrict(t, "client", buildRunRequest(history.State, action, strictSelection()))
 }
 

@@ -64,8 +64,6 @@ func DecompressSeed(seed Seed) ([]byte, error) {
 // keeps the compressed bytes in memory and decompresses them on first read.
 func SeedFromDataset(data []byte, fetchedAt time.Time) (Seed, error) {
 	var compressed bytes.Buffer
-	// BestCompression is a valid level and bytes.Buffer cannot fail a write,
-	// so the writer cannot report an error here.
 	writer, _ := gzip.NewWriterLevel(&compressed, gzip.BestCompression)
 	writer.ModTime = fetchedAt
 	_, _ = writer.Write(data)

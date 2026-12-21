@@ -15,8 +15,6 @@
 
 	let { value, onchange }: Props = $props();
 
-	// The radar opens on the colour it is given and then owns its own cursor: the
-	// effect below only follows a colour changed somewhere else.
 	let cursor = $state<Hsv>(untrack(() => hexToHsv(value)));
 	let field = $state<string>(untrack(() => value));
 	let invalid = $state(false);
@@ -24,8 +22,6 @@
 
 	const colour = $derived(hsvToHex(cursor));
 
-	// A colour changed anywhere else lands in the radar, which is what keeps the
-	// cursor on the accent the console is actually wearing.
 	let held = untrack(() => value);
 	$effect(() => {
 		if (value !== held) {

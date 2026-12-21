@@ -378,8 +378,6 @@ func TestWatchConfigAdoptsTheStoredLanguage(t *testing.T) {
 	if tooltip == "" {
 		t.Fatal("the tooltip was never re-rendered for the new language")
 	}
-	// The file did not change, so the second read reaches nothing new and
-	// keeps the language it adopted.
 	a.applyLanguage("en")
 	if stub.tooltip() == tooltip {
 		t.Fatal("the tooltip did not follow the language back to English")
@@ -428,7 +426,6 @@ func TestLoadActivityTotalsTheSnapshot(t *testing.T) {
 		t.Fatalf("activity = %+v, want requests 7 and spend 100", got)
 	}
 
-	// A failed read is a failed read, not a stale menu.
 	failing, _ := testAppWithTray(t, &fakeControl{}, Options{Home: t.TempDir()})
 	failing.source = newDesktopSource(stubActivitySource{err: errors.New("no database")})
 	failing.loadActivity()
@@ -578,8 +575,6 @@ func TestQuitBlocksNewCycles(t *testing.T) {
 	a.quitting.Store(true)
 	a.restartProxy()
 	a.forceRestartProxy()
-	// The refused cycles report nothing; the settle below is what makes the
-	// absence observable, since a cycle that ran reports from a goroutine.
 	deadline := time.Now().Add(200 * time.Millisecond)
 	for time.Now().Before(deadline) {
 		if got := logs.String(); got != "" {
@@ -643,7 +638,6 @@ func TestRefreshUpdateShowsTheNewerBuild(t *testing.T) {
 		t.Fatal("the update row did not appear for a newer build")
 	}
 
-	// A check that reached nothing keeps the row it drew.
 	a.opts.URL = "http://127.0.0.1:1"
 	a.refreshUpdate()
 	if !a.itemUpdate.IsVisible() {
@@ -672,8 +666,6 @@ func fakeDaemon(t *testing.T, status int, body, token string) *httptest.Server {
 		if r.URL.Path != "/api/v1/updates" {
 			t.Errorf("path = %q, want /api/v1/updates", r.URL.Path)
 		}
-		// The transport trims the trailing space, so an empty token arrives as
-		// a bare "Bearer".
 		if status == http.StatusOK && r.Header.Get("Authorization") != strings.TrimSpace("Bearer "+token) {
 			t.Errorf("Authorization = %q, want %q", r.Header.Get("Authorization"), "Bearer "+token)
 		}

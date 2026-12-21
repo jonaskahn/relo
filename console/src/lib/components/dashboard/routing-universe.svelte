@@ -22,10 +22,6 @@
 	import type { AccessKey, Provider } from '$lib/types';
 	import { cn } from '$lib/utils';
 
-	// RoutingUniverse is the map of where the window's traffic went: the agents that sent
-	// the requests on one rail, Relo in the middle, and the connections that served them
-	// on the other. The newest request's route is the one the tunnel follows.
-
 	interface Props {
 		traffic: TunnelTraffic;
 		keys: AccessKey[];
@@ -54,9 +50,6 @@
 		class: className
 	}: Props = $props();
 
-	// The caption states how fresh the map is, so a quiet window is not read as a
-	// frozen one. It ticks on its own, because a read that fails leaves the map
-	// on screen with nothing else to announce it.
 	const FRESH_TICK_MS = 30_000;
 	let now = $state(Date.now());
 	onMount(() => {
@@ -65,8 +58,6 @@
 	});
 	const age = $derived(ageOf(refreshedAt, now));
 
-	// The action spins while its read runs, so the operator sees the map is
-	// being read rather than wondering whether the press landed.
 	let refreshing = $state(false);
 	async function refresh() {
 		if (refreshing) return;
@@ -78,11 +69,7 @@
 		}
 	}
 
-	// The tunnel is drawn at the width it is given, so the names on it keep the size
-	// the card's type is. The card's own width is read once the browser has laid it out.
 	let width = $state(0);
-	// The card gives the tunnel the height it has left, so the map fills the space
-	// beside the figures.
 	let height = $state(0);
 
 	const tunnel = $derived(
@@ -94,10 +81,7 @@
 		})
 	);
 
-	// A card too narrow for two rails draws the rails as lists instead of a map.
 	const narrow = $derived(width > 0 && width < MIN_TUNNEL_WIDTH);
-	// A window that carried nothing says so in place of the map, so the card keeps
-	// its shape and the traffic that arrives later slides into it.
 	const empty = $derived(tunnel.agents.length === 0 && tunnel.connections.length === 0);
 	const FADE_MS = 160;
 	const FADE_OUT_MS = 120;
@@ -191,15 +175,12 @@
 </div>
 
 <style>
-	/* The map stands on a recessed panel, so the dots of its grid read as depth
-	   rather than as a texture laid over the card. */
 	.canvas {
 		background-color: var(--sunken);
 		background-image: radial-gradient(var(--line) 1px, transparent 1px);
 		background-size: 20px 20px;
 		border-radius: var(--radius-panel);
 		overflow: hidden;
-		/* The canvas grows with the traffic it holds, and eases there. */
 		transition: min-height 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 

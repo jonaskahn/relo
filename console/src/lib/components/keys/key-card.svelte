@@ -13,11 +13,6 @@
 	import { cardLayoutCard } from '$lib/theme.svelte';
 	import type { AccessKey } from '$lib/types';
 
-	// KeyCard is one client key: its name, who it was issued for, the hint
-	// that identifies it without revealing it, and when it was last used. The
-	// whole card opens the detail; the selection checkbox is a separate
-	// control so it never takes the card's click.
-
 	interface Props {
 		accessKey: AccessKey;
 		selectable?: boolean;

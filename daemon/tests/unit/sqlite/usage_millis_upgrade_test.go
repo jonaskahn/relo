@@ -31,16 +31,12 @@ func TestUsageTimestampUpgradeToMillis(t *testing.T) {
 		"version INTEGER NOT NULL PRIMARY KEY, applied_at INTEGER NOT NULL, checksum TEXT NOT NULL) STRICT"); err != nil {
 		t.Fatalf("create the migration table: %v", err)
 	}
-	// Everything up to the origin column, which is where this migration
-	// begins.
 	for _, migration := range migrations[:9] {
 		if err := sqlite.ApplyMigration(db, migration); err != nil {
 			t.Fatalf("ApplyMigration(%d) error = %v", migration.Version, err)
 		}
 	}
 	ctx := context.Background()
-	// One row in the old second-scale unit, and one already in milliseconds,
-	// so the conversion is proven to skip a row it must not touch.
 	seconds := int64(1_757_000_000)
 	millis := int64(1_757_000_000_000)
 	for _, stamp := range []int64{seconds, millis} {

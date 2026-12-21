@@ -138,8 +138,6 @@ func freePorts(ports []int) error {
 	inspector := portInspector{}
 	var failures []error
 	for _, candidate := range ports {
-		// A port nobody listens on needs no ending, so its report is not a
-		// failure an operator has to answer for.
 		if err := inspector.Terminate(candidate); err != nil && !errors.Is(err, ErrNoPortOwner) {
 			failures = append(failures, err)
 		}
@@ -325,8 +323,6 @@ func RequestStop(ctx context.Context, home string, published Runtime) error {
 	client := &http.Client{Timeout: stopTimeout}
 	response, err := client.Do(request)
 	if err != nil {
-		// A daemon that died on its own is already stopped, so a connection
-		// that failed is not a reason to report a failure.
 		return nil
 	}
 	defer func() { _ = response.Body.Close() }()

@@ -23,9 +23,6 @@
 		isAddKey?: boolean;
 		targetLabel?: string;
 		templateId?: string;
-		// billing is the connection the commit will store, so the last look before
-		// the write names what it will cost. The stepper computes it once from the
-		// draft, so the review never classifies a connection a second way.
 		billing?: BillingInput;
 	}
 
@@ -61,11 +58,7 @@
 		probe?.counts ?? { listed: 0, matched: 0, priced: 0, from_listing: 0, from_manual: 0 }
 	);
 
-	// The keyless pool takes no account and logs what it is sent, so the
-	// operator reads that beside the models they are about to route to it.
 	const retainsPrompts = $derived(templateId === 'kilo-free');
-	// The signed-out OpenCode lane is served to OpenCode's own client, so a
-	// request Relo sends without OpenCode's own prompt is refused.
 	const clientOnly = $derived(isOpenCodeFreeConnection({ template_id: templateId }));
 	const freeModels = $derived((probe?.models ?? []).filter((model) => model.is_free));
 	const freeIds = $derived(freeModels.map((model) => model.id));
@@ -136,8 +129,6 @@
 					oninput={(event) => onchange({ label: event.currentTarget.value })}
 				/>
 			</div>
-			<!-- What the connection will cost is part of the last look: the same chip
-			     the card, the row, and the detail header wear. -->
 			<div class="flex items-center gap-2 text-xs text-muted-foreground">
 				<span>{$t('ui.pages.providersPage.review.billing')}</span>
 				<BillingChip provider={{ id: providerId, ...billing }} />

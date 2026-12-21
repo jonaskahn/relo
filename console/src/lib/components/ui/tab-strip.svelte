@@ -14,8 +14,6 @@
 		value: string;
 		label: string;
 		icon?: IconName;
-		// count names a total beside the label, such as a connection's model
-		// count. A negative count hides the figure.
 		count?: number;
 	};
 
@@ -28,8 +26,6 @@
 
 	let { tabs, value, ariaLabel, class: className = '' }: Props = $props();
 
-	// The thumb rides the same spring as the segmented control from the
-	// active trigger's measured offset. Reduced motion parks it hard.
 	let list: HTMLDivElement | null = $state(null);
 	let thumbReady = $state(false);
 	let reduced = $state(false);
@@ -37,8 +33,6 @@
 	const thumb = spring({ left: 0, width: 0 }, TAB_SPRING);
 
 	function measure(hard: boolean, key = '') {
-		// A key that has not changed means the geometry has not moved, so the
-		// thumb is already where it belongs.
 		if (!hard && measuredKey === key) return;
 		measuredKey = key;
 		const root = list;
@@ -47,8 +41,6 @@
 		if (!active) return;
 		const target = thumbTarget([{ left: active.offsetLeft, width: active.offsetWidth }], 0);
 		if (hard) {
-			// The store types expose no hard set, so a full spring parks the
-			// thumb instantly instead.
 			const { stiffness, damping } = thumb;
 			thumb.stiffness = 1;
 			thumb.damping = 1;
@@ -59,8 +51,6 @@
 			void thumb.set(target);
 		}
 		thumbReady = true;
-		// A strip that overflows on a phone brings the active tab back into
-		// view; a strip that fits never scrolls anything.
 		if (root.scrollWidth > root.clientWidth) {
 			active.scrollIntoView({
 				block: 'nearest',
@@ -82,9 +72,6 @@
 		return () => window.removeEventListener('resize', onResize);
 	});
 
-	// A new value or a new locale re-measures after paint, so the thumb sits
-	// under the translated label. The key names exactly what moves the thumb;
-	// measure() reads it so the effect subscribes to it.
 	const thumbKey = $derived(`${value} ${tabs.map((tab) => tab.label).join(' ')}`);
 
 	$effect(() => {

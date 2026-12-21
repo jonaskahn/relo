@@ -62,7 +62,6 @@ func (t *Tray) SetTemplateIcon(png []byte) {
 
 	if setter, ok := t.Platform.(interface{ SetTemplateIcon([]byte) error }); ok {
 		if err := setter.SetTemplateIcon(png); err != nil {
-			// Non-fatal: icon may not render but tray remains functional.
 			_ = err
 		}
 	}

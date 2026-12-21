@@ -25,8 +25,6 @@
 
 	let { agent, state, copy, token, urls, copied, warnings = [], oncopy }: Props = $props();
 
-	// A failure stays here with its reason and the way out, so the operator reads
-	// it before leaving rather than after a toast has gone.
 	const snippet = $derived(
 		agent.manages_files || !token ? '' : setupSnippet(agent.client, urls, token).code
 	);

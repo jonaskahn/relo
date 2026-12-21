@@ -107,8 +107,6 @@ func TestCommitProbeStoresFreeOnly(t *testing.T) {
 		t.Fatalf("stored connection = %+v, found %t, want free-only", host, found)
 	}
 
-	// The paid model is switched back on, the way an operator's toggle would,
-	// and the published list still hides it: the flag decides, not the switch.
 	if err := manager.ToggleModels(context.Background(), id, []string{"big-pickle"}, true); err != nil {
 		t.Fatalf("ToggleModels() error = %v", err)
 	}
@@ -161,7 +159,6 @@ func TestRefreshDropsPaidModelsOnFreeOnlyConnection(t *testing.T) {
 		t.Fatalf("published models = %v, want paid models hidden", ids)
 	}
 
-	// Re-applying the stored roster keeps the paid rows out as well.
 	if _, err := manager.RefilterProviderModels(context.Background(), id); err != nil {
 		t.Fatalf("RefilterProviderModels() error = %v", err)
 	}

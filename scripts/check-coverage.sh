@@ -1,10 +1,4 @@
 #!/usr/bin/env bash
-# Per-package coverage gate. Reads the source/test mapping in
-# daemon/tests/coverage.tsv.
-#
-# The gate fails when a mapped test package is missing, when a source package
-# under daemon/internal is neither mapped nor declared exempt, when a mapped
-# test run fails, or when a source package falls below the threshold.
 set -uo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -13,9 +7,6 @@ threshold="${COVERAGE_THRESHOLD:-90.0}"
 mapping="$backend/tests/coverage.tsv"
 fail=0
 
-# A pipeline that charts coverage asks for one profile by naming it here. The
-# path is resolved against the repository root so the caller never has to know
-# which directory the gate measures from.
 coverage_out=""
 if [ -n "${COVERAGE_OUT:-}" ]; then
   case "$COVERAGE_OUT" in
@@ -26,20 +17,12 @@ fi
 
 cd "$backend" || exit 1
 
-# The floors in tests/coverage.tsv are measured with the toolchain daemon/go.mod
-# declares. A newer local Go instruments a different set of statements, so the
-# gate would report a different percentage for the same tests; pinning the
-# toolchain keeps one number true for every machine and for CI.
 toolchain="go$(awk '$1 == "go" {print $2; exit}' go.mod)"
 export GOTOOLCHAIN="$toolchain"
 
 declare -A mapped
 profiles=()
 
-# The gate fails when a mapped test package is missing, when a source package
-# under daemon/internal is neither mapped nor declared exempt, when a mapped
-# test run fails, or when a package measures below its floor. The floor is the
-# global threshold unless the row names its own.
 measure() {
 	local source="$1" tests="$2" floor="$3" profile target directory
 	local targets=() resolved=()
@@ -98,7 +81,6 @@ while IFS=$'\t' read -r source tests rest; do
 	measure "$source" "$tests" "${rest:-$threshold}"
 done <"$mapping"
 
-# Every source package must be a decision, not an oversight.
 while read -r package; do
   source="$(printf '%s' "$package" | sed "s|^github.com/jonaskahn/relo/||")"
   case "$source" in internal/*) ;; *) continue ;; esac
@@ -108,8 +90,6 @@ while read -r package; do
   fi
 done < <(go list -f '{{.ImportPath}}' ./internal/...)
 
-# One profile for the caller that asked for it: the rows instrument disjoint
-# source packages, so their bodies concatenate into a single valid profile.
 if [ -n "$coverage_out" ]; then
   {
     echo "mode: atomic"

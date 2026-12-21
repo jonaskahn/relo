@@ -30,10 +30,6 @@
 		coverage = ''
 	}: Props = $props();
 
-	// A member naming a bare identifier follows every connection that serves
-	// it, so it has no single logo: the Auto badge says so and the identifier
-	// reads alone. One stored before a member could be bare carries no kind
-	// and is read the same way.
 	const bare = $derived(memberKind(member) === 'auto' || member.provider_id === '');
 </script>
 

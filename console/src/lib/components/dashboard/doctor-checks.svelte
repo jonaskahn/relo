@@ -7,11 +7,6 @@
 	import StatusBadge from '$lib/components/ui/status-badge.svelte';
 	import type { DoctorCheck } from '$lib/types';
 
-	// DoctorChecks is the daemon's own report on this machine: one status row
-	// per check, the ones that need attention first, with the fix named when
-	// a check is failing. The card stops at half the height of the request
-	// list beside it, and the checks scroll inside it.
-
 	interface Props {
 		checks: DoctorCheck[];
 		loading?: boolean;

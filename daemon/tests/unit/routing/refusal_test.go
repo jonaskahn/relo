@@ -34,8 +34,6 @@ func TestCoolingRefusalSaysWhenToAskAgain(t *testing.T) {
 	if len(refused.Candidates) != 0 {
 		t.Fatalf("Plan() = %v, want no candidate while the route waits", refused.Candidates)
 	}
-	// The refusal reads as a no-route to a caller that only checks for one, and
-	// as itself to a caller that wants to say when to come back.
 	var cooling *routing.CoolingError
 	if !errors.As(err, &cooling) {
 		t.Fatalf("Plan() error = %v, want a cooling refusal", err)
@@ -145,7 +143,6 @@ func TestFailoverKeepsALoneCandidate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Plan() error = %v", err)
 	}
-	// alpha is the only connection serving it, so there is no choice to make.
 	router.MarkFailed(plan.Candidates[0])
 	lone, err := router.Plan(ctx, routing.Request{Model: "alpha"})
 	if err != nil {
@@ -164,7 +161,6 @@ func TestRouterWithoutAFailoverRefusesNothing(t *testing.T) {
 	ctx := context.Background()
 	router, _ := newRouter(t, catalog.StrategyPriority)
 
-	// A plan that named no route has no group to keep out of the next plans.
 	router.MarkGroupFailed(routing.Plan{})
 	router.MarkGroupSucceeded(routing.Plan{})
 	router.MarkFailed(routing.Candidate{})
@@ -189,7 +185,6 @@ func TestUnconfiguredModelNamesWhatToLink(t *testing.T) {
 		BaseURL: upstream.URL, Auth: catalog.AuthAPIKey,
 		Models: []string{"alpha"}, ModelsFormat: catalog.ModelsNone,
 	})
-	// The connection is known but no account can serve it.
 	router := routing.New(routing.Options{Catalog: testkit.ReloadCatalog(t, db, unavailable{})})
 
 	refused, err := router.Plan(ctx, routing.Request{Model: "alpha"})

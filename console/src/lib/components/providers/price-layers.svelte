@@ -13,8 +13,6 @@
 
 	let longContext = $state(false);
 
-	// The four rows a price table shows, plus the long-context rates that only
-	// apply above a threshold and stay folded away until asked for.
 	const rows: { key: keyof Prices; labelKey: string }[] = [
 		{ key: 'input', labelKey: 'ui.pages.providersPage.models.input' },
 		{ key: 'output', labelKey: 'ui.pages.providersPage.models.output' },

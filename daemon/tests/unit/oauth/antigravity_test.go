@@ -28,8 +28,6 @@ func TestAntigravityFingerprint(t *testing.T) {
 		}
 	})
 
-	// The redirect has to be the one the client is registered for, or Google
-	// refuses the sign-in before the account is ever consulted.
 	t.Run("the sign-in returns to the registered callback", func(t *testing.T) {
 		server, _ := newProvider(t)
 		server.handle("/token", jsonHandler(`{"access_token":"a","refresh_token":"r","expires_in":3600}`))

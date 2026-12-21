@@ -12,9 +12,7 @@ import (
 )
 
 func main() {
-	// Light mode icon: green (visible on light taskbar backgrounds).
 	iconLight := generateIcon(22, color.RGBA{R: 0, G: 180, B: 80, A: 255})
-	// Dark mode icon: bright cyan (visible on dark taskbar backgrounds).
 	iconDark := generateIcon(22, color.RGBA{R: 0, G: 230, B: 230, A: 255})
 
 	tray := systray.New()

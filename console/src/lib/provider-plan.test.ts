@@ -88,8 +88,6 @@ describe('isPlanConnection', () => {
 		expect(isPlanConnection({ modelsdev_provider_id: 'zai-coding-plan' })).toBe(true);
 	});
 
-	// A curated plan is a plain key with nothing in its identifier saying so, so
-	// the list is what makes it a plan.
 	it('counts a curated template the pay-as-you-go rules would miss', () => {
 		const plan = {
 			template_id: 'open-design',
@@ -116,16 +114,11 @@ describe('billingLane', () => {
 		expect(billingLane({ template_id: 'alibaba', kind: 'key' })).toBe('payg');
 		expect(billingLane({ template_id: 'bedrock', kind: 'cloud' })).toBe('payg');
 		expect(billingLane({ template_id: 'ollama', kind: 'local' })).toBe('local');
-		// A connection that names no template, and one that names no kind, are
-		// both read rather than rejected.
 		expect(billingLane({ id: 'openai', kind: 'key' })).toBe('payg');
 		expect(billingLane({})).toBe('local');
 	});
 });
 
-// The two copies of this rule are the console's and the tray's, and they must
-// list the same curated templates: a connection the chip calls a plan and the
-// tray charges for is the bug this test exists to stop.
 describe('the tray copy', () => {
 	it('lists the same plan templates as the daemon', () => {
 		const source = readFileSync('../daemon/internal/cli/desktop_source.go', 'utf8');

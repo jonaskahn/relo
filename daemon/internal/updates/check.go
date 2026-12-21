@@ -127,16 +127,8 @@ func (c *Checker) Status(ctx context.Context) Status {
 		return cached
 	}
 
-	// The feed is read without the lock, so one slow fetch never stacks
-	// every caller of the console behind it.
 	status := statusBase(c)
-	// The catalog carries the newest beta, the newer release's notes, and the
-	// running version's notes, so it is read once here and shared by all
-	// three. A missing catalog leaves the feed's answer to stand.
 	catalog, catalogErr := c.catalog(ctx)
-	// A beta follows the catalog's latest_beta: CI writes it on every beta
-	// publish, so it names the newest beta without waiting for the feed. The
-	// releases feed remains the fallback when the catalog cannot be read.
 	if !isPrerelease(c.Current) || !applyBetaCatalog(catalog, catalogErr, c.Current, &status) {
 		body, err := c.fetch()(ctx, c.feedURL())
 		if err == nil {
@@ -213,8 +205,6 @@ func applyCatalogRelease(status *Status, release manifestRelease) {
 }
 
 func (c *Checker) catalog(ctx context.Context) (manifest, error) {
-	// The status cache bounds this read to once per TTL, so the catalog needs
-	// no cache of its own.
 	body, err := c.manifestFetch()(ctx, c.manifestURL())
 	if err != nil {
 		return manifest{}, err
@@ -416,8 +406,6 @@ func releaseTag(href string) string {
 
 func isPrerelease(version string) bool {
 	trimmed := strings.TrimPrefix(strings.TrimSpace(version), "v")
-	// Build metadata states no order and may carry a hyphen, so it is
-	// dropped before the prerelease tail is read.
 	if index := strings.IndexByte(trimmed, '+'); index >= 0 {
 		trimmed = trimmed[:index]
 	}
@@ -435,9 +423,6 @@ type parsedVersion struct {
 
 func parseVersion(value string) parsedVersion {
 	trimmed := strings.TrimPrefix(strings.TrimSpace(value), "v")
-	// Build metadata states no order, and the numbers stop at the first field
-	// that is not one, so a feed naming a version loosely still compares on
-	// the part it does state.
 	if i := strings.IndexByte(trimmed, '+'); i >= 0 {
 		trimmed = trimmed[:i]
 	}

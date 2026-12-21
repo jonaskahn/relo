@@ -164,8 +164,6 @@ func TestTheProviderOwnMillionTokenSpellingListsOnce(t *testing.T) {
 	if len(entries) != 2 {
 		t.Fatalf("entries = %+v, want one row per model", entries)
 	}
-	// The marker the provider spelled stays, because dropping it would name the
-	// other model; the marker Relo would add beside it does not.
 	if id := anthropicModelID(entries[1]); id != "claude-relo-teamorouter--kimi-k3[1M]" {
 		t.Fatalf("id = %q, want the provider's own marker spelled once", id)
 	}
@@ -176,16 +174,12 @@ func TestTheProviderOwnMillionTokenSpellingListsOnce(t *testing.T) {
 		t.Fatalf("entry = %+v, want the full window with no twin", entries[1])
 	}
 
-	// The same model narrowed below a million loses its twin, so it carries no
-	// marker of Relo's to double up on the one the provider spelled.
 	narrowed := int64(catalog.DefaultContext)
 	if id := anthropicModelID(listedModel{
 		ProviderID: "teamorouter", SourceModelID: "kimi-k3[1M]", ContextWindow: &narrowed,
 	}); id != "claude-relo-teamorouter--kimi-k3[1M]" {
 		t.Fatalf("id = %q, want the provider's marker and none of ours", id)
 	}
-	// A paired model whose provider spelled a marker keeps only ours, so one
-	// identifier never carries two.
 	if id := anthropicModelID(listedModel{
 		ProviderID: "teamorouter", SourceModelID: "kimi-k3[1M]",
 		Paired: true, ContextWindow: &window,

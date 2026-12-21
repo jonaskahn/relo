@@ -69,17 +69,9 @@
 	let loading = $state(true);
 	let failure = $state('');
 
-	// running names the one action in flight, so its own control carries the
-	// spinner while every other control stays live: one agent's work never
-	// freezes the page.
 	let running = $state<Running>(null);
-	// cardFailure is the one failure an action on a card reports inline, since the
-	// card is the surface the operator is looking at.
 	let cardFailure = $state<{ id: string; text: string } | null>(null);
 
-	// The detail modal is the whole surface for one agent. Its body and footer swap
-	// per step, so setup, its result and the one-time key are steps of this one
-	// modal rather than modals stacked on it.
 	let detailOpen = $state(false);
 	let detail = $state.raw<IntegrationView | null>(null);
 	let step = $state<AgentStep>('view');
@@ -91,42 +83,27 @@
 	} | null>(null);
 	let confirmFailure = $state('');
 
-	// The key section reads the stored secret on demand, so the eye control shows
-	// what the agent actually runs with rather than only the hint. It is cleared
-	// when the modal closes.
 	let keyVisible = $state(false);
 	let keyToken = $state('');
 	let keyLoading = $state(false);
 	let keyCopied = $state(false);
 	let keyFailure = $state('');
-	// A minted token exists once, in memory, for the step that produced it.
 	let revealCopied = $state(false);
 
-	// The confirmation an irreversible action opens once the modal has closed.
 	let confirming = $state<ConfirmAction | null>(null);
 	let pendingConfirm = $state<ConfirmAction | null>(null);
 	let confirmOpen = $state(false);
 	let confirmBusy = $state(false);
-	// A removal the daemon stopped because it holds no copy to put back. The
-	// confirmation stays open and asks the same question with the force flag.
 	let forcingRemove = $state(false);
 
-	// The models the agent's own key reaches, read through the data plane the agent
-	// is pointed at. The model preferences read them.
 	let models = $state<IntegrationModel[]>([]);
 	let modelsState = $state<'idle' | 'loading' | 'ready' | 'failed'>('idle');
-	// The proxy warning is being read, so the diagram draws proxy before it is written.
 	let modeFailure = $state('');
-	// The mode a set-up will write, chosen in the modal before anything is written.
 	let chosenMode = $state<'env' | 'proxy'>('env');
-	// How long a continued Claude thread stays rebuildable, read once for the
-	// detail card that sets it.
 	let threadDays = $state(30);
 	let verifying = $state(false);
 	let verifyRead = $state<{ ok: boolean; copy: string } | null>(null);
 
-	// The address a client points at, read from the daemon rather than written
-	// here, so a snippet never names a port nothing serves.
 	let dataPlane = $state<DataPlaneAddress[]>([]);
 	const urls = $derived<DataPlaneURLs>({
 		openai:
@@ -139,8 +116,6 @@
 
 	const { configured } = $derived(splitAgents(agents));
 
-	// addOpen is the add-agent flow: choose, set up, verify, done. The roster
-	// underneath reloads when the flow closes after doing work.
 	let addOpen = $state(false);
 
 	onMount(() => void load());
@@ -149,8 +124,6 @@
 	// the cards an operator is reading keep their order and their scroll.
 	async function load(silent = false) {
 		if (!silent) failure = '';
-		// The roster and the data plane are separate reads, so they go out
-		// together rather than one after the other.
 		const [roster, status, settings] = await Promise.allSettled([
 			api<{ items: IntegrationView[] }>('/integrations'),
 			api<StatusResponse>('/status'),
@@ -170,13 +143,11 @@
 		}
 	}
 
-	// The mode the operator has picked but not yet saved, for an agent that is already set up.
 	const modeDirty = $derived(
 		!!detail?.enabled &&
 			choosesMode(detail) &&
 			chosenMode !== (detail.mode === 'proxy' ? 'proxy' : 'env')
 	);
-	// The diagram follows the pick. Its dots run only for the stored wiring, once it is applied.
 	const diagramMode = $derived(chosenMode);
 	const diagramLive = $derived(
 		!modeDirty &&
@@ -198,7 +169,6 @@
 			agents = patchAgent(agents, next);
 			detail = next;
 			chosenMode = next.mode === 'proxy' ? 'proxy' : 'env';
-			// Claude Code moved with Desktop, so its card is read again rather than patched.
 			if (follows) void load(true);
 		} catch (error) {
 			modeFailure = modeMessage(error);
@@ -211,7 +181,6 @@
 		return error instanceof Error ? error.message : String(error);
 	}
 
-	// The codes that mean Relo could not take its certificate out of the system.
 	const TRUST_REMAINS = new Set(['trust_remains', 'cowork_trust_remains']);
 
 	// A mode refusal the daemon names by code is worded here, so it reads in the
@@ -243,8 +212,6 @@
 
 	function closeDetail() {
 		detailOpen = false;
-		// A token exists once. Closing the modal drops it from memory, so it cannot
-		// be read back later.
 		resetKey();
 	}
 
@@ -297,8 +264,6 @@
 				...(action === 'setup' ? setupRequest(agent) : {})
 			});
 			await patch(answer);
-			// Set up, repair and rotation report their result in the modal before the
-			// operator leaves; the rest report in a toast carrying the action's verb.
 			if (action === 'setup' || action === 'repair' || action === 'rotate') {
 				openDetail(answer.integration);
 				reportResult(answer, action);
@@ -310,9 +275,6 @@
 				);
 			}
 		} catch (error) {
-			// A failure stays next to the control that failed, with the reason and
-			// the fix, rather than in a toast the operator did not ask for. The modal
-			// only reports for the agent it is showing.
 			if (detailOpen && detail?.id === agent.id) {
 				result = {
 					state: 'failed',
@@ -471,9 +433,6 @@
 		const agent = detail;
 		const action = confirming;
 		confirmBusy = true;
-		// Rotation reports in the modal with the key it minted, so the confirmation
-		// closes first and the modal returns underneath it rather than the operator
-		// being dropped on the grid. Never two overlays at once.
 		if (action === 'rotate') {
 			confirmOpen = false;
 			confirming = null;
@@ -492,10 +451,6 @@
 				openDetail(answer.integration);
 				reportResult(answer, 'setup');
 			} else {
-				// The operator's "remove" is the daemon's "disable": Relo takes its
-				// configuration back out, restores what it snapshotted, and retires the
-				// key it minted. A removal Relo cannot put back asks again with the
-				// force flag, which strips Relo's part out of the file instead.
 				await api(integrationPath(agent.id, action), {
 					method: 'POST',
 					...(forcingRemove ? { body: JSON.stringify({ force: true }) } : {})
@@ -521,9 +476,6 @@
 				);
 			}
 		} catch (error) {
-			// The confirmation itself reports the failure, so the operator is not left
-			// wondering whether anything happened. One failure the operator can answer
-			// keeps the dialog open and asks the destructive question again.
 			if (action === 'remove' && offersForcedRemoval(error)) {
 				forcingRemove = true;
 				confirmFailure = message(error);
@@ -569,9 +521,6 @@
 						: $t('ui.pages.integrationsPage.rotateBody')
 	);
 
-	// primary is the modal's one primary for the view step: what the operator most
-	// likely came to do about this agent right now. A drifted agent is offered its
-	// repair, a healthy one its verification, an unwired one its set-up.
 	const primary = $derived.by<{ key: Work; icon: IconName; act: () => void } | null>(() => {
 		const agent = detail;
 		if (!agent) return null;
@@ -682,7 +631,6 @@
 	{/if}
 </div>
 
-<!-- One modal for one agent. Its body and footer swap per step: the wiring, the result of an action, and the one-time key an action minted. -->
 <CenteredModal
 	bind:open={detailOpen}
 	onOpenChange={(value) => {
@@ -702,8 +650,6 @@
 						{detail.last_error}
 					</p>
 				{/if}
-				<!-- Verification reports beside the wiring it proves, as a line rather than
-				     a toast. The check itself runs from the modal footer. -->
 				{#if verifyRead?.copy}
 					<p
 						class={cn(
@@ -720,8 +666,6 @@
 						{verifyRead.copy}
 					</p>
 				{/if}
-				<!-- One column, row by row. The diagram of how requests travel follows the mode
-				     choice at the full width of the modal. -->
 				<div class="flex min-w-0 flex-col gap-6">
 					<AgentKeySection
 						agent={detail}
@@ -805,8 +749,6 @@
 
 	{#snippet footer()}
 		{#if step !== 'view'}
-			<!-- A result step keeps one way out, and Done returns to the wiring
-			     rather than closing the surface the work happened on. -->
 			<div class="modal-footer justify-end">
 				<Button
 					variant={result?.state === 'failed' ? 'outline' : 'ghost'}
@@ -817,12 +759,8 @@
 				</Button>
 			</div>
 		{:else if detail && primary}
-			<!-- The footer carries the actions alone; the agent's name and how it
-			     stands sit beside the title at the top. -->
 			<div class="flex flex-wrap items-center justify-end gap-x-4 gap-y-2">
 				<div class="modal-footer max-sm:w-full flex-wrap">
-					<!-- The destructive action leads the footer group: named, not a bare
-					     icon, and apart from the primary rather than beside it. -->
 					{#if detail.enabled}
 						<Button
 							variant="destructive"

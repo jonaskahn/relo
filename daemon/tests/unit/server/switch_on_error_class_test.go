@@ -58,7 +58,6 @@ func TestUnlistedStatusSwitchesToTheNextAccount(t *testing.T) {
 		t.Fatalf("authorizations = %v, want the refusal to reach the second account", authorizations(h))
 	}
 
-	// The operator turns the switch off, and the refusal is the answer.
 	patched := h.management(http.MethodPatch, "/api/v1/connections/openai", adminToken,
 		strings.NewReader(`{"switch_on_4xx":false}`))
 	if patched.Code != http.StatusOK {

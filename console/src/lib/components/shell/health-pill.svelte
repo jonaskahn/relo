@@ -22,12 +22,8 @@
 	let notice = $state<UpdateNotice | null>(null);
 	let updateOpen = $state(false);
 	let whatsNewOpen = $state(false);
-	// One popup per load: a failed write must not re-open it on every poll.
 	let whatsNewChecked = false;
 
-	// A poll still waiting for its answers is the same question the timer
-	// would ask again, so the tick that finds one running skips it. That also
-	// keeps a daemon that is not answering from stacking requests forever.
 	let polling = false;
 
 	async function poll() {
@@ -67,10 +63,6 @@
 		};
 	});
 
-	// The pill is one shape in every state: surface fill, a full hairline
-	// border and the same corners as the buttons beside it. A stopped daemon
-	// turns it into the button that opens the manage dialog, which is the
-	// next action it offers.
 	const pill =
 		'inline-flex h-control items-center gap-2 rounded-control bg-surface shadow-float-1 px-3 text-[0.8125rem] font-medium text-ink';
 </script>

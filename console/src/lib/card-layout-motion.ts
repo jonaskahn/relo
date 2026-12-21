@@ -1,11 +1,5 @@
 import { tick } from 'svelte';
 
-// The layout control re-solves the card grid between four and three cards per
-// row. Only the cards move, so the change is measured on them before the class
-// flip and played back as one transform-only morph: a first/last inversion
-// (FLIP) with Web Animations, which touches no inline style and leaves nothing
-// to clean up.
-
 /** How long the shared card morph plays, in milliseconds. A caller that gates its next change on
  *  the grid being settled reads the same number. */
 export const CARD_MORPH_MS = 200;
@@ -80,8 +74,6 @@ export function captureCardBoxes(root?: ParentNode): Map<Element, CardBox> {
  *  so a second press mid-flight is continuous. */
 export async function playCardMorph(before: Map<Element, CardBox>): Promise<void> {
 	if (typeof document === 'undefined' || before.size === 0 || reducedMotion()) return;
-	// Svelte flushes the class change on the microtask, so the new boxes are
-	// only readable once the tick has passed.
 	await tick();
 	for (const [el, from] of before) {
 		if (!isGridCard(el)) continue;

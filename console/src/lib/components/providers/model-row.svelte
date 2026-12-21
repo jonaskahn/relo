@@ -26,8 +26,6 @@
 		onedit: (model: Model) => void;
 		onclone?: (model: Model) => void;
 		ondeleteconfirm?: (model: Model) => void;
-		// onallowoverrides changes the connection setting; the row action is the
-		// only way to reach it from the combined All models list.
 		onallowoverrides?: (model: Model, allowed: boolean) => void;
 		onsavecontext: (model: Model, value: number | null) => Promise<void>;
 		onsavemaxoutput: (model: Model, value: number | null) => Promise<void>;
@@ -59,15 +57,11 @@
 	);
 	const activeAccounts = $derived(model.active_accounts ?? 0);
 	const servingAccounts = $derived(model.serving_accounts ?? 0);
-	// A model some accounts cannot reach is worth naming: the request goes to
-	// the accounts that hold it.
 	const partialCoverage = $derived(
 		model.routable && activeAccounts > 0 && servingAccounts < activeAccounts
 	);
 </script>
 
-<!-- The row-card is a pointer shortcut: the title button is the keyboard
-     target that opens the same model, so the shell itself is not focusable. -->
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article
 	data-model-card={model.provider_id + '/' + model.model_id}

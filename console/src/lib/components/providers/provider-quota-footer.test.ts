@@ -8,9 +8,6 @@ import type { Account, Provider, QuotaWindow } from '$lib/types';
 
 import ProviderQuotaFooter from './provider-quota-footer.svelte';
 
-// The overview card footer numbers every account, warns on one that needs a
-// new sign-in, and puts that action where the quota would be.
-
 beforeAll(() => {
 	addMessages('en', en);
 	init({ fallbackLocale: 'en', initialLocale: 'en' });

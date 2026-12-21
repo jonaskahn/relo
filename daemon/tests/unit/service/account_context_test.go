@@ -22,16 +22,12 @@ func TestAccountModelsContextSizesOneAccount(t *testing.T) {
 	first := h.addAccount("openai", "work", "sk-first")
 	second := h.addAccount("openai", "second", "sk-second")
 
-	// A second model of the connection, so a batch has one model that can take
-	// the size and one that cannot.
 	if _, err := manager.CloneModel(ctx, "openai", appcatalog.CloneRequest{
 		SourceModelID: "model-1", ModelID: "model-2",
 	}); err != nil {
 		t.Fatalf("CloneModel() error = %v", err)
 	}
 
-	// model-1 states a maximum input of its own, which a chosen size may pass:
-	// the provider is the authority, and the console marks the value.
 	ceiling := int64(262_144)
 	if _, err := manager.PatchModel(ctx, "openai", "model-1", appcatalog.ModelPatch{
 		Override: &appcatalog.ModelOverride{MaxInput: &ceiling},
@@ -39,7 +35,6 @@ func TestAccountModelsContextSizesOneAccount(t *testing.T) {
 		t.Fatalf("PatchModel() error = %v", err)
 	}
 
-	// A batch above model-1's ceiling is stored on both models.
 	tooBig := int64(1_000_000)
 	write, err := manager.accounts.SetAccountModelsContext(ctx, first.ID, []string{"model-1", "model-2"}, &tooBig)
 	if err != nil {
@@ -61,7 +56,6 @@ func TestAccountModelsContextSizesOneAccount(t *testing.T) {
 		}
 	}
 
-	// A model the connection does not hold is the one thing a batch skips.
 	missing, err := manager.accounts.SetAccountModelsContext(ctx, first.ID, []string{"model-9"}, &tooBig)
 	if err != nil {
 		t.Fatalf("SetAccountModelsContext(missing) error = %v", err)
@@ -70,7 +64,6 @@ func TestAccountModelsContextSizesOneAccount(t *testing.T) {
 		t.Fatalf("write = %+v, want model-9 skipped", missing)
 	}
 
-	// A size within the ceiling applies to both.
 	sized := int64(200_000)
 	if _, err := manager.accounts.SetAccountModelsContext(ctx, first.ID, []string{"model-1", "model-2"}, &sized); err != nil {
 		t.Fatalf("SetAccountModelsContext(within) error = %v", err)
@@ -95,7 +88,6 @@ func TestAccountModelsContextSizesOneAccount(t *testing.T) {
 		}
 	}
 
-	// A different account keeps the connection's own figure.
 	other, err := manager.accounts.AccountContext(ctx, second.ID)
 	if err != nil {
 		t.Fatalf("AccountContext(second) error = %v", err)
@@ -106,16 +98,12 @@ func TestAccountModelsContextSizesOneAccount(t *testing.T) {
 		}
 	}
 
-	// A second serving account has no account-scoped window, and the shared
-	// model definition is unknown, so the public catalog must not claim an
-	// exact value from the first account alone.
 	advertised := manager.accounts.AdvertisedContexts(ctx)
 	key := appaccount.AdvertisedContextKey("openai", "model-2")
 	if value, found := advertised[key]; found {
 		t.Fatalf("advertised model-2 = %v, want unknown while one serving account is unknown", *value)
 	}
 
-	// Clearing returns the account to the connection's figure.
 	if _, err := manager.accounts.SetAccountModelsContext(ctx, first.ID, []string{"model-1", "model-2"}, nil); err != nil {
 		t.Fatalf("SetAccountModelsContext(clear) error = %v", err)
 	}

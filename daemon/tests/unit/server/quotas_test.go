@@ -119,9 +119,6 @@ func TestQuotaRecording(t *testing.T) {
 		if calls := quota.recorded(); len(calls) != 0 {
 			t.Fatalf("recorded = %+v, want the failed write to be dropped", calls)
 		}
-		// The failure is worth telling the operator about, never worth
-		// hiding from the log. Bookkeeping runs behind the response, so the
-		// test waits for it the way the event tests wait for their streams.
 		deadline := time.Now().Add(5 * time.Second)
 		for time.Now().Before(deadline) {
 			if strings.Contains(h.logBuffer.String(), "record the quota a response reported") {
@@ -215,9 +212,6 @@ func TestQuotaEndpoint(t *testing.T) {
 		if recorder := h.dataPlane(http.MethodPost, "/v1/chat/completions", dataPlaneToken, strings.NewReader(streamingBody())); recorder.Code != http.StatusOK {
 			t.Fatalf("status = %d, want the relayed answer", recorder.Code)
 		}
-		// Bookkeeping runs behind the response, so the freshness note the
-		// live reading carries may not have landed yet; settle the same way
-		// the recording test settles before reading what the response sent.
 		h.settle()
 		var payload struct {
 			Items []struct {

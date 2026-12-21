@@ -30,17 +30,15 @@ func TestStainlessNames(t *testing.T) {
 
 func TestContextBetaApplies(t *testing.T) {
 	cases := map[string]bool{
-		"claude-opus-4-6":          true,
-		"claude-sonnet-4-6":        true,
-		"claude-sonnet-4-5":        true,
-		"claude-haiku-3-5":         true,
-		"claude-opus-4-7":          false,
-		"claude-opus-5-0":          false,
-		"":                         true,
-		"not-a-model":              true,
-		"claude-opus-4-5-20251101": true,
-		// A version the parser matches but the number cannot hold keeps the
-		// legacy behavior instead of failing the beta decision.
+		"claude-opus-4-6":                       true,
+		"claude-sonnet-4-6":                     true,
+		"claude-sonnet-4-5":                     true,
+		"claude-haiku-3-5":                      true,
+		"claude-opus-4-7":                       false,
+		"claude-opus-5-0":                       false,
+		"":                                      true,
+		"not-a-model":                           true,
+		"claude-opus-4-5-20251101":              true,
 		"claude-opus-99999999999999999999999-1": true,
 		"claude-opus-4-99999999999999999999999": true,
 	}

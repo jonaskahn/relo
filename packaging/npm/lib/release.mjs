@@ -1,7 +1,4 @@
-// Where the daemon binaries live and how they are named. Kept out of
-// install.mjs so the rules can be tested without running a download.
 
-// REPO is the GitHub repository the release job uploads to.
 export const REPO = 'https://github.com/jonaskahn/relo';
 
 // version normalizes a release tag, accepting both `v0.1.0` and `0.1.0`.

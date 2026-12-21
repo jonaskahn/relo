@@ -42,16 +42,6 @@
 	import { seedFromCapture, settingsOfSeed, surfaceOfURL, threadOfSeed } from '$lib/log-replay';
 	import type { Group, Model, Provider, UsageCapture } from '$lib/types';
 
-	// The Chat page is the tester an operator opens before pointing a real
-	// client at Relo. It stores its conversations in this browser, so the
-	// daemon keeps no prompt and no reply: each turn is one ordinary request
-	// through the same relay a client uses, and it lands in the log as
-	// internal traffic.
-	//
-	// The page is three panes: the conversations this browser kept on the left,
-	// the answer in the middle, and the target being tested on the right. Each
-	// side pane docks beside the conversation on a wide screen and opens over it
-	// below the dock breakpoint, the same way the console's own rail does.
 	let store = $state<ChatStore>(emptyStore());
 	let notice = $state<ChatStorageNotice>('');
 	let draft = $state('');
@@ -59,24 +49,14 @@
 	let providers = $state.raw<Provider[]>([]);
 	let routes = $state.raw<Group[]>([]);
 	let models = $state.raw<Model[]>([]);
-	// modelsProviderId is the connection the model list belongs to, so a
-	// switch to a conversation on another connection knows to read again.
 	let modelsProviderId = $state('');
 	let loading = $state(true);
 	let catalogFailed = $state('');
-	// replayOf names the request a seeded conversation came from, and
-	// replayDropped names the parts the tester could not carry. Both are read
-	// once, from the address the log drawer opened.
 	let replayOf = $state('');
 	let replayDropped = $state<string[]>([]);
-	// replayFailed marks an address that named a request this page could not read,
-	// so the empty state says why rather than looking untouched.
 	let replayFailed = $state(false);
 
 	const chatSend = new ChatSender();
-	// The sender writes into this page's conversation store and composer, and
-	// reads them back the same way, so a stream is followed without the page
-	// handing it a copy that would go stale.
 	chatSend.bind({
 		store: () => store,
 		setStore: (next) => (store = next),
@@ -90,20 +70,12 @@
 		}
 	});
 
-	// The docked panes are the operator's own layout, remembered across visits.
-	// The first visit opens the conversations and leaves the target closed
-	// unless the window has room for three columns.
 	const firstLayout = readChatPanels(layoutDefaults());
 	let railDocked = $state(firstLayout.threads);
 	let targetDocked = $state(firstLayout.settings);
-	// Below the dock breakpoint each pane opens over the conversation instead,
-	// and only one of them is ever over it.
 	let railOpen = $state(false);
 	let targetOpen = $state(false);
 
-	// Panes move on the shared motion budget: a docked pane re-solves its
-	// width, a sheet slides in from its edge, and both swap instantly under
-	// reduced motion.
 	let reducedMotion = $state(false);
 	const paneMs = $derived(reducedMotion ? 0 : 200);
 
@@ -111,8 +83,6 @@
 	let atLatest = $state(true);
 	let railToggle = $state<HTMLButtonElement | null>(null);
 	let targetToggle = $state<HTMLButtonElement | null>(null);
-	// The three panels are handed their focus: the page decides where a
-	// keyboard goes when a pane opens or closes.
 	let railPanel = $state<{ focusClose: () => void } | null>(null);
 	let target = $state<{ focusClose: () => void; focusTarget: () => void } | null>(null);
 	let composer = $state<{ focus: () => void } | null>(null);
@@ -120,8 +90,6 @@
 	let modelRequest = 0;
 	let draftTimer: ReturnType<typeof setTimeout> | undefined;
 
-	// The opening prompts test what this page is for: that Relo answers, which
-	// model answered, and that a longer reply arrives whole.
 	const suggestions = [
 		'Explain what Relo does in two sentences.',
 		'Name the model that is answering this message.',
@@ -141,19 +109,12 @@
 	);
 	const publishedRoutes = $derived(routes.filter((route) => route.enabled));
 	const ready = $derived(settingsReady(settings));
-	// Settings stay editable throughout a conversation: changing them only
-	// shapes the next request, so a thread's captured model is never lost.
 	const locked = false;
 	const empty = $derived(
 		thread === null || (thread.turns.length === 0 && thread.seed === undefined)
 	);
 	const canSend = $derived(ready && !chatSend.sending && !loading && draft.trim() !== '');
-	// A suggestion is sent whole, so the chips in the opening state wait for a
-	// ready target before they appear.
 	const canSuggest = $derived(ready && !chatSend.sending && !loading);
-	// One union rather than two flags: the composer offers a stop only for
-	// the conversation being answered, and only disables its send for any
-	// request in flight.
 	const composerActivity = $derived(
 		!chatSend.sending
 			? 'idle'
@@ -179,8 +140,6 @@
 				? $t('ui.pages.chatPage.formatMessages')
 				: $t('ui.pages.chatPage.formatChat')
 	);
-	// The header names what a request would call, so the answer above it is
-	// always read with the target it came from.
 	const targetTitle = $derived(
 		loading
 			? $t('ui.common.loading')
@@ -193,8 +152,6 @@
 	const targetDetail = $derived(
 		loading || !ready ? '' : settings.mode === 'format' ? formatLabel : providerLabel
 	);
-	// The header names the conversation on screen, so its title leads and the
-	// target it calls sits in the composer beside the button that sends.
 	const threadTitle = $derived(
 		thread === null || thread.title === '' ? $t('ui.pages.chatPage.untitled') : thread.title
 	);
@@ -228,8 +185,6 @@
 	function followActiveThread() {
 		const active = activeThread(store);
 		draft = active === null ? '' : active.draft;
-		// The draft that was being typed belongs to the conversation just left,
-		// so a save still waiting on its timer is written now.
 		if (draftTimer) {
 			clearTimeout(draftTimer);
 			draftTimer = undefined;
@@ -261,8 +216,6 @@
 		run();
 	}
 
-	// The newest line stays in view when a turn is added or finishes. The
-	// scroll is instant rather than smooth, so it holds under reduced motion.
 	$effect(() => {
 		if (scroller === null) return;
 		const count = thread === null ? 0 : thread.turns.length;
@@ -273,9 +226,6 @@
 		atLatest = true;
 	});
 
-	// A reply still being written is followed too, but only while the reader is
-	// at the latest line: someone who scrolled up to read keeps their place and
-	// returns with the button the page already shows.
 	$effect(() => {
 		if (scroller === null || !chatSend.sending || !atLatest) return;
 		const turns = thread === null ? [] : thread.turns;
@@ -297,8 +247,6 @@
 		return () => {
 			motion.removeEventListener('change', syncMotion);
 			if (draftTimer) clearTimeout(draftTimer);
-			// The sender's own timers and any request still running go with the
-			// page; the history is written first.
 			chatSend.abort();
 			persist();
 		};
@@ -307,8 +255,6 @@
 	async function loadCatalog() {
 		loading = true;
 		catalogFailed = '';
-		// The two catalogs are separate reads, so they go out together rather
-		// than one after the other.
 		const [connections, routeList] = await Promise.allSettled([
 			api<{ items: Provider[] }>('/connections'),
 			api<{ items: Group[] }>('/routes')
@@ -317,8 +263,6 @@
 		else catalogFailed = message(connections.reason);
 		routes = routeList.status === 'fulfilled' ? (routeList.value.items ?? []) : [];
 		seedActiveThread();
-		// A captured request is seeded after the catalogs, because the settings it
-		// carries name a connection and a model that have to exist.
 		await seedFromLog();
 		const current = activeThread(store);
 		await loadModels(current === null ? '' : current.settings.providerId);
@@ -338,15 +282,12 @@
 		if (!Number.isInteger(eventId) || eventId <= 0) return;
 		const seed = await readReplaySeed(eventId, providerId);
 		if (seed === null) {
-			// A seed that could not be read is named on the page, never as a toast.
 			replayFailed = true;
 			clearReplayParam();
 			return;
 		}
 		const settings = settingsOfSeed(seed, { providerId: seed.providerId });
 		const fresh = threadOfSeed(seed, seedSettings(settings));
-		// A conversation with nothing to carry is not worth an empty thread, so a
-		// body with no turns and no prompt reads as the failure it is.
 		if (fresh.turns.length === 0 && fresh.draft === '') {
 			replayFailed = true;
 			clearReplayParam();
@@ -513,9 +454,6 @@
 	function newChat() {
 		const current = activeThread(store);
 		const settings = current === null ? seedSettings(defaultChatSettings()) : current.settings;
-		// A conversation with nothing in it is not something to keep, so the
-		// blank one that "New chat" leaves behind is dropped as the next one
-		// takes its place.
 		const kept: ChatStore = {
 			...store,
 			threads: store.threads.filter((entry) => entry.turns.length > 0 || entry.seed !== undefined)
@@ -690,9 +628,6 @@
 
 <svelte:head><title>{$t('ui.pages.chatPage.title')} · Relo</title></svelte:head>
 
-<!-- A drawer over the conversation is modal, so Escape closes it wherever
-     the focus happens to be. The handler stands down on a wide screen,
-     where the panes are docked and nothing is being dismissed. -->
 <svelte:window onkeydown={onKeydown} />
 
 <div
@@ -747,11 +682,6 @@
 	{/if}
 
 	{#if wide}
-		<!-- The docked rail keeps its place in the row and eases its own width,
-		     so a list that scrolls never re-solves its layout in script. It
-		     stays mounted while closed: reopening must not rebuild the threads.
-		     The grid track goes to zero with it, or the row gap would keep a
-		     gutter where the closed pane used to be. -->
 		<aside
 			class={cn(
 				'flex h-full shrink-0 overflow-hidden transition-[width] duration-200 ease-out motion-reduce:transition-none',
@@ -879,8 +809,6 @@
 		<div class="relative min-h-0 flex-1">
 			<div bind:this={scroller} {onscroll} class="h-full overflow-y-auto px-4">
 				{#if empty}
-					<!-- The opening words sit in the scroll area with the suggestions
-					     under them; the composer keeps the foot of the column. -->
 					<div
 						class="flex min-h-full flex-col items-center justify-center gap-4 px-2 py-6 text-center"
 					>
@@ -961,8 +889,6 @@
 			</div>
 		</div>
 
-		<!-- The composer sits in the flow under the answer: it never floats
-		     over the conversation. -->
 		<div class="shrink-0 px-4 pt-3 pb-4">
 			{#if !atLatest && !empty}
 				<div class="mx-auto mb-2 flex w-full max-w-3xl justify-center">
@@ -1000,8 +926,6 @@
 		</div>
 	</div>
 
-	<!-- The target this conversation is tested with. Docked beside the answer
-	     on a wide screen, and a sheet sliding over it everywhere else. -->
 	{#if wide}
 		<aside
 			class={cn(

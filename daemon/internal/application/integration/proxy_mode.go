@@ -240,9 +240,6 @@ func (m *Manager) writeClaudeProxySettings(ctx context.Context, agent Agent) err
 	if err := m.writeContribution(ctx, agent, fileContribution{kind: KindClaudeSettings, path: path, content: merged, mode: 0o600}); err != nil {
 		return err
 	}
-	// The picker cache belongs to settings mode: a client reached through the
-	// proxy reads the vendor's own list, so a cache naming Relo's address
-	// would point at a surface this client no longer uses.
 	return m.files.RemoveGatewayCache(m.paths.ClaudeConfigDir(), m.paths.BaseURL(agent.Protocol))
 }
 
@@ -344,8 +341,6 @@ func (m *Manager) switchMode(ctx context.Context, agent Agent, record Record, to
 	if current == to {
 		return nil
 	}
-	// The new mode is written first, so a failure leaves the client pointing
-	// at the surface it already used.
 	if err := m.writeClientFiles(ctx, agent, "", EnableOptions{Mode: to, Overwrite: true}); err != nil {
 		return err
 	}

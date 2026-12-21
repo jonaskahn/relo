@@ -60,22 +60,15 @@
 		ontogglecontext
 	}: Props = $props();
 
-	// The sentences behind the warnings the card reports, so it renders one
-	// vocabulary of facts rather than a branch per condition.
 	const warnings = $derived(
 		reasonLines(agent).map((line) => ({
 			key: line.key,
 			copy: $t(line.key, { values: line.values })
 		}))
 	);
-	// The generations an OpenCode file carries; every other agent shows none.
 	const versionsChip = $derived(openCodeVersionChip(agent));
 </script>
 
-<!-- The summary reads as one line whatever its length, and the tooltip carries
-     the whole sentence for a pointer. Its trigger is the description itself
-     rather than a control, because the line sits inside the header's
-     click-to-open button and a second button inside it would be invalid. -->
 {#snippet summaryLine()}
 	<Tooltip.Provider delayDuration={250} disableHoverableContent>
 		<Tooltip.Root>
@@ -126,9 +119,6 @@
 					{@render summaryLine()}
 				</div>
 			</button>
-			<!-- The coverage tags share the head's right column with the status
-			     pill, so a long translated label wraps the row instead of
-			     colliding with the title. -->
 			<div class="flex shrink-0 flex-col items-end gap-1.5">
 				<div class="flex flex-wrap items-center justify-end gap-1.5">
 					{#if agent.id === 'codex' && contextOn(agent)}
@@ -137,8 +127,6 @@
 					<span
 						class={cn(
 							'badge',
-							// Coverage is a fact about Relo, so the untested clients read as a
-							// neutral tag rather than a warning.
 							isTested(agent)
 								? 'bg-accent-soft text-accent-ink ring-1 ring-accent-border'
 								: 'bg-sunken text-muted-foreground'
@@ -162,7 +150,6 @@
 	<CardContent class="flex min-h-0 flex-1 flex-col gap-3 text-xs">
 		<div class="flex items-center justify-between gap-3">
 			<span class="text-muted-foreground">{$t('ui.pages.integrationsPage.keyTitle')}</span>
-			<!-- A key that does not exist reads as a dash, never as a word. -->
 			<span class="mono-data truncate">{agent.key?.token_hint ?? '—'}</span>
 		</div>
 		{#if warnings.length > 0}

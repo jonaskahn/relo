@@ -159,9 +159,6 @@ func (d *daemon) call(t *testing.T, method, path, body string, target any) int {
 }
 
 func TestManagementAPIDrivesARunningDaemon(t *testing.T) {
-	// A daemon that asks for a sign-in exercises both the console redirect and
-	// the token the management API takes, and models.dev is pointed at an empty
-	// local document so no check leaves the machine.
 	catalog := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = io.WriteString(w, "{}")
@@ -195,8 +192,6 @@ func TestManagementAPIDrivesARunningDaemon(t *testing.T) {
 		}))
 		defer upstream.Close()
 
-		// A provider only arrives through a probe and the commit that follows it,
-		// so this subtest adds one against a local upstream first.
 		probe, err := json.Marshal(map[string]any{
 			"custom_id":     "local-upstream",
 			"label":         "Local Upstream",
@@ -267,7 +262,6 @@ func TestManagementAPIDrivesARunningDaemon(t *testing.T) {
 		if code := running.call(t, http.MethodGet, "/api/v1/accounts", "", &listed); code != http.StatusOK {
 			t.Fatalf("list code = %d, want 200", code)
 		}
-		// The commit stored the credential the probe tested, so the new one joins it.
 		found := false
 		for _, account := range listed.Accounts {
 			if account.ID == created.ID {
@@ -305,8 +299,6 @@ func TestManagementAPIDrivesARunningDaemon(t *testing.T) {
 		if code := running.call(t, http.MethodPost, "/api/v1/catalog/refresh", "", &report); code != http.StatusOK {
 			t.Fatalf("catalog refresh code = %d, want 200", code)
 		}
-		// The local catalog document is empty, and the empty answer is what
-		// makes the download a success rather than a failure the update keeps.
 		if report.Providers == nil {
 			t.Fatal("the report names no connections, want the list a console reads")
 		}

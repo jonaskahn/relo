@@ -2,8 +2,6 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 
 import { pageMotion } from './page-motion';
 
-// The action reads the motion preference off the window, so it is stood in
-// for; what is under test is that it hands the preference to the config.
 afterEach(() => {
 	vi.unstubAllGlobals();
 });

@@ -4,11 +4,6 @@
 	import type { SpendReadout } from '$lib/usage-metrics';
 	import type { UsageRollupRow } from '$lib/types';
 
-	// RankTable is one of the two lists under the overview: the busiest
-	// connections or the busiest models, each row a bar behind a name. What a
-	// row states is the page's: a connection's spend and a model's are read
-	// differently.
-
 	interface Props {
 		titleKey: string;
 		rows: UsageRollupRow[];

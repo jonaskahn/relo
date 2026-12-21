@@ -55,7 +55,6 @@ func TestPngToARGB_SingleRedPixel(t *testing.T) {
 		t.Fatalf("argb length = %d, want 4", len(argb))
 	}
 
-	// ARGB big-endian: A=255, R=255, G=0, B=0
 	pixel := binary.BigEndian.Uint32(argb)
 	wantPixel := uint32(0xFF)<<24 | uint32(0xFF)<<16 | uint32(0x00)<<8 | uint32(0x00)
 	if pixel != wantPixel {
@@ -75,7 +74,6 @@ func TestPngToARGB_SingleGreenPixel(t *testing.T) {
 		t.Fatalf("pngToARGB returned error: %v", err)
 	}
 
-	// ARGB big-endian: A=255, R=0, G=255, B=0
 	pixel := binary.BigEndian.Uint32(argb)
 	wantPixel := uint32(0xFF)<<24 | uint32(0x00)<<16 | uint32(0xFF)<<8 | uint32(0x00)
 	if pixel != wantPixel {
@@ -95,7 +93,6 @@ func TestPngToARGB_SingleBluePixel(t *testing.T) {
 		t.Fatalf("pngToARGB returned error: %v", err)
 	}
 
-	// ARGB big-endian: A=255, R=0, G=0, B=255
 	pixel := binary.BigEndian.Uint32(argb)
 	wantPixel := uint32(0xFF)<<24 | uint32(0x00)<<16 | uint32(0x00)<<8 | uint32(0xFF)
 	if pixel != wantPixel {
@@ -106,11 +103,6 @@ func TestPngToARGB_SingleBluePixel(t *testing.T) {
 func TestPngToARGB_PixelWithAlpha(t *testing.T) {
 	t.Parallel()
 
-	// NRGBA with 50% alpha (128).
-	// image.NRGBA stores non-premultiplied. image.At().RGBA() returns premultiplied 16-bit.
-	// R=200, A=128 → premul R = 200*128/255 ≈ 100 at 8-bit, but RGBA() returns 16-bit:
-	// r16 = 200*128*0x101 = ... / 0xFF, then >>8 gives 8-bit.
-	// Let's verify empirically by encoding and decoding.
 	pngData := makePNG(t, 1, 1, []color.NRGBA{
 		{R: 200, G: 100, B: 50, A: 128},
 	})
@@ -124,7 +116,6 @@ func TestPngToARGB_PixelWithAlpha(t *testing.T) {
 		t.Fatalf("dimensions = %dx%d, want 1x1", w, h)
 	}
 
-	// Decode with Go's image package to get expected premultiplied values.
 	img, _, err := image.Decode(bytes.NewReader(pngData))
 	if err != nil {
 		t.Fatalf("image.Decode failed: %v", err)
@@ -166,7 +157,6 @@ func TestPngToARGB_TransparentPixel(t *testing.T) {
 		t.Fatalf("pngToARGB returned error: %v", err)
 	}
 
-	// Fully transparent: ARGB should be all zeros (premultiplied).
 	pixel := binary.BigEndian.Uint32(argb)
 	if pixel != 0x00000000 {
 		t.Errorf("transparent pixel = 0x%08X, want 0x00000000", pixel)
@@ -177,10 +167,10 @@ func TestPngToARGB_2x2Image(t *testing.T) {
 	t.Parallel()
 
 	pixels := []color.NRGBA{
-		{R: 255, G: 0, B: 0, A: 255},     // top-left: red
-		{R: 0, G: 255, B: 0, A: 255},     // top-right: green
-		{R: 0, G: 0, B: 255, A: 255},     // bottom-left: blue
-		{R: 255, G: 255, B: 255, A: 255}, // bottom-right: white
+		{R: 255, G: 0, B: 0, A: 255},
+		{R: 0, G: 255, B: 0, A: 255},
+		{R: 0, G: 0, B: 255, A: 255},
+		{R: 255, G: 255, B: 255, A: 255},
 	}
 	pngData := makePNG(t, 2, 2, pixels)
 
@@ -198,7 +188,6 @@ func TestPngToARGB_2x2Image(t *testing.T) {
 		t.Fatalf("argb length = %d, want %d", len(argb), expectedLen)
 	}
 
-	// Verify each pixel (ARGB big-endian order, 4 bytes per pixel).
 	type pixelCheck struct {
 		offset     int
 		name       string

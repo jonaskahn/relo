@@ -9,8 +9,6 @@ import {
 } from './nav-shell';
 import { loadSettings } from './theme.svelte';
 
-// The top bar carries one button, and what it does depends on the size of the
-// screen and whether the page asked for the overlay. These are those decisions.
 describe('toggleTarget', () => {
 	it('switches the rail on a wide screen', () => {
 		expect(toggleTarget(true, false)).toBe('rail');
@@ -38,8 +36,6 @@ describe('isPinned', () => {
 	});
 });
 
-// The workspace page scrolls its own panes, which is also the page whose rail
-// may auto-compact beside it.
 describe('isWorkspaceRoute', () => {
 	it('marks chat as the workspace page', () => {
 		expect(isWorkspaceRoute('/chat')).toBe(true);
@@ -82,8 +78,6 @@ describe('isOverlayOpen', () => {
 	});
 });
 
-// A browser that stored the console settings before full and compact existed
-// lands on the icon column, unless it had asked for the expanded rail.
 describe('settings stored before full and compact', () => {
 	afterEach(() => vi.unstubAllGlobals());
 

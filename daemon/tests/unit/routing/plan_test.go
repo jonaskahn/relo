@@ -55,14 +55,10 @@ func TestConnectionCooldownReachesTheRefusal(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("SaveGroup() error = %v", err)
 	}
-	// The catalog holds the route, but no account of the connection can serve
-	// it, so the plan comes back empty before anything was sent.
 	catalogView := testkit.ReloadCatalog(t, db, unavailable{})
 	pools := account.NewManagerWithOptions(storedCredentials{}, noSecrets{}, account.ManagerOptions{
 		Clock: clock, FailoverBackoff: []time.Duration{15 * time.Minute},
 	})
-	// Every credential of the connection is waiting out a rate limit, which
-	// is what puts the connection itself behind a wait.
 	pool := pools.GetPool("openai")
 	pool.Add(account.PoolEntry{ID: "one", ProviderID: "openai", Status: account.StatusActive})
 	pool.RecordFailure("one", http.StatusTooManyRequests, 0)

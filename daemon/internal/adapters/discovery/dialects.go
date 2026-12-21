@@ -248,7 +248,6 @@ func parsePerTokenUSD(val string) *int64 {
 	if err != nil || f < 0 {
 		return nil
 	}
-	// USD per token -> micro-dollars per 1M tokens: f * 1e6 (dollars/1M) * 1e6 (micros/dollar) = f * 1e12
 	micros := int64(math.Round(f * 1e12))
 	return &micros
 }
@@ -486,9 +485,6 @@ func (l *Lister) listAntigravity(ctx context.Context, target Target) ([]Listed, 
 		return nil, antigravityRefusal(response.StatusCode, code, detail)
 	}
 	if response.StatusCode < 200 || response.StatusCode >= 300 {
-		// Any other refusal is the endpoint failing, not the credential: it
-		// must not read as a rejection, or a transient outage would retire a
-		// healthy account and wipe the roster it had.
 		return nil, fmt.Errorf("%w %d", ErrListStatus, response.StatusCode)
 	}
 	var document antigravityModels

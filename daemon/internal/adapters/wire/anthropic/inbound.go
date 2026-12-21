@@ -682,9 +682,6 @@ func textOfBlocks(blocks []inboundBlock) string {
 			texts = append(texts, block.Text)
 		}
 	}
-	// Block boundaries must survive canonicalization: the free-lane identity
-	// rewrite stops at a newline, so joining without one lets an identity block
-	// consume the client's task in the next block.
 	return strings.Join(texts, "\n")
 }
 

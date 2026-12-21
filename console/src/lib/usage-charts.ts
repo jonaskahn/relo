@@ -1,7 +1,3 @@
-// The chart catalogue of the usage page: which series an operator may read,
-// what each one counts, and how the bars are ordered. Kept pure so the page,
-// the trend, and the tests all agree on one mapping.
-
 import { formatCost, formatDuration, formatTokens } from './format';
 import type { UsageRollupRow } from './types';
 
@@ -25,8 +21,6 @@ export function metricValueOf(row: UsageRollupRow, metric: ChartMetric): number 
 		case 'requests':
 			return Number(row.Requests);
 		case 'tokens':
-			// Every token the traffic carried, cache included — the same
-			// total the metric card and the dashboard report.
 			return (
 				Number(row.InputTokens) +
 				Number(row.OutputTokens) +

@@ -35,14 +35,12 @@ const (
 
 // NOTIFYICONDATA.dwInfoFlags constants for balloon notification icons.
 const (
-	niifNone    = 0x00000000 // No icon
-	niifInfo    = 0x00000001 // Info icon
-	niifWarning = 0x00000002 // Warning icon
-	niifError   = 0x00000003 // Error icon
-	niifUser    = 0x00000004 // Use hBalloonIcon
+	niifNone    = 0x00000000
+	niifInfo    = 0x00000001
+	niifWarning = 0x00000002
+	niifError   = 0x00000003
+	niifUser    = 0x00000004
 )
-
-// NOTIFYICONDATA.dwState / dwStateMask constants are reserved for future use.
 
 // NOTIFYICON_VERSION_4 enables rich notification area behavior (Vista+):
 // lParam carries the actual event in LOWORD, coordinates in HIWORD of wParam.
@@ -50,7 +48,7 @@ const notifyIconVersion4 = 4
 
 // WM_USER base for tray callback messages.
 // Each tray instance uses wmTrayCallback + its uid.
-const wmTrayCallback = 0x0400 + 100 // WM_USER + 100
+const wmTrayCallback = 0x0400 + 100
 
 // Mouse messages used in tray wndProc (NOTIFYICON_VERSION_4 behavior).
 const (
@@ -94,7 +92,7 @@ const (
 )
 
 // HWND_MESSAGE parent for message-only windows.
-const hwndMessage = ^uintptr(2) // (HWND)-3 = HWND_MESSAGE
+const hwndMessage = ^uintptr(2)
 
 // ChangeWindowMessageFilterEx constants (Windows 7+, UIPI).
 const (
@@ -109,8 +107,8 @@ const (
 
 // System tray icon dimensions.
 const (
-	smCXSmIcon = 49 // SM_CXSMICON
-	smCYSmIcon = 50 // SM_CYSMICON
+	smCXSmIcon = 49
+	smCYSmIcon = 50
 )
 
 // Win32 DLL and procedure handles.
@@ -184,10 +182,10 @@ type notifyIconData struct {
 	dwState          uint32
 	dwStateMask      uint32
 	szInfo           [256]uint16
-	uVersion         uint32 // union with uTimeout; NOTIFYICON_VERSION_4
+	uVersion         uint32
 	szInfoTitle      [64]uint16
 	dwInfoFlags      uint32
-	guidItem         [16]byte // GUID, unused
+	guidItem         [16]byte
 	hBalloonIcon     uintptr
 }
 
@@ -223,7 +221,7 @@ type notifyIconIdentifier struct {
 	cbSize   uint32
 	hWnd     uintptr
 	uID      uint32
-	guidItem [16]byte // GUID, unused (zero)
+	guidItem [16]byte
 }
 
 // trayRegistry maps HWND to tray instance for wndProc routing.
@@ -246,23 +244,23 @@ var taskbarCreatedMsg uint32
 
 // win32Tray implements PlatformTray using Shell_NotifyIconW.
 type win32Tray struct {
-	hwnd     uintptr // message-only window for tray callbacks
-	uid      uint32  // icon ID passed to Shell_NotifyIconW
-	hicon    uintptr // current HICON handle
-	hmenu    uintptr // current HMENU handle for context menu
-	visible  bool    // whether icon has been added to tray
-	iconData []byte  // stored PNG for explorer crash recovery (light mode icon)
-	iconDark []byte  // dark mode icon PNG for automatic theme switching
-	tooltip  string  // stored tooltip for explorer crash recovery
+	hwnd     uintptr
+	uid      uint32
+	hicon    uintptr
+	hmenu    uintptr
+	visible  bool
+	iconData []byte
+	iconDark []byte
+	tooltip  string
 
 	callbacks  *Callbacks
-	menu       *Menu                // stored menu for rebuilding HMENU and dispatch
-	itemIDs    map[uint32]uint32    // MenuItem.ID() -> HMENU command ID (UINT) for UpdateItem
-	itemHMenus map[uint32]uintptr   // MenuItem.ID() -> owning HMENU handle (for submenu UpdateItem)
-	itemPos    map[uint32]uint32    // MenuItem.ID() -> position within owning HMENU (submenu containers, fByPosition lookup)
-	itemHidden map[uint32]bool      // MenuItem.ID() -> hidden state baked into the current HMENU
-	cmdItems   map[uint32]*MenuItem // command ID -> MenuItem for click dispatch (flat, includes submenus)
-	nextCmdID  uint32               // global command ID counter (1-based, increments across submenus)
+	menu       *Menu
+	itemIDs    map[uint32]uint32
+	itemHMenus map[uint32]uintptr
+	itemPos    map[uint32]uint32
+	itemHidden map[uint32]bool
+	cmdItems   map[uint32]*MenuItem
+	nextCmdID  uint32
 }
 
 // NewPlatformTray creates a Win32 system tray implementation.
@@ -293,10 +291,8 @@ func (t *win32Tray) Create() error {
 	}
 	t.hwnd = hwnd
 
-	// Generate a unique icon ID from the atomic counter.
 	t.uid = uint32(NewTrayID())
 
-	// Allow the TaskbarCreated message through UIPI for elevated processes.
 	if taskbarCreatedMsg != 0 {
 		if err := procChangeWindowMessageFilterEx.Find(); err == nil {
 			ret, _, _ := procChangeWindowMessageFilterEx.Call(
@@ -317,7 +313,6 @@ func (t *win32Tray) Create() error {
 // registerTrayWindowClass registers the window class used by all tray
 // message-only windows. Called once via sync.Once.
 func registerTrayWindowClass() error {
-	// Register TaskbarCreated for explorer crash recovery.
 	msgName, err := windows.UTF16PtrFromString("TaskbarCreated")
 	if err != nil {
 		return fmt.Errorf("utf16 TaskbarCreated: %w", err)
@@ -360,15 +355,15 @@ func createMessageWindow(t *win32Tray) (uintptr, error) {
 	hinstance, _, _ := procGetModuleHandleW.Call(0)
 
 	hwnd, _, _ := procCreateWindowExW.Call(
-		0,                                  // dwExStyle
-		uintptr(unsafe.Pointer(className)), // lpClassName
-		0,                                  // lpWindowName (none needed)
-		0,                                  // dwStyle
-		0, 0, 0, 0,                         // x, y, w, h
-		hwndMessage, // hWndParent = HWND_MESSAGE
-		0,           // hMenu
-		hinstance,   // hInstance
-		0,           // lpParam
+		0,
+		uintptr(unsafe.Pointer(className)),
+		0,
+		0,
+		0, 0, 0, 0,
+		hwndMessage,
+		0,
+		hinstance,
+		0,
 	)
 	if hwnd == 0 {
 		return 0, fmt.Errorf("CreateWindowExW HWND_MESSAGE failed")
@@ -389,7 +384,6 @@ func (t *win32Tray) SetIcon(png []byte) error {
 		return fmt.Errorf("empty icon data")
 	}
 
-	// Store PNG for explorer crash recovery and theme switching.
 	t.iconData = png
 
 	return t.applyIcon(png)
@@ -401,7 +395,6 @@ func (t *win32Tray) SetIcon(png []byte) error {
 func (t *win32Tray) SetDarkModeIcon(png []byte) error {
 	t.iconDark = png
 
-	// If currently in dark mode and visible, switch immediately.
 	if t.visible && len(png) > 0 && isSystemDarkMode() {
 		return t.applyIcon(png)
 	}
@@ -421,7 +414,6 @@ func (t *win32Tray) applyIcon(png []byte) error {
 		return fmt.Errorf("convert PNG to HICON: %w", err)
 	}
 
-	// Destroy previous icon if any.
 	if t.hicon != 0 {
 		if ret, _, _ := procDestroyIcon.Call(t.hicon); ret == 0 {
 			slog.Warn("systray: DestroyIcon failed during icon replacement")
@@ -429,7 +421,6 @@ func (t *win32Tray) applyIcon(png []byte) error {
 	}
 	t.hicon = hicon
 
-	// If already visible, update the icon in the tray.
 	if t.visible {
 		return t.modifyIcon()
 	}
@@ -458,7 +449,6 @@ func (t *win32Tray) SetMenu(menu *Menu) error {
 	t.cmdItems = make(map[uint32]*MenuItem)
 	t.nextCmdID = 1
 
-	// Destroy old HMENU if any.
 	if t.hmenu != 0 {
 		if ret, _, _ := procDestroyMenu.Call(t.hmenu); ret == 0 {
 			slog.Warn("systray: DestroyMenu failed during menu replacement")
@@ -493,7 +483,6 @@ func (t *win32Tray) ShowNotification(title, message string) error {
 		dwInfoFlags: niifInfo,
 	}
 
-	// Copy title to szInfoTitle (max 63 chars + null terminator).
 	if title != "" {
 		titleUTF16, err := windows.UTF16FromString(title)
 		if err == nil {
@@ -505,7 +494,6 @@ func (t *win32Tray) ShowNotification(title, message string) error {
 		}
 	}
 
-	// Copy message to szInfo (max 255 chars + null terminator).
 	if message != "" {
 		msgUTF16, err := windows.UTF16FromString(message)
 		if err == nil {
@@ -541,7 +529,6 @@ func (t *win32Tray) Show() error {
 		return fmt.Errorf("Shell_NotifyIconW NIM_ADD failed")
 	}
 
-	// Set NOTIFYICON_VERSION_4 for proper event behavior.
 	nid.uVersion = notifyIconVersion4
 	ret, _, _ = procShellNotifyIconW.Call(nimSetVersion, uintptr(unsafe.Pointer(&nid)))
 	if ret == 0 {
@@ -550,8 +537,6 @@ func (t *win32Tray) Show() error {
 
 	t.visible = true
 
-	// Apply the correct icon for the current system theme.
-	// This handles the case where dark mode icon was set before Show().
 	t.updateIconForTheme()
 
 	return nil
@@ -586,7 +571,6 @@ func (t *win32Tray) Bounds() (int, int, int, int) {
 		return 0, 0, 0, 0
 	}
 
-	// Shell_NotifyIconGetRect may not exist on older systems.
 	if err := procShellNotifyIconGetRect.Find(); err != nil {
 		return 0, 0, 0, 0
 	}
@@ -602,7 +586,6 @@ func (t *win32Tray) Bounds() (int, int, int, int) {
 		uintptr(unsafe.Pointer(&nii)),
 		uintptr(unsafe.Pointer(&r)),
 	)
-	// Shell_NotifyIconGetRect returns S_OK (0) on success.
 	if ret != 0 {
 		return 0, 0, 0, 0
 	}
@@ -636,23 +619,18 @@ func (t *win32Tray) Run() error {
 // Safe to call from any goroutine — uses PostMessage to dispatch to the
 // window's thread where DestroyWindow is called via WM_DESTROY handler.
 func (t *win32Tray) Destroy() {
-	// Remove icon from tray.
 	if t.visible {
 		if err := t.Hide(); err != nil {
 			slog.Warn("systray: Hide during Destroy failed", "err", err)
 		}
 	}
 
-	// Post WM_CLOSE to the window. This is thread-safe (PostMessage works from
-	// any thread). DefWindowProc handles WM_CLOSE by calling DestroyWindow on
-	// the correct thread. The final tray's WM_DESTROY posts WM_QUIT so Run exits.
 	if t.hwnd != 0 {
-		ret, _, _ := procPostMessageW.Call(t.hwnd, 0x0010, 0, 0) // WM_CLOSE = 0x0010
+		ret, _, _ := procPostMessageW.Call(t.hwnd, 0x0010, 0, 0)
 		if ret == 0 {
 			slog.Warn("systray: PostMessage WM_CLOSE failed during Destroy")
 		}
 	}
-	// Registry cleanup, HICON/HMENU free in WM_DESTROY handler (correct thread).
 }
 
 // makeNID builds a NOTIFYICONDATAW with current state.
@@ -665,11 +643,10 @@ func (t *win32Tray) makeNID() notifyIconData {
 		hIcon:            t.hicon,
 	}
 
-	// Copy tooltip (UTF-16, max 127 chars + null terminator).
 	if t.tooltip != "" {
 		tip, err := windows.UTF16FromString(t.tooltip)
 		if err == nil {
-			maxLen := len(nid.szTip) - 1 // reserve space for null terminator
+			maxLen := len(nid.szTip) - 1
 			if len(tip) > maxLen {
 				tip = tip[:maxLen]
 			}
@@ -700,7 +677,6 @@ func (t *win32Tray) reAddIcon() {
 		return
 	}
 
-	// Re-create HICON from the theme-appropriate stored PNG.
 	if t.hicon == 0 {
 		iconPNG := t.themeIcon()
 		if len(iconPNG) == 0 {
@@ -714,14 +690,11 @@ func (t *win32Tray) reAddIcon() {
 		t.hicon = hicon
 	}
 
-	// Force visible=false so Show() will NIM_ADD again.
 	t.visible = false
 	if err := t.Show(); err != nil {
 		slog.Warn("systray: re-add icon after explorer restart failed", "err", err)
 	}
 }
-
-// --- Menu construction ---
 
 // buildHMENU creates a Win32 HMENU from the internal Menu structure.
 // Command IDs are globally unique across all submenus (allocated from t.nextCmdID).
@@ -749,9 +722,6 @@ func (t *win32Tray) populateMenu(hmenu uintptr, menu *Menu) error {
 	for i, item := range menu.Items {
 		snapshot := item.snapshot()
 		if snapshot.hidden {
-			// Win32 menus have no per-item hidden state, so the item is
-			// left out of the HMENU and recorded so a later show can ask
-			// for a rebuild.
 			t.itemHidden[item.ID()] = true
 			continue
 		}
@@ -796,14 +766,11 @@ func (t *win32Tray) populateMenu(hmenu uintptr, menu *Menu) error {
 				return fmt.Errorf("AppendMenuW submenu %q failed", snapshot.label)
 			}
 
-			// MF_POPUP items carry the submenu HMENU in the ID slot instead of
-			// a command ID, so SetMenuItemInfoW cannot find them by ID. Record
-			// the owning HMENU and position for fByPosition-based updates.
 			t.itemHMenus[item.ID()] = hmenu
 			t.itemPos[item.ID()] = uint32(pos)
 			pos++
 
-		default: // MenuItemNormal, MenuItemCheckbox
+		default:
 			label, err := windows.UTF16PtrFromString(snapshot.label)
 			if err != nil {
 				return fmt.Errorf("utf16 menu label %q: %w", snapshot.label, err)
@@ -848,7 +815,6 @@ func (t *win32Tray) updateItem(item menuItemSnapshot) error {
 		if t.menu == nil {
 			return nil
 		}
-		// The item must leave or join the HMENU, which only a rebuild can do.
 		return t.SetMenu(t.menu)
 	}
 
@@ -902,11 +868,8 @@ func (t *win32Tray) updateItem(item menuItemSnapshot) error {
 	return nil
 }
 
-// --- Window procedure ---
-
 // trayWndProc handles messages for tray message-only windows.
 func trayWndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
-	// Look up the tray instance for this HWND.
 	trayMu.RLock()
 	t, ok := trayRegistry[hwnd]
 	trayMu.RUnlock()
@@ -916,7 +879,6 @@ func trayWndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 		return ret
 	}
 
-	// Handle TaskbarCreated (explorer.exe restart).
 	if taskbarCreatedMsg != 0 && msg == taskbarCreatedMsg {
 		t.reAddIcon()
 		return 0
@@ -927,14 +889,9 @@ func trayWndProc(hwnd uintptr, msg uint32, wParam, lParam uintptr) uintptr {
 		return t.handleTrayMessage(lParam)
 
 	case wmCommand:
-		// Menu item selected via WM_COMMAND (non-TPM_RETURNCMD path).
-		// We use TPM_RETURNCMD, so this is a fallback.
 		return 0
 
 	case wmSettingChange:
-		// Windows broadcasts WM_SETTINGCHANGE with lParam pointing to the
-		// UTF-16 string "ImmersiveColorSet" when the system theme changes
-		// (dark/light mode toggle in Settings > Personalization > Colors).
 		if isImmersiveColorSet(lParam) {
 			t.updateIconForTheme()
 		}
@@ -973,7 +930,7 @@ func shouldStopWin32MessageLoop(remainingTrays int) bool {
 // handleTrayMessage processes the tray callback message.
 // With NOTIFYICON_VERSION_4, LOWORD(lParam) contains the actual event.
 func (t *win32Tray) handleTrayMessage(lParam uintptr) uintptr {
-	event := lParam & 0xFFFF // LOWORD
+	event := lParam & 0xFFFF
 
 	switch event {
 	case wmLButtonUp:
@@ -1007,18 +964,11 @@ func (t *win32Tray) showContextMenu() {
 		return
 	}
 
-	// Get cursor position for menu placement.
 	var pt point
-	// GetCursorPos failure is non-fatal; menu appears at (0,0) as fallback.
 	_, _, _ = procGetCursorPos.Call(uintptr(unsafe.Pointer(&pt)))
 
-	// Required: SetForegroundWindow before TrackPopupMenu.
-	// Without this, the menu won't dismiss when clicking outside.
-	// Return value is non-fatal (window may already be foreground).
 	_, _, _ = procSetForegroundWindow.Call(t.hwnd)
 
-	// Show menu and wait for selection. TPM_RETURNCMD makes TrackPopupMenu
-	// return the selected item ID instead of posting WM_COMMAND.
 	flags := uintptr(tpmLeftAlign | tpmRightButton | tpmReturnCmd | tpmNoNotify)
 	ret, _, _ := procTrackPopupMenu.Call(
 		t.hmenu,
@@ -1030,12 +980,8 @@ func (t *win32Tray) showContextMenu() {
 		0,
 	)
 
-	// Required: PostMessage WM_NULL after TrackPopupMenu.
-	// Fixes the dismiss-on-second-click problem.
-	// Return value is non-fatal.
 	_, _, _ = procPostMessageW.Call(t.hwnd, wmNull, 0, 0)
 
-	// Dispatch via globally unique command ID → MenuItem map.
 	if ret > 0 {
 		if item, ok := t.cmdItems[uint32(ret)]; ok && item.OnClick != nil {
 			item.OnClick()
@@ -1047,8 +993,6 @@ func (t *win32Tray) ShowMenu() error {
 	t.showContextMenu()
 	return nil
 }
-
-// --- Dark/light mode detection ---
 
 // isSystemDarkMode checks the Windows registry to determine if the system
 // is using dark mode. Returns true for dark mode, false for light mode.
@@ -1068,7 +1012,6 @@ func isSystemDarkMode() bool {
 		return false
 	}
 
-	// SystemUsesLightTheme: 0 = dark mode, 1 = light mode.
 	return val == 0
 }
 
@@ -1085,7 +1028,6 @@ func init() {
 	var err error
 	immersiveColorSetPtr, err = windows.UTF16PtrFromString("ImmersiveColorSet")
 	if err != nil {
-		// This is a compile-time constant string, so this cannot fail.
 		panic("systray: UTF16PtrFromString ImmersiveColorSet: " + err.Error())
 	}
 }
@@ -1100,8 +1042,6 @@ func isImmersiveColorSet(lParam uintptr) bool {
 		return false
 	}
 
-	// lstrcmpiW returns 0 when strings are equal (case-insensitive).
-	// Both lParam and immersiveColorSetPtr are valid null-terminated UTF-16 pointers.
 	ret, _, _ := procLstrcmpiW.Call(lParam, uintptr(unsafe.Pointer(immersiveColorSetPtr)))
 	return ret == 0
 }
@@ -1129,8 +1069,6 @@ func (t *win32Tray) themeIcon() []byte {
 	return t.iconData
 }
 
-// --- PNG to HICON conversion ---
-
 // pngToHICON converts raw PNG bytes to a Win32 HICON handle.
 // Uses CreateIconFromResourceEx which accepts PNG directly on Vista+.
 func pngToHICON(png []byte) (uintptr, error) {
@@ -1138,7 +1076,6 @@ func pngToHICON(png []byte) (uintptr, error) {
 		return 0, fmt.Errorf("empty PNG data")
 	}
 
-	// Get system tray icon size.
 	cxIcon, _, _ := procGetSystemMetrics.Call(uintptr(smCXSmIcon))
 	cyIcon, _, _ := procGetSystemMetrics.Call(uintptr(smCYSmIcon))
 	if cxIcon == 0 {
@@ -1151,11 +1088,11 @@ func pngToHICON(png []byte) (uintptr, error) {
 	hicon, _, _ := procCreateIconFromResourceEx.Call(
 		uintptr(unsafe.Pointer(&png[0])),
 		uintptr(len(png)),
-		1,              // fIcon = TRUE (icon, not cursor)
-		0x00030000,     // dwVer = 0x00030000 (required)
-		cxIcon,         // cxDesired
-		cyIcon,         // cyDesired
-		lrDefaultColor, // fuLoad
+		1,
+		0x00030000,
+		cxIcon,
+		cyIcon,
+		lrDefaultColor,
 	)
 	if hicon == 0 {
 		return 0, fmt.Errorf("CreateIconFromResourceEx failed for %d byte PNG", len(png))

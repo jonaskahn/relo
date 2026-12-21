@@ -18,9 +18,6 @@ func (s *Server) consoleLocal(r *http.Request) bool {
 	if peer.IsLoopback() {
 		return isLocalHost(r.Host)
 	}
-	// A peer from the private network reaches this machine by one of its
-	// addresses; a loopback or localhost Host does not describe how it got
-	// here, so only a private address counts as local.
 	return isPrivateHost(r.Host)
 }
 

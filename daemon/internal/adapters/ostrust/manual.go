@@ -67,8 +67,6 @@ func darwinManual(root Root, certPath string) (install, remove, check string) {
 			"; " + shellLineAtHome(append([]string{securityTool}, deleteCertificateArgs(root.SHA1, loginKeychain)...)...)
 		return install, remove, shellLine(securityTool, "dump-trust-settings") + " | grep " + shellQuote(root.CommonName)
 	}
-	// The administrator domain is written as yourself: macOS asks you, and a
-	// command run under sudo has no screen to ask on and is refused.
 	install = shellLine(append([]string{securityTool}, addTrustedCertArgs(root.Scope, "", certPath)...)...)
 	remove = shellLine(append([]string{securityTool}, removeTrustedCertArgs(root.Scope, certPath)...)...) +
 		"; sudo " + shellLine(append([]string{securityTool}, deleteCertificateArgs(root.SHA1, systemKeychain)...)...)
@@ -89,11 +87,6 @@ func windowsManual(root Root, certPath string) (install, remove, check string) {
 
 func linuxManual(root Root, certPath string) (install, remove, check string) {
 	if root.Scope != ScopeSystem {
-		// The user's database is created first and initialized when it is missing
-		// or unreadable, which is what the automatic path does before it imports:
-		// a fresh machine has no database for certutil to write into. Each name is
-		// one double-quoted word, so a home directory with a space in it stays one
-		// argument, and nothing here asks for the administrator.
 		const dir = "$HOME/.pki/nssdb"
 		created := `mkdir -p "` + dir + `"`
 		db := `-d "sql:` + dir + `"`

@@ -268,9 +268,6 @@ func routedClone(model ModelRef, priority int, template codexRow) codexRow {
 	if template != nil {
 		row = cloneRow(template)
 	}
-	// Codex refuses a catalog row that has neither base_instructions nor
-	// model_messages.instructions_template. Native templates now keep the
-	// prompt only under model_messages, which a routed clone must drop.
 	instructions := routedInstructions(row, model)
 	for _, field := range codexRoutedOnly {
 		delete(row, field)

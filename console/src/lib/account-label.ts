@@ -1,7 +1,3 @@
-// Captions on usage surfaces: the account or group name, then the provider
-// in parentheses. The id stays off the label so two rows of one connection
-// read as "work (ChatGPT)" rather than a hex prefix.
-
 /** "name (provider)" when both are known. A missing name falls back to the stored id, which is
  *  what a deleted row still has. An empty key is a dash. */
 export function namedCaption(id: string, name?: string, provider?: string): string {

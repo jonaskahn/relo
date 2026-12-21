@@ -60,8 +60,6 @@ func TestDeepSeekAccountProber(t *testing.T) {
 		}
 	})
 
-	// An endpoint the request cannot be built for is a local failure, named
-	// rather than sent: a probe never guesses at an address it cannot encode.
 	t.Run("an address that cannot be a request is named", func(t *testing.T) {
 		prober := quota.NewDeepSeekAccountProber(quota.ProberOptions{Endpoint: "://invalid"})
 		_, err := prober.Probe(context.Background(),

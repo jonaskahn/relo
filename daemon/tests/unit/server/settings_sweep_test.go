@@ -34,7 +34,6 @@ func TestSweepPurgesBodiesAndCompacts(t *testing.T) {
 	if started.Code != http.StatusAccepted {
 		t.Fatalf("sweep status = %d, body = %s", started.Code, started.Body.String())
 	}
-	// Serving never stops for a sweep: the data plane answers while one runs.
 	if served := h.dataPlane(http.MethodPost, "/v1/chat/completions", dataPlaneToken, strings.NewReader(streamingBody())); served.Code != http.StatusOK {
 		t.Fatalf("inference during a sweep status = %d, body = %s", served.Code, served.Body.String())
 	}
@@ -43,8 +42,6 @@ func TestSweepPurgesBodiesAndCompacts(t *testing.T) {
 	if finished.State != "done" {
 		t.Fatalf("sweep = %+v, want done", finished)
 	}
-	// The seeded captures and the messages of the request that overlapped it
-	// go together: no body a capture held survives a sweep.
 	if finished.Report == nil || finished.Report.CapturesDeleted < 3 {
 		t.Fatalf("sweep report = %+v, want at least the three seeded captures removed", finished.Report)
 	}

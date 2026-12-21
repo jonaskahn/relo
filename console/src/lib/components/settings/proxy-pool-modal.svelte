@@ -76,10 +76,7 @@
 			const settings = await api<{ providers: { proxy_pool: ProxyPoolSummary } }>('/settings');
 			pool = settings.providers.proxy_pool;
 			onchanged?.(pool);
-		} catch {
-			// The row list is the source this modal just read; a failed summary
-			// refresh is answered by the next page the operator opens.
-		}
+		} catch {}
 	}
 
 	function updatePreview() {

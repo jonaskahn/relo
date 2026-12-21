@@ -47,7 +47,6 @@ func TestAppearanceAndLanguagePatchesAreIsolated(t *testing.T) {
 		settings.Appearance.QuotaDisplay != "remaining" {
 		t.Fatalf("settings = %+v", settings)
 	}
-	// A colour the radar picked saves and reads back in one shape.
 	chosen = h.management(http.MethodPatch, "/api/v1/settings/appearance", adminToken, strings.NewReader(`{"accent":"#1f8a8a"}`))
 	if chosen.Code != http.StatusOK || !strings.Contains(chosen.Body.String(), `"accent":"#1f8a8a"`) {
 		t.Fatalf("custom accent: %d %s", chosen.Code, chosen.Body.String())

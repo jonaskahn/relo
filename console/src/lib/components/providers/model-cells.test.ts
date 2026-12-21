@@ -8,13 +8,7 @@ import type { Model } from '$lib/types';
 
 import CapabilityPicker from './capability-picker.svelte';
 
-// Every cell of a model row reads the same way: the label states what the
-// column holds, the value is what the agent will see, and the quiet trigger
-// under it is the only thing that changes a value.
-
 beforeAll(() => {
-	// The app's own initI18n touches the document, which a server render has
-	// none of; the catalog is what the rendered labels read.
 	addMessages('en', en);
 	init({ fallbackLocale: 'en', initialLocale: 'en' });
 });

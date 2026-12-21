@@ -160,9 +160,6 @@ func (f *deviceFlow) refreshRequest(cred *OAuthCredential) refreshRequest {
 func (f *deviceFlow) prompt(grant *deviceGrant) AuthPrompt {
 	page := firstNonEmpty(grant.VerificationURL, f.cfg.verificationURL)
 	return AuthPrompt{
-		// The complete address carries the code, so it is the one to open; the
-		// page without it stays in the instructions for a human who has to type
-		// the code somewhere else.
 		URL:          firstNonEmpty(grant.VerificationComplete, page),
 		DeviceCode:   grant.UserCode,
 		Instructions: fmt.Sprintf("Enter the code %s at %s", grant.UserCode, page),

@@ -2,9 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { browserStorage, readPanelOpen, FILTER_PANEL_KEYS, type StorageLike } from './filter-panel';
 
-// browserStorage reaches for localStorage, which the console runs with in a
-// browser and a test does not. These cover the three shapes it can find there:
-// a working store, a browser with storage denied, and no localStorage at all.
 afterEach(() => {
 	vi.unstubAllGlobals();
 });
@@ -18,14 +15,11 @@ describe('browserStorage', () => {
 	});
 
 	it('is undefined where there is no local storage', () => {
-		// A server render has no localStorage at all.
 		vi.stubGlobal('localStorage', undefined);
 		expect(browserStorage()).toBeUndefined();
 	});
 
 	it('is undefined where the browser refuses storage', () => {
-		// Private browsing can throw on the property itself rather than on a
-		// read, which is the same condition as a refused write.
 		Object.defineProperty(globalThis, 'localStorage', {
 			configurable: true,
 			get() {

@@ -1,6 +1,3 @@
-// The usage page's filter state and the query it renders, kept pure so the
-// page, the summary read, and the tests all agree on one mapping.
-
 import { spendKindOf } from './dashboard';
 import type { Provider, UsageRollupRow } from './types';
 
@@ -73,8 +70,6 @@ export function isUsageOrigin(value: string): value is UsageFilters['origin'] {
 /** The report a first visit opens. */
 export const DEFAULT_USAGE_FILTERS: UsageFilters = {
 	groupBy: 'day',
-	// All time is what an operator opens on: the archive answers the older
-	// days, so the default costs no more than a short range.
 	range: 'all',
 	provider: '',
 	account: '',
@@ -215,8 +210,6 @@ export function mergeRollups(reads: readonly (readonly UsageRollupRow[])[]): Usa
 				DurationMs: Number(seen.DurationMs) + Number(row.DurationMs),
 				Attempts: Number(seen.Attempts) + Number(row.Attempts),
 				RetriedRequests: Number(seen.RetriedRequests) + Number(row.RetriedRequests),
-				// A slowest request is a max, not a total: two reads that each saw the
-				// same slowest request must not add it twice.
 				DurationMaxMs: Math.max(Number(seen.DurationMaxMs), Number(row.DurationMaxMs))
 			});
 		}
@@ -257,8 +250,6 @@ export function nonPaidProviderIds(providers: readonly Provider[]): string[] {
 export interface SpendSplit {
 	apiSpendMicros: number;
 	planUsageMicros: number;
-	// nonPaidMicros is what API spend leaves out: every connection that is
-	// not pay-as-you-go, local engines included.
 	nonPaidMicros: number;
 }
 
@@ -343,19 +334,13 @@ export interface UsageTotals {
 	outputTokens: number;
 	totalTokens: number;
 	spendMicros: number;
-	// planUsageMicros is what a plan covered, which is catalog value rather
-	// than an invoice. The summary carries no such split, so the page reads it
-	// from the plan rollup and hands it here.
 	planUsageMicros: number;
 	unpricedRequests: number;
 	cacheReadTokens: number;
 	cacheWriteTokens: number;
 	durationMs: number;
-	// attempts is how many upstream sends the requests made, and
-	// retriedRequests how many of them needed more than one.
 	attempts: number;
 	retriedRequests: number;
-	// durationMaxMs is the slowest single request, which the average hides.
 	durationMaxMs: number;
 }
 
@@ -388,13 +373,9 @@ export interface UsageSummary {
 	cost_micros: number;
 	unpriced_requests: number;
 	duration_ms: number;
-	// The counters a read reports when the daemon knows them. A stored body
-	// an older daemon wrote reads as zero.
 	duration_max_ms?: number;
 	attempts?: number;
 	retried_requests?: number;
-	// archive reports that the totals include whole days read from their
-	// aggregate rather than from the request log.
 	archive?: boolean;
 	archive_from_ms?: number;
 }
@@ -410,8 +391,6 @@ export function totalsOf(summary: UsageSummary | null, planUsageMicros = 0): Usa
 		errors: summary.errors,
 		inputTokens: summary.input_tokens,
 		outputTokens: summary.output_tokens,
-		// The total is every token the traffic carried, cache included,
-		// which is the sum the dashboard and the desktop window report.
 		totalTokens:
 			summary.input_tokens +
 			summary.output_tokens +

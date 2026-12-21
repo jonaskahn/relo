@@ -56,8 +56,6 @@ func (s *Service) providerVariables(host catalog.Provider) []catalog.Variable {
 			return t.Variables
 		}
 	}
-	// A row whose template is unknown still reports the names its base URL
-	// asks for, so an operator can fill them in.
 	names := host.NeedsSetup
 	if len(names) == 0 {
 		return []catalog.Variable{}

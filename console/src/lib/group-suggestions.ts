@@ -1,9 +1,3 @@
-// The "smart" half of the group editor: which billing lanes a group may draw
-// members from, and which models on other connections are similar enough to
-// a member already chosen to be worth offering as a one-click add.
-//
-// The lanes and the similarity rule both live here, beside their tests, so
-// the picker and the Billing step read one implementation instead of two.
 import type { GroupMember, Model, Provider } from '$lib/types';
 import { billingLane } from '$lib/provider-plan';
 

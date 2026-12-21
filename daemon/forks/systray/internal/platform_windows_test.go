@@ -81,7 +81,6 @@ func TestUpdateItem_SubmenuContainer_Label(t *testing.T) {
 	}
 	defer procDestroyMenu.Call(tray.hmenu)
 
-	// Native layout: Top(0), separator(1), Options(2), Bottom(3).
 	pos, ok := tray.itemPos[container.ID()]
 	if !ok {
 		t.Fatal("submenu container not registered in itemPos")
@@ -159,7 +158,6 @@ func TestUpdateItem_SubmenuContainer_Nested(t *testing.T) {
 	}
 	defer procDestroyMenu.Call(tray.hmenu)
 
-	// container1 lives inside the root submenu's HMENU at position 0.
 	pos1, ok := tray.itemPos[container1.ID()]
 	if !ok {
 		t.Fatal("nested container Level1 not registered in itemPos")
@@ -184,7 +182,6 @@ func TestUpdateItem_SubmenuContainer_Nested(t *testing.T) {
 		t.Errorf("Level1 label = %q, want %q", got, "Renamed")
 	}
 
-	// container2 lives inside level2's HMENU at position 0.
 	pos2, ok := tray.itemPos[container2.ID()]
 	if !ok {
 		t.Fatal("nested container Level2 not registered in itemPos")
@@ -222,7 +219,6 @@ func TestUpdateItem_NormalItem_Regression(t *testing.T) {
 	}
 	defer procDestroyMenu.Call(tray.hmenu)
 
-	// Root-level item resolves by command ID.
 	top.Label = "Tops"
 	if err := tray.UpdateItem(top); err != nil {
 		t.Fatalf("UpdateItem top: %v", err)
@@ -232,7 +228,6 @@ func TestUpdateItem_NormalItem_Regression(t *testing.T) {
 		t.Errorf("top label = %q, want %q", got, "Tops")
 	}
 
-	// Item inside a submenu resolves by command ID on the submenu's HMENU.
 	subItem.Label = "Subbed"
 	if err := tray.UpdateItem(subItem); err != nil {
 		t.Fatalf("UpdateItem subItem: %v", err)
@@ -248,7 +243,7 @@ func TestPopulateMenu_NilSubmenu_DoesNotShiftPositions(t *testing.T) {
 
 	root := NewMenu()
 	root.Add("First", nil)
-	broken := &MenuItem{id: newMenuItemID(), Label: "Broken", Type: MenuItemSubmenu} // Submenu == nil
+	broken := &MenuItem{id: newMenuItemID(), Label: "Broken", Type: MenuItemSubmenu}
 	root.Items = append(root.Items, broken)
 	sub := NewMenu()
 	sub.Add("SubItem", nil)
@@ -266,8 +261,6 @@ func TestPopulateMenu_NilSubmenu_DoesNotShiftPositions(t *testing.T) {
 		t.Error("nil-submenu item should not be registered in itemHMenus")
 	}
 
-	// Native layout: First(0), Options(1). The nil submenu appended nothing,
-	// so later items must not have shifted positions.
 	pos, ok := tray.itemPos[container.ID()]
 	if !ok {
 		t.Fatal("submenu container not registered in itemPos")

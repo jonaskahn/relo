@@ -20,9 +20,6 @@
 	});
 </script>
 
-<!-- A real link, not a button: it navigates, so it opens in a new tab and can
-     be copied or middle-clicked. It takes the accent fill on purpose: it is the
-     one call to action in the topbar, so it stands out from the outline controls. -->
 <a
 	href={STAR_URL}
 	target="_blank"

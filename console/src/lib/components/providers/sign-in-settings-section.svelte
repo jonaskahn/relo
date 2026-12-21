@@ -7,8 +7,6 @@
 	import { formatPrefixes, parsePrefixes } from '$lib/settings-form';
 
 	interface Props {
-		// status is one value rather than a loading flag and a failed one: a
-		// read is either in flight, answered, or refused.
 		status: 'loading' | 'ready' | 'error';
 		autoRefresh: boolean;
 		toolCutoff: boolean;

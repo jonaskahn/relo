@@ -103,8 +103,6 @@ func TestCaptureKeepsEverySideOfARequest(t *testing.T) {
 	if string(agent.Body) != body {
 		t.Fatalf("captured agent body = %q, want %q", agent.Body, body)
 	}
-	// The client key is a live credential: the log keeps the scheme it was
-	// presented in and nothing behind it.
 	if strings.Contains(agent.Headers, token) {
 		t.Fatalf("agent headers = %s, want the key the client presented hidden", agent.Headers)
 	}
@@ -192,8 +190,6 @@ func TestCaptureKeepsAStreamedReply(t *testing.T) {
 	if len(reply.Body) < len(body) {
 		t.Fatalf("captured %d bytes of a stream the client saw %d of", len(reply.Body), len(body))
 	}
-	// The other half of the exchange is what the agent read: the same frames,
-	// because a streamed answer is relayed frame for frame.
 	answer := findCapture(t, captures, sqlite.CaptureAgentResponse)
 	for _, frame := range []string{"chat.completion.chunk", "Hello", "[DONE]"} {
 		if !strings.Contains(string(answer.Body), frame) {

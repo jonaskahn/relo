@@ -12,11 +12,6 @@
 	} from '$lib/format';
 	import type { Model, UsageLogRow } from '$lib/types';
 
-	// RequestDetailTokens is what the request cost and what it was billed at.
-	// The rates come from the model as the console reads it now, so a price
-	// that changed since shows the current one; the note under the table says
-	// so rather than leaving the two numbers to disagree silently.
-
 	interface Props {
 		row: UsageLogRow;
 		model: Model | null;
@@ -40,9 +35,6 @@
 		const cacheRead = row.CacheReadTokens;
 		const cacheWrite = row.CacheWriteTokens;
 		const plainInput = Math.max(0, row.InputTokens - cacheRead - cacheWrite);
-		// The four categories a request is billed in. Their names are the same
-		// words the model editor uses, so they share its keys rather than
-		// carrying a second copy of four common words in every locale.
 		const label = (name: 'input' | 'output' | 'cacheRead' | 'cacheWrite') =>
 			$t('ui.pages.providersPage.models.' + name);
 		const line = (

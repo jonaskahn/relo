@@ -47,9 +47,6 @@
 			: model.capability_states?.context_window?.manual_active === true
 	);
 	const label = $derived(contextLabel(current) || $t('ui.pages.providersPage.context.unset'));
-	// The cell is read, not changed, on hover: one character says where the
-	// value came from, and a context above the model's own maximum input is
-	// marked rather than hidden, because the daemon stores it either way.
 	const mark = $derived(custom ? contextMark(layers, output ? null : model.max_input) : '');
 	const editable = $derived(
 		output
@@ -68,8 +65,6 @@
 		return '';
 	});
 
-	// sourceKey names the layer the effective value came from, so the popover
-	// opens with what the agent will see and where it came from.
 	const sourceKey = $derived.by(() => {
 		const key = CONTEXT_SOURCE_KEY[source ?? ''];
 		return key && !key.endsWith('sourceNone') ? key : '';
@@ -91,8 +86,6 @@
 			await onsave(value);
 			open = false;
 		} catch (failure) {
-			// A size the daemon refused keeps the popover open with its reason,
-			// so the click reads rather than disappears.
 			error = failure instanceof Error ? failure.message : String(failure);
 		} finally {
 			busy = false;
@@ -101,8 +94,6 @@
 </script>
 
 <div class="flex flex-col items-start gap-0.5">
-	<!-- A fixed box, so a long custom size cannot widen the column, with the
-	     mark's own character reserved so the value never moves. -->
 	<span
 		class="inline-flex shrink-0 items-center font-mono text-xs {disabled
 			? 'text-disabled-ink'
@@ -127,8 +118,6 @@
 		>
 			<Icon name="dots" size={15} />
 		</Popover.Trigger>
-		<!-- Portaled: the model list scrolls on its own, so a popover opened
-		     from a row near its end would be cut off inside it. -->
 		<Popover.Portal>
 			<PopoverPanel class="z-50 w-72 surface-pop p-3" align="start" sideOffset={6}>
 				<p class="mb-2 text-xs font-semibold">{$t(titleKey)}</p>

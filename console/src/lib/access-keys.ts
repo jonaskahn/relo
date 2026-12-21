@@ -1,7 +1,3 @@
-// The Client keys page lists the keys an operator can still use above the
-// ones that lapsed, and keeps revoked keys in their own group. The grouping
-// and the status pill live here so both are decisions a test can hold.
-
 import { formatCountdown } from '$lib/dashboard';
 
 import type { AccessKey } from '$lib/types';
@@ -40,8 +36,6 @@ export type PillKind = 'pass' | 'warn' | 'fail' | 'muted';
 /** The status a key's pill wears. */
 export interface KeyStatusPill {
 	kind: PillKind;
-	// labelKey is the copy key the pill reads. A key that lapses carries the
-	// time left as its value.
 	labelKey: string;
 	timeLeft?: string;
 }

@@ -2,10 +2,6 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { isCardOpenClick } from './card-target';
 
-// The guard reads the click's target and the document's selection, so both
-// are stood in for. A control is any element whose closest control ancestor
-// is itself or above it.
-
 let collapsed = true;
 
 function stubBrowser() {

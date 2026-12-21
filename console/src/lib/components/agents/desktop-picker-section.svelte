@@ -10,22 +10,14 @@
 	import Icon from '$lib/components/ui/icon.svelte';
 	import type { DesktopPicker } from '$lib/types';
 
-	// Claude Desktop's own model picker. It is off by default and the one control
-	// that asks the operating system to trust a certificate, so turning it on shows
-	// the risk first and writes nothing until the operator confirms.
 	let picker = $state<DesktopPicker | null>(null);
 	let busy = $state(false);
 	let failure = $state('');
 	let confirming = $state(false);
-	// A certificate install that failed. The read that follows a refusal reports the
-	// picker standing where it was, so this is what keeps the steps to install it by
-	// hand on screen until one of them is seen to work.
 	let installFailed = $state(false);
 	let checking = $state(false);
 
 	const path = DESKTOP_PICKER_PATH;
-	// The refusals a certificate install leaves behind: declined by the operator, or
-	// asked for and not yet seen. Nothing else offers the steps by hand.
 	const INSTALL_FAILURES = new Set(['trust_declined', 'trust_pending']);
 	const installing = $derived(installFailed || INSTALL_FAILURES.has(picker?.reason ?? ''));
 
@@ -36,8 +28,6 @@
 	async function load() {
 		try {
 			picker = (await api(path)) as DesktopPicker;
-			// Only a trust the OS holds ends the recovery: the picker itself may still
-			// be off, with the certificate already installed.
 			if (picker.trust === 'trusted') installFailed = false;
 		} catch (error) {
 			failure = error instanceof Error ? error.message : String(error);
@@ -54,12 +44,9 @@
 		} catch (error) {
 			failure = error instanceof Error ? error.message : String(error);
 			if (installing && error instanceof ApiError && INSTALL_FAILURES.has(error.code)) {
-				// The read that follows reports the picker where it was, so the reason the
-				// install failed is kept here, and the retry control is left reachable.
 				installFailed = true;
 				confirming = false;
 			}
-			// A refusal carries a reason, and where the picker stands has moved.
 			await load();
 		} finally {
 			busy = false;

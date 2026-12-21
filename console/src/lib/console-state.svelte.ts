@@ -1,7 +1,3 @@
-// The one reactive holder for the console's settable state. Components
-// read consoleState.settings and write through its methods. Layout persists
-// locally; appearance is saved to the daemon's shared config.
-
 import { toast } from 'svelte-sonner';
 import { api } from './api';
 import { CARD_MORPH_MS, captureCardBoxes, playCardMorph } from './card-layout-motion';
@@ -30,9 +26,6 @@ function createConsoleState() {
 	let quotaDisplay = $state<QuotaDisplay>('used');
 	let appearanceQueue = Promise.resolve();
 	let appearanceRevision = 0;
-	// cardLayoutAnimating marks the moment the layout control re-solves the card
-	// grid, so the toolbar pair eases to the new card width only then: a window
-	// resize has to track its container exactly, with no transition to lag it.
 	let cardLayoutAnimating = $state(false);
 	let cardLayoutAnimation: ReturnType<typeof setTimeout> | undefined;
 
@@ -55,8 +48,6 @@ function createConsoleState() {
 				...settings,
 				theme: next.theme ?? settings.theme,
 				accent: next.accent ?? settings.accent,
-				// A colour is the radar's, so it is also what the 20th slot shows while
-				// a preset is the accent everyone else sees.
 				customAccent:
 					next.accent !== undefined && isHexColour(next.accent)
 						? next.accent
@@ -69,8 +60,6 @@ function createConsoleState() {
 
 	function saveAppearance(patch: Partial<Appearance>) {
 		appearanceRevision++;
-		// Every field of the patch is put back from where it was when the write
-		// failed, unless a later choice already replaced it.
 		const previous: Appearance = {
 			theme: settings.theme,
 			accent: settings.accent,
@@ -79,9 +68,6 @@ function createConsoleState() {
 		showAppearance(patch);
 		appearanceQueue = appearanceQueue.then(async () => {
 			try {
-				// The console keeps what the operator chose rather than reading
-				// it back, so a second choice made while this write is in flight
-				// is not undone by this one's answer.
 				await api('/settings/appearance', {
 					method: 'PATCH',
 					body: JSON.stringify(patch)
@@ -114,8 +100,6 @@ function createConsoleState() {
 		},
 		setAccent(accent: Accent) {
 			if (isHexColour(accent)) {
-				// The slot's colour lives in this browser, so it is stored here before
-				// the accent itself is saved for every console.
 				commit({ ...settings, customAccent: accent });
 			}
 			return saveAppearance({ accent });
@@ -140,8 +124,6 @@ function createConsoleState() {
 			commit({ ...settings, sidebar });
 		},
 		setCardLayout(cardLayout: CardLayout) {
-			// The cards are measured before the class flips, so every surface
-			// with the control morphs its grid without a page knowing about it.
 			const before = captureCardBoxes();
 			commit({ ...settings, cardLayout });
 			cardLayoutAnimating = true;

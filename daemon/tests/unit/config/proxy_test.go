@@ -71,15 +71,12 @@ func TestProxyURLRoundTripThroughTheStartupFile(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			// The rest of the file is the operator's, not ours to rewrite.
 			for _, text := range []string{"port = 12345", "language = \"de\"", "level = \"debug\"", "# keep this comment"} {
 				if strings.Contains(original, text) && !strings.Contains(string(data), text) {
 					t.Fatalf("lost %q in %s", text, data)
 				}
 			}
 
-			// Writing over the stored proxy replaces it rather than adding a
-			// second url the file would then read as invalid.
 			if err := config.UpdateProxyURL(path, "http://127.0.0.1:1080"); err != nil {
 				t.Fatal(err)
 			}
@@ -116,9 +113,6 @@ func TestReadProxyURLAcceptsAnAbsentFileAndRefusesABrokenOne(t *testing.T) {
 		t.Fatal("ReadProxyURL() accepted a file that is not TOML")
 	}
 
-	// A stored proxy the rules reject is refused rather than ignored: an
-	// operator who wrote an unsupported scheme asked for something Relo cannot
-	// do, and quietly connecting direct would hide that.
 	invalid := filepath.Join(dir, "invalid.toml")
 	if err := os.WriteFile(invalid, []byte("[proxy]\nurl = \"ftp://127.0.0.1:21\"\n"), 0o600); err != nil {
 		t.Fatal(err)
@@ -234,8 +228,6 @@ func TestOutboundTransportRoutesThroughTheProxyOnTheRequest(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Proxy() error = %v", err)
 	}
-	// The fallback is the process proxy, which is nil unless HTTP_PROXY is set
-	// in the environment; either way it must not be the request's own URL.
 	if target != nil && target.Host == "upstream.example" {
 		t.Fatalf("Proxy() = %v, want the request sent to its own host", target)
 	}

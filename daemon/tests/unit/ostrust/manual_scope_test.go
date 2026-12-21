@@ -32,8 +32,6 @@ func fakeCertutil(t *testing.T, home, script string) string {
 	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+script), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// The test's directory comes first, so it is the certutil that runs; the
-	// rest of the path is what the command itself needs for mkdir.
 	return tools + ":" + os.Getenv("PATH")
 }
 
@@ -59,8 +57,6 @@ func TestTheUserManualStepsNameTheStoreThePickerReads(t *testing.T) {
 	if !strings.Contains(steps.Remove, `"$HOME/Library/Keychains/login.keychain-db"`) {
 		t.Errorf("macOS remove = %s, want the login keychain delete", steps.Remove)
 	}
-	// The administrator domain is the system scope's flag, and no user command
-	// may reach for the administrator at all.
 	for _, command := range []string{steps.Install, steps.Remove, steps.Check} {
 		if strings.Contains(command, "'-d'") || strings.Contains(command, "sudo") {
 			t.Errorf("macOS user command = %s, want the user's own keychain and no elevation", command)

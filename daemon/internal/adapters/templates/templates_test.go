@@ -14,7 +14,6 @@ func TestTemplates(t *testing.T) {
 		t.Fatal("expected curated templates, got none")
 	}
 
-	// Verify azure-openai
 	azure, ok := Get("azure-openai", nil)
 	if !ok {
 		t.Fatal("azure-openai template not found")
@@ -23,7 +22,6 @@ func TestTemplates(t *testing.T) {
 		t.Errorf("expected azure key header api-key, got %s", azure.KeyHeader)
 	}
 
-	// Verify bedrock
 	bedrock, ok := Get("amazon-bedrock", nil)
 	if !ok {
 		t.Fatal("amazon-bedrock template not found")
@@ -32,8 +30,6 @@ func TestTemplates(t *testing.T) {
 		t.Errorf("expected bedrock-converse, got %s", bedrock.DefaultFormat)
 	}
 
-	// The ChatGPT sign-in draws its roster from the vendor's own endpoint,
-	// which is what tells Relo which models that account may use.
 	codex, ok := Get("openai-codex", nil)
 	if !ok {
 		t.Fatal("openai-codex template not found")
@@ -44,8 +40,6 @@ func TestTemplates(t *testing.T) {
 	if codex.ModelsSource != "listing" {
 		t.Errorf("codex models source = %q, want listing", codex.ModelsSource)
 	}
-	// The ChatGPT Codex backend refuses a one-shot request, so the relay has
-	// to ask for the stream and reassemble it.
 	if !codex.RequiresStream {
 		t.Error("codex template must declare requires_stream")
 	}
@@ -53,9 +47,6 @@ func TestTemplates(t *testing.T) {
 		t.Error("codex template must declare refuses_max_output_tokens")
 	}
 
-	// Cloud Code Assist gates its models on the client family the credential
-	// was minted for, so the sign-in template carries the same fingerprint the
-	// login and the quota probe send.
 	antigravityTemplate, ok := Get("google-antigravity", nil)
 	if !ok {
 		t.Fatal("google-antigravity template not found")
@@ -64,7 +55,6 @@ func TestTemplates(t *testing.T) {
 		t.Errorf("antigravity user agent = %q, want the hub fingerprint %q", got, antigravity.UserAgent())
 	}
 
-	// Dynamic modelsdev
 	idx := &modelsdev.Index{
 		Providers: map[string]modelsdev.Provider{
 			"groq": {
@@ -83,8 +73,6 @@ func TestTemplates(t *testing.T) {
 		t.Errorf("expected openai-chat, got %s", groq.DefaultFormat)
 	}
 
-	// A row Relo cannot reach yet stays listed and says why in the copy the
-	// console shows beside the disabled row.
 	for _, id := range []string{"devin"} {
 		held, ok := Get(id, nil)
 		if !ok {
@@ -98,8 +86,6 @@ func TestTemplates(t *testing.T) {
 		}
 	}
 
-	// The Cursor subscription speaks the agent protocol over a duplex
-	// stream, with an account-scoped roster of grouped configurations.
 	cursorTemplate, ok := Get("cursor", nil)
 	if !ok {
 		t.Fatal("cursor template not found")
@@ -117,9 +103,6 @@ func TestTemplates(t *testing.T) {
 		t.Error("cursor template must declare requires_stream")
 	}
 
-	// A gateway publishes one model list across several protocols, and each
-	// model declares the transport it answers on. The template has to name that
-	// wire per model, or the connection would send every model on its own.
 	gateways := &modelsdev.Index{
 		Providers: map[string]modelsdev.Provider{
 			"opencode-go": {
@@ -157,15 +140,10 @@ func TestTemplates(t *testing.T) {
 		}
 	}
 
-	// A provider whose models declare no transport of their own gets no hook,
-	// so nothing about an ordinary connection changes.
 	if groq.FormatForModel != nil {
 		t.Error("groq names a per-model wire, want the connection's own to stand")
 	}
 
-	// A transport Relo has no codec for is still a transport the vendor
-	// declares, so the model answers on Chat Completions rather than on
-	// whatever the connection itself speaks.
 	openAIGateway := &modelsdev.Index{
 		Providers: map[string]modelsdev.Provider{
 			"openai-gateway": {
@@ -188,7 +166,6 @@ func TestTemplates(t *testing.T) {
 		t.Errorf("FormatForModel(chat-model) = %q, want %q", got, catalog.FormatOpenAIChat)
 	}
 
-	// A package Relo cannot speak names the transport it would need.
 	unsupported := &modelsdev.Index{
 		Providers: map[string]modelsdev.Provider{
 			"gitlab": {

@@ -14,10 +14,6 @@
 
 	let { headers = {}, onchange }: Props = $props();
 
-	// A name and a value are edited together, so the rows open from what the
-	// provider already sends and only complete pairs leave this component. Each
-	// row holds an id of its own, so a removal takes the row the operator
-	// pointed at rather than the one that moved into its place.
 	let nextRowId = 0;
 	const takeRowId = () => nextRowId++;
 	let rows = $state<HeaderRow[]>(untrack(() => headerRows(headers, takeRowId)));

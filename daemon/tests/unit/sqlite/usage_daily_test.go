@@ -20,7 +20,6 @@ func archivedDays(t *testing.T, db *sqlite.DB) *sqlite.UsageRecorder {
 	recorder := newRecorder(t, db)
 	cost := int64(2_500)
 	events := []sqlite.UsageEvent{
-		// Two days ago: two providers, two models, two accounts, both origins.
 		{RequestID: "old-1", Timestamp: day(2026, 1, 1) + 1_000, Provider: "openai", Model: "gpt-4o",
 			CredentialLabel: "work", CredentialID: "cred-1", ClientKeyID: "key-1", ClientKeyName: "codex",
 			Surface: "chat-completions", Origin: "external", Status: 200, DurationMs: 40,
@@ -30,12 +29,10 @@ func archivedDays(t *testing.T, db *sqlite.DB) *sqlite.UsageRecorder {
 			CredentialLabel: "work", CredentialID: "cred-2", ClientKeyID: "key-2", ClientKeyName: "claude-code",
 			Surface: "messages", Origin: "internal", Status: 500, DurationMs: 60,
 			InputTokens: 30, OutputTokens: 0, Attempts: 2, Retried: true},
-		// Yesterday: a rate limit, which the status class filter has to keep.
 		{RequestID: "old-3", Timestamp: day(2026, 1, 2) + 1_000, Provider: "openai", Model: "gpt-4o",
 			CredentialLabel: "work", CredentialID: "cred-1", ClientKeyID: "key-1", ClientKeyName: "codex",
 			Surface: "chat-completions", Origin: "external", Status: 429, DurationMs: 15,
 			InputTokens: 5, Attempts: 3, Retried: true},
-		// Today: still open, and never read from the archive.
 		{RequestID: "today-1", Timestamp: time.Date(2026, 1, 4, 9, 0, 0, 0, time.UTC).UnixMilli(),
 			Provider: "openai", Model: "gpt-4o", CredentialLabel: "work", CredentialID: "cred-1",
 			ClientKeyID: "key-1", ClientKeyName: "codex", Surface: "chat-completions",
@@ -100,12 +97,8 @@ func TestArchiveTotalsSurviveDeletingTheRows(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Summary() error = %v", err)
 	}
-	// Sealing a closed day raises it to what its rows prove and never lowers
-	// it, so the live aggregate and the seal cannot add up twice.
 	assertRollup(t, "after closing the days", after, before)
 
-	// A budget of three days keeps today and the two days before it, so the
-	// first day loses the two rows its totals were computed from.
 	archiveRetention(t, db, 3)
 	if left := countRows(t, db, "usage_events"); left != 2 {
 		t.Fatalf("usage_events holds %d rows, want the two of the kept days", left)
@@ -212,8 +205,6 @@ func TestArchiveDoesNotAnswerWhatItKeeps(t *testing.T) {
 	if floor != want {
 		t.Fatalf("RawFromMs() = %d, want the start of the open day %d", floor, want)
 	}
-	// A range that opens before the floor reaches the archive; one that opens
-	// inside the retained window does not.
 	recent, err := query.Summary(ctx, activity.UsageFilter{SinceMs: floor})
 	if err != nil {
 		t.Fatalf("Summary() error = %v", err)
@@ -228,8 +219,6 @@ func TestArchiveDoesNotAnswerWhatItKeeps(t *testing.T) {
 	if all.Requests != 4 {
 		t.Fatalf("summary of everything = %+v, want all four requests", all)
 	}
-	// A request identifier is not something the archive keeps, so it answers
-	// only the rows the log still holds.
 	archiveRetention(t, db, 3)
 	gone, err := query.Summary(ctx, activity.UsageFilter{RequestID: "old-1"})
 	if err != nil {
@@ -303,8 +292,6 @@ func TestFinalizeNeverLowersATotal(t *testing.T) {
 	archiveFinalize(t, db)
 	ctx := context.Background()
 
-	// A live write went missing while the day was open: the rows prove one
-	// more request than the aggregate holds, and the seal raises it.
 	if _, err := db.SQL().ExecContext(ctx,
 		"UPDATE usage_daily SET requests = requests - 1 WHERE day = '2026-01-01'"); err != nil {
 		t.Fatalf("lower the aggregate: %v", err)
@@ -318,8 +305,6 @@ func TestFinalizeNeverLowersATotal(t *testing.T) {
 		t.Fatalf("sealed total = %d, want the two requests the rows hold", got)
 	}
 
-	// A request that started before midnight arrives while the day is closed
-	// again; the next seal counts it exactly once.
 	appendEvent(t, recorder, sqlite.UsageEvent{
 		RequestID: "late-1", Timestamp: day(2026, 1, 1) + 3_000,
 		Provider: "openai", Model: "gpt-4o", Status: 200, Attempts: 1,
@@ -333,9 +318,6 @@ func TestFinalizeNeverLowersATotal(t *testing.T) {
 		t.Fatalf("sealed total = %d, want the late request counted once", got)
 	}
 
-	// A day that already reports more than its rows is left alone: lowering
-	// it to the rows is exactly the rebuild that loses data once a cleanup
-	// has shortened the log.
 	if _, err := db.SQL().ExecContext(ctx,
 		"UPDATE usage_daily SET requests = requests * 2 WHERE day = '2026-01-01'"); err != nil {
 		t.Fatalf("raise the aggregate: %v", err)

@@ -20,8 +20,6 @@
 		accounts?: Account[];
 		windows?: QuotaWindow[];
 		layout?: CardLayout;
-		// needsCredentials tells an empty footer apart: a connection that signs
-		// in is missing an account, a local engine never had one.
 		needsCredentials?: boolean;
 		picked?: number;
 		onpick?: (index: number) => void;
@@ -40,11 +38,7 @@
 	}: Props = $props();
 
 	const gutter = $derived(layout === 'horizontal' ? 'px-6' : 'px-5');
-	// More packs four narrower cards, so eight numbers stay in view. Less packs
-	// three wider cards, so ten stay in view. One more and this row scrolls.
 	const visibleDots = $derived(layout === 'horizontal' ? 10 : 8);
-	// size-7 is 1.75rem and gap-1.5 is 0.375rem. A quarter-rem of slack keeps
-	// the last number in view from tripping a scrollbar.
 	const dotsMax = $derived(
 		`min(100%, ${visibleDots * 1.75 + (visibleDots - 1) * 0.375 + 0.25}rem)`
 	);

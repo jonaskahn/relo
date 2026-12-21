@@ -85,7 +85,6 @@
 		| 'robot'
 		| 'lifebuoy';
 
-	// paths holds one outline per icon, which is the whole icon set.
 	export const paths: Record<IconName, string> = {
 		lifebuoy:
 			'M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M15 15l3.35 3.35M9 15l-3.35 3.35M5.65 5.65l3.35 3.35M18.35 5.65l-3.35 3.35',
@@ -155,8 +154,6 @@
 		'trending-up': 'M3 17l6 -6l4 4l8 -8M14 7h7v7',
 		'grip-vertical':
 			'M9 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M9 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 12m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0M15 19m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0',
-		// The glyphs below are drawn in the same 24x24 stroke-2 idiom as the
-		// vendored Tabler set above, so the console keeps one icon weight.
 		'arrow-down': 'M12 5l0 14M6 13l6 6l6 -6',
 		'arrow-up': 'M12 5l0 14M6 11l6 -6l6 6',
 		bolt: 'M13 3l0 7l6 0l-8 11l0 -7l-6 0z',

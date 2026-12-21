@@ -81,8 +81,6 @@ func preparedHome(t *testing.T) string {
 	if _, err := server.EnsureToken(server.TokenPath(home, server.AdminTokenFile)); err != nil {
 		t.Fatalf("EnsureToken() error = %v", err)
 	}
-	// A healthy install can serve inference, which needs a client key: with
-	// none, the daemon reports the data plane unreachable.
 	ctx := context.Background()
 	session, err := platform.OpenManagement(ctx, home, nil)
 	if err != nil {

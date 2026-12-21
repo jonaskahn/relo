@@ -86,11 +86,8 @@ func (p *AntigravityProber) Probe(ctx context.Context, credential activity.Crede
 	summary, err := p.summary(ctx, credential)
 	switch {
 	case errors.Is(err, activity.ErrProbeRejected):
-		// The credential itself was refused, and the listing below would be
-		// refused with it.
 		return nil, err
 	case err != nil:
-		// The summary is a convenience rather than the only way in.
 		summary = antigravityQuotaSummary{}
 	}
 	if windows := antigravitySummaryWindows(summary); len(windows) > 0 {
@@ -138,8 +135,6 @@ func (p *AntigravityProber) post(ctx context.Context, credential activity.Creden
 	}
 	request.Header.Set("Content-Type", "application/json")
 	request.Header.Set("Accept", "application/json")
-	// The probe reads the account's own quota, so it carries the client
-	// fingerprint the credential was minted for rather than Relo's own name.
 	request.Header.Set("User-Agent", antigravity.UserAgent())
 	request.Header.Set("Authorization", "Bearer "+credential.AccessToken)
 	response, err := p.client.Do(request)
@@ -167,7 +162,6 @@ func antigravityProbeBody(credential activity.Credential) string {
 	if project == "" {
 		return "{}"
 	}
-	// A map of strings cannot fail to encode.
 	encoded, _ := json.Marshal(map[string]string{"project": project})
 	return string(encoded)
 }
@@ -211,9 +205,6 @@ func antigravitySummaryWindows(summary antigravityQuotaSummary) []activity.Windo
 			continue
 		}
 		if bucket.RemainingFraction == nil {
-			// An account whose counter is spent sometimes names only the
-			// reset time. That is exhausted until reset, not unknown: a
-			// healthy sibling counter would otherwise mask it.
 			if bucket.ResetTime == "" {
 				continue
 			}
@@ -276,9 +267,6 @@ type antigravityQuota struct {
 
 func deriveAntigravityWindows(models antigravityModels, seconds int64) []activity.WindowSample {
 	windows := make([]activity.WindowSample, 0, 2)
-	// Both loops walk a map, so both walk it in a stable order: the first
-	// entry to claim a window label wins, and a random order would let one
-	// probe of the same response report different windows than the next.
 	for _, name := range sortedKeys(models.Models) {
 		model := models.Models[name]
 		entries := quotaEntries(model)

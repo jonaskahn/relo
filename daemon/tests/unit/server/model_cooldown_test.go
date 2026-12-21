@@ -56,15 +56,11 @@ func TestRateLimitedModelKeepsItsConnectionServing(t *testing.T) {
 	saveSecondModel(t, h)
 	h.secrets[spareCredentialRef] = "sk-spare"
 	h.server = h.newServerWithCredentials(h.cfg.Server.Port, defaultEntry(), spareEntry())
-	// The spare account cannot serve the limited model, so that model is
-	// served by the default account alone and the other model still has both.
 	if err := h.pools.LearnUnavailable(context.Background(), "two", "gpt-4o"); err != nil {
 		t.Fatalf("LearnUnavailable() error = %v", err)
 	}
 	h.upstream.modelStatuses = map[string]int{"gpt-4o": http.StatusTooManyRequests}
 
-	// Two refusals of the same model walk it one step down the failover
-	// ladder, which is where it starts waiting.
 	for attempt := 0; attempt < 2; attempt++ {
 		response := h.dataPlane(http.MethodPost, "/v1/chat/completions", dataPlaneToken,
 			strings.NewReader(`{"model":"gpt-4o","stream":true,"messages":[{"role":"user","content":"hi"}]}`))
@@ -79,8 +75,6 @@ func TestRateLimitedModelKeepsItsConnectionServing(t *testing.T) {
 		t.Fatalf("status = %d, body = %s, want the limited model refused", response.Code, response.Body.String())
 	}
 
-	// The other model of the same connection is still served: the limit
-	// belonged to one model, not to the connection.
 	before := h.upstream.requestCount()
 	response = h.dataPlane(http.MethodPost, "/v1/chat/completions", dataPlaneToken,
 		strings.NewReader(`{"model":"gpt-4o-mini","stream":true,"messages":[{"role":"user","content":"hi"}]}`))

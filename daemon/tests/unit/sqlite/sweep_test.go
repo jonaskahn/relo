@@ -50,8 +50,6 @@ func TestSweepPurgesEveryCaptureAndKeepsTheNumbers(t *testing.T) {
 	if left := countRows(t, db, "usage_captures"); left != 0 {
 		t.Fatalf("usage_captures holds %d rows, want none", left)
 	}
-	// The closed days kept their totals before anything was deleted, so the
-	// requests a sweep removes are still counted.
 	if archived := archivedRequests(t, db); archived != 8 {
 		t.Fatalf("the archive holds %d requests, want the eight of the closed days", archived)
 	}

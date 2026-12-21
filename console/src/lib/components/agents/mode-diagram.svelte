@@ -25,7 +25,6 @@
 
 	let width = $state(0);
 
-	// A product name is not translated; the words around it are.
 	const labels = $derived<DiagramLabels>({
 		client: desktop
 			? {
@@ -55,8 +54,6 @@
 	const diagram = $derived(modeDiagram({ mode, width, labels }));
 	const caption = $derived($t(captionKey(desktop, mode)));
 
-	// A line that joins fades in and one that leaves fades out, the way the dashboard's map
-	// takes new traffic; the lines two modes share morph in place.
 	const JOIN_MS = 240;
 	const LEAVE_MS = 160;
 
@@ -79,7 +76,6 @@
 		);
 	}
 
-	// The chip is as wide as its word, so a longer language never overflows it.
 	const chipWidth = (text: string) => Math.max(40, text.length * 6.4 + 14);
 </script>
 
@@ -174,8 +170,6 @@
 </section>
 
 <style>
-	/* A line stands still: it is the path. Its weight says which side carries the model Relo
-	   serves. The shared lines redraw into the next mode's path. */
 	.line {
 		transition: d 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 		stroke-width: 3;
@@ -197,8 +191,6 @@
 		opacity: 0.7;
 	}
 
-	/* Dots travel the line while the wiring is applied, the same flow the dashboard draws on
-	   its newest route. Reduced motion draws the line alone. */
 	.flow {
 		stroke: var(--surface);
 		stroke-width: 3;
@@ -238,7 +230,6 @@
 		filter: drop-shadow(0 1px 2px var(--shadow));
 	}
 
-	/* Relo is the one node drawn solid, as it is the hub on the dashboard's map. */
 	.box-relo {
 		fill: var(--ink);
 		stroke: var(--ink);

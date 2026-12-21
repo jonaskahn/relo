@@ -40,8 +40,6 @@ func TestRouteWalksEveryAccountBeforeTheNextMember(t *testing.T) {
 
 	body := `{"model":"reloc-combo","stream":true,"messages":[{"role":"user","content":"hi"}]}`
 
-	// The first request retries each account of the first member its full
-	// count and then one send on the second member, which answers it.
 	openBefore := h.upstream.requestCount()
 	first := h.dataPlane(http.MethodPost, "/v1/chat/completions", dataPlaneToken, strings.NewReader(body))
 	if first.Code != http.StatusOK {
@@ -57,9 +55,6 @@ func TestRouteWalksEveryAccountBeforeTheNextMember(t *testing.T) {
 		t.Fatalf("authorizations = %v, want every account of the first member asked", authorizations(h))
 	}
 
-	// The member that served the first request is now the route's own first
-	// choice: the request after it starts there, and the refused connection
-	// is not walked again.
 	second := h.dataPlane(http.MethodPost, "/v1/chat/completions", dataPlaneToken, strings.NewReader(body))
 	if second.Code != http.StatusOK {
 		t.Fatalf("second status = %d, body = %s", second.Code, second.Body.String())

@@ -3,11 +3,6 @@ import { providerLogoPaths, type LogoPath } from '$lib/provider-logo-paths';
 
 const available = new Set(logoIds);
 
-// Marks a mask cannot draw. A mask keeps only alpha, so a mark is out when its
-// own inks are the drawing, or when it is a raster with no alpha to speak of:
-// 302ai is drawn in three greys, and atomic-chat embeds a raster that is opaque
-// to its edge. These are drawn as plain images, which costs them the themed
-// ink but keeps the mark readable.
 const colored = new Set(['302ai', 'atomic-chat']);
 
 const aliases: Record<string, string> = {
@@ -18,13 +13,8 @@ const aliases: Record<string, string> = {
 	kimi: 'kimi-code-plan-cn',
 	'orcarouter-oauth': 'orcarouter',
 	'meta-muse': 'meta',
-	// The DeepSeek account wears the vendor mark its grant belongs to.
 	'deepseek-account': 'deepseek',
-	// The keyless lane wears the gateway's mark: it is the same vendor, and the
-	// free pool is not a product of its own.
 	'kilo-free': 'kilo',
-	// Claude Desktop has no mark of its own and wears the vendor it talks to.
-	// An agent that does have its own mark needs no entry here.
 	'claude-desktop': 'anthropic'
 };
 

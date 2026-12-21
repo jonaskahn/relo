@@ -9,12 +9,7 @@
 		index: number;
 		label: string;
 		selected?: boolean;
-		// warn marks an account that needs a new sign-in. The lock replaces the
-		// number, so the cue is not color alone and nothing hangs off the circle.
 		warn?: boolean;
-		// spent marks an account that reached its limit. The ban replaces the
-		// number, so one account at its end is told apart from the connection
-		// running out.
 		spent?: boolean;
 		onclick: () => void;
 	}

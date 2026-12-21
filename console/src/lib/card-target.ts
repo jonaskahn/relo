@@ -1,6 +1,3 @@
-// The whole card is one navigation target, but the controls inside it keep
-// their own jobs: a click that began on a control, or that ended in a text
-// selection, is not a request to open the card.
 const CONTROL =
 	'button, a, input, select, textarea, summary, [role="button"], [role="radio"], [role="switch"], [role="checkbox"]';
 

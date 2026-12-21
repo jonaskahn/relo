@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Generates the Windows resource object that puts the Relo icon on every
-# relo.exe. The file name carries windows_<arch>, so go build links it into
-# Windows builds of that architecture and skips it everywhere else. The
-# output directory is an argument so the drift check can generate into a
-# staging tree instead of a developer's working copy.
-#
-# The generator is pinned: a new rsrc can reshape the .rsrc section, and the
-# artwork drift check has to compare like with like.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

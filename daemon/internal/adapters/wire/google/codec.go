@@ -124,9 +124,6 @@ func (c *Codec) prepareGoogleRequest(request *http.Request, mode Mode, opts wire
 		request.Header.Set(name, value)
 	}
 	if mode == ModeCloudCodeAssist {
-		// The connection template fixes its User-Agent when it is built, so chat
-		// sends the current one, and leaves the body length unset so the
-		// transport writes a chunked body.
 		request.Header.Set("User-Agent", antigravity.UserAgent())
 		request.Header.Set("Accept-Encoding", "gzip")
 		request.ContentLength = -1
@@ -189,17 +186,11 @@ func (c *Codec) DecodeError(status int, body []byte) *inference.ErrorInfo {
 	var envelope errorEnvelope
 	if err := json.Unmarshal(body, &envelope); err == nil && envelope.Error != nil {
 		info := envelope.Error.info(status)
-		// Cloud Code Assist may refuse at the top level instead of inside
-		// the response wrapper. The wait belongs to the endpoint either way.
 		if c.cfg.Mode == ModeCloudCodeAssist {
 			info.RetryAfter = antigravity.RetryAfter(status, info.Code, info.Message)
 		}
 		return info
 	}
-	// A Cloud Code Assist refusal arrives inside the same wrapper its answers
-	// use, so the wrapped error is read when none sits on top. The wait is
-	// taken from that error rather than the whole body, which would leave the
-	// refusal unread and the account waiting the wrong amount.
 	if c.cfg.Mode == ModeCloudCodeAssist {
 		var wrapped ccaEnvelope
 		if err := json.Unmarshal(body, &wrapped); err == nil && wrapped.Response != nil && wrapped.Response.Error != nil {
@@ -276,9 +267,6 @@ func (s settings) body(req *inference.Request, mode Mode, opts wire.CodecOpts) (
 	if !assist {
 		return json.Marshal(payload)
 	}
-	// The request keeps the logical model: usage is attributed to it, and the
-	// replay cache is filed under it. Only the envelope names the wire SKU the
-	// vendor serves the requested effort on.
 	wireModel, variant := assistVariant(req, opts)
 	preimage := sessionPreimage(s.sessionAnchor, req)
 	identity := finishAssist(payload, req, assistTurn{

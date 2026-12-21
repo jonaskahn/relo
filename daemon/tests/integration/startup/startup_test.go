@@ -48,8 +48,6 @@ func TestDaemonLifecycle(t *testing.T) {
 			config.ConfigPath(home),
 			config.DatabasePath(home),
 			server.TokenPath(home, server.AdminTokenFile),
-			// The vault key is written on the first start, before any
-			// credential exists, so a provider login has somewhere to store.
 			secrets.KeyPath(home, secrets.DefaultKeyFile),
 		} {
 			if _, err := os.Stat(path); err != nil {
@@ -183,8 +181,6 @@ func TestDaemonLifecycle(t *testing.T) {
 		case <-time.After(15 * time.Second):
 			t.Fatal("Serve() did not return after the context was cancelled")
 		}
-		// A daemon that stopped cleanly takes its published address with it,
-		// so the next start does not read a stale one.
 		if _, err := os.Stat(platform.RuntimePath(home)); err == nil {
 			t.Fatalf("the runtime file at %s outlived the daemon", platform.RuntimePath(home))
 		}

@@ -22,9 +22,6 @@ type fixtureServer struct {
 func newFixtureServer(t *testing.T, script func(s *fixtureServer, w http.ResponseWriter, reader *adapterscursor.FrameReader)) *fixtureServer {
 	t.Helper()
 	s := &fixtureServer{t: t}
-	// TLS with HTTP/2 so the turn duplexes: a stock HTTP/1.1 connection
-	// writes the request body to EOF before reading the response, which
-	// would deadlock the conversation.
 	s.server = httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !strings.HasSuffix(r.URL.Path, "/agent.v1.AgentService/Run") {
 			w.WriteHeader(http.StatusNotFound)
@@ -188,7 +185,6 @@ func TestRunTextTurn(t *testing.T) {
 		for {
 			payload, ended, err := reader.Next()
 			if ended || err != nil {
-				// The client resets the stream once the turn ends.
 				return
 			}
 			_ = payload
@@ -406,8 +402,6 @@ func TestRunReportsTheRefusal(t *testing.T) {
 func TestRunReportsATrailerRefusal(t *testing.T) {
 	server := newFixtureServer(t, func(s *fixtureServer, w http.ResponseWriter, reader *adapterscursor.FrameReader) {
 		_ = parseClientMessage(t, s.next(reader))
-		// The fixture already sent its status, so the verdict has to go out
-		// as a trailer rather than as a header.
 		w.Header().Set(http.TrailerPrefix+"Grpc-Status", "16")
 		w.Header().Set(http.TrailerPrefix+"Grpc-Message", "token%20expired")
 	})
@@ -442,8 +436,6 @@ func TestRunSummarizesARefusedReplay(t *testing.T) {
 	if !strings.Contains(err.Error(), "replayed state:") {
 		t.Fatalf("RunBidirectional() error = %v, want the replay summary", err)
 	}
-	// The refusal still classifies as itself, so the next request rotates
-	// onto a fresh wire conversation.
 	var refusal adapterscursor.EndStream
 	if !errors.As(err, &refusal) || refusal.Name != "failed_precondition" {
 		t.Fatalf("RunBidirectional() error = %v, want the refusal itself", err)
@@ -512,7 +504,6 @@ func TestRunToolHandoffRecordsTheUsage(t *testing.T) {
 		_ = parseClientMessage(t, s.next(reader))
 		s.write(w, nativeExec(2, "exec-shell", execShell, shellArgsFrame("ls", "/tmp", "call-1")))
 		_ = parseClientMessage(t, s.next(reader))
-		// The counters arrive after the handoff, in the frames the drain reads.
 		s.write(w, serverUpdate(14, turnEndedPayload()))
 		for {
 			_, ended, err := reader.Next()

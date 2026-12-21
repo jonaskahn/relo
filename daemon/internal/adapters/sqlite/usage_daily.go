@@ -206,7 +206,6 @@ func (a *Archive) finalizeDay(ctx context.Context, day string) error {
 		return err
 	}
 	if finalized {
-		// Another pass already closed the day; its aggregate is the truth.
 		_ = tx.Rollback()
 		return nil
 	}

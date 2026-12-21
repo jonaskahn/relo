@@ -1,7 +1,4 @@
 <script lang="ts">
-	// The brand mark — one node, two arcs carrying traffic around it. The
-	// shapes paint with currentColor, so wherever the mark appears it wears
-	// the color the surrounding classes name, accent included.
 	import { cn } from '$lib/utils';
 
 	interface Props {

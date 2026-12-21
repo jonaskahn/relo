@@ -29,9 +29,6 @@ describe('moveMemberTo', () => {
 	});
 });
 
-// The attachment drives a pointer drag against real rows. These stand in for them,
-// because what is under test is the reorder the gesture commits rather than a
-// DOM: a row is a position, a height, and the styles the action writes.
 const ROW_HEIGHT = 50;
 
 /** A rectangle every member of, so a stand-in needs no assertion to be one. */
@@ -106,8 +103,6 @@ function mountDrag(count: number, options: Partial<SortableOptions> = {}, rows?:
 		addEventListener: (name: string, handler: (event: unknown) => void) => {
 			if (name === 'pointerdown') press = handler;
 		},
-		// A torn-down attachment stops listening, so a press after it reaches
-		// nothing at all.
 		removeEventListener: (name: string) => {
 			if (name === 'pointerdown') press = undefined;
 		}
@@ -122,8 +117,6 @@ function mountDrag(count: number, options: Partial<SortableOptions> = {}, rows?:
 	return {
 		cleanup,
 		press(index, clientY) {
-			// A press on the handle of a row. The event target resolves to the
-			// handle, and the handle in turn resolves to the row it belongs to.
 			const handle = Object.assign(new FakeElement(), {
 				closest: (selector: string) =>
 					selector === '[data-sortable-row]' ? rows[index].element : null
@@ -144,11 +137,6 @@ describe('sortable', () => {
 		const onMove = vi.fn();
 		const drag = mountDrag(3, { onMove });
 
-		// Grab the first row at its top, so the grab offset is nothing and the
-		// row's top follows the pointer exactly. The three rows are 50px tall
-		// with their midpoints at 25, 75, and 125. At a pointer of 60 the
-		// dragged row spans 60-110, which is past the second row's midpoint
-		// but short of the third's: the row lands at index 1.
 		drag.press(0, 0);
 		drag.drag(60);
 		drag.release();
@@ -165,7 +153,6 @@ describe('sortable', () => {
 		expect(rows.element.style.transform).not.toBe('');
 
 		drag.release();
-		// The attachment clears each style by assigning the empty string.
 		expect(rows.element.style.zIndex ?? '').toBe('');
 		expect(rows.element.style.position ?? '').toBe('');
 		expect(rows.element.style.transform ?? '').toBe('');
@@ -185,8 +172,6 @@ describe('sortable', () => {
 		const onMove = vi.fn();
 		const drag = mountDrag(3, { onMove });
 
-		// Under six pixels of movement the gesture is read as a click, not a
-		// drag, so nothing is reordered.
 		drag.press(0, 25);
 		drag.drag(28);
 		drag.release();
@@ -216,15 +201,12 @@ describe('sortable', () => {
 			addEventListener: (name: string, handler: (event: unknown) => void) => {
 				if (name === 'pointerdown') press = handler;
 			},
-			// A torn-down attachment stops listening, so a press after it reaches
-			// nothing at all.
 			removeEventListener: (name: string) => {
 				if (name === 'pointerdown') press = undefined;
 			}
 		} as unknown as HTMLElement;
 		sortable({ handle: '[data-handle]', onMove })(node);
 
-		// A target that is not an element has no handle to find.
 		press?.({ target: 'not an element', clientY: 0, preventDefault: () => undefined });
 
 		expect(onMove).not.toHaveBeenCalled();
@@ -246,8 +228,6 @@ describe('sortable', () => {
 		const after = vi.fn();
 		const first = mountDrag(3, { onMove: before });
 		first.cleanup();
-		// An attachment carries the options it was built with, so a list
-		// picks up new ones by attaching again rather than by updating.
 		const second = mountDrag(3, { onMove: after });
 
 		second.press(0, 0);

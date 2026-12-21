@@ -198,10 +198,6 @@ func (h *harness) buildServiceWith(cat *catalog.Catalog, pools *account.Manager,
 	quiet := platform.NewQuietSecrets(store)
 	h.keys = appaccess.NewKeys(sqlite.NewAccessKeyStore(h.db), h.clock)
 	edges := &platform.AccountEdges{}
-	// AddAccount starts its roster refresh on a goroutine of its own, so a test
-	// that adds a credential and returns can still have that refresh running
-	// against the temporary home. The harness tracks every one of them and
-	// waits at cleanup, before the temporary directories are removed.
 	h.t.Cleanup(h.refreshes.wait)
 	h.accounts = appaccount.New(appaccount.Options{
 		Orders:  sqlite.NewCredentialStore(h.db),
@@ -311,8 +307,6 @@ func (h *harness) waitForRefresh(providerID string) {
 	for {
 		row, err := repo.GetProvider(context.Background(), providerID)
 		if err == nil && row.LastRefreshedAtMs != nil {
-			// The refresh records its outcome before it reloads the catalog,
-			// so reading the snapshot right here would race the reload.
 			if err := h.catalog.Reload(context.Background()); err != nil {
 				h.t.Fatalf("reload the catalog: %v", err)
 			}

@@ -4,11 +4,6 @@ import { isFreeConnection } from './provider-free';
 import { billingLane } from './provider-plan';
 import { governingWindow, windowGoverns } from './provider-quota';
 
-// The dashboard reads several daemon answers and combines them into the
-// health-first board. These helpers hold the pure decisions: how a
-// connection's cost counts, how healthy an account is, and what a number
-// changed by.
-
 /** Names how a connection's estimated cost counts: pay-as-you-go API spend, plan usage, or
  *  neither. */
 export type SpendKind = 'paid' | 'plan' | 'local';
@@ -126,8 +121,6 @@ export type AccountHealthState =
 /** An account as the health board reads it. */
 export interface AccountHealth {
 	state: AccountHealthState;
-	// nextResetMs is the soonest window reset that matters, and 0 when no
-	// window reports one.
 	nextResetMs: number;
 	limitedUntilMs: number;
 }
@@ -347,8 +340,6 @@ export const WINDOW_PERIODS: readonly Exclude<WindowPeriod, 'all'>[] = [
 	'90d'
 ];
 
-// WINDOW_DAYS is how many UTC days each whole-day window covers, today
-// included.
 const WINDOW_DAYS: Record<'7d' | '30d' | '60d' | '90d', number> = {
 	'7d': 7,
 	'30d': 30,
@@ -366,11 +357,8 @@ export function showsDayLabels(period: WindowPeriod): boolean {
 
 /** One window of the summary series: its label, its rollups and its totals. */
 export interface SummaryWindow {
-	// A zero until means "now": the read runs to the moment it is asked.
 	start: number;
 	until: number;
-	// prevStart/prevUntil bound the window of equal length before this one,
-	// which is what a delta compares against. All time has none.
 	prevStart: number;
 	prevUntil: number;
 }
@@ -502,7 +490,5 @@ export function writeDashboardLive(storage: LiveStorage | undefined, live: boole
 	if (!storage) return;
 	try {
 		storage.setItem(DASHBOARD_LIVE_KEY, live ? 'on' : 'off');
-	} catch {
-		// A refused write still lets this visit keep the chosen live state.
-	}
+	} catch {}
 }

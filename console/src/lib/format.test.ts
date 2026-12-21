@@ -20,8 +20,6 @@ import {
 	relativeTime
 } from './format';
 
-// ageOf and relativeTime read the console's translations, so the catalogue has
-// to be loaded before anything that renders one.
 beforeAll(async () => {
 	addMessages('en', en);
 	await init({ fallbackLocale: 'en', initialLocale: 'en' });
@@ -84,8 +82,6 @@ describe('formatBytes', () => {
 		expect(formatBytes(1024 ** 2)).toBe('1.0 MiB');
 		expect(formatBytes(1024 ** 3)).toBe('1.0 GiB');
 		expect(formatBytes(1024 ** 4)).toBe('1.0 TiB');
-		// Past the largest unit the figure keeps growing rather than inventing
-		// a unit nothing knows.
 		expect(formatBytes(1024 ** 5)).toBe('1024 TiB');
 	});
 
@@ -150,11 +146,8 @@ describe('formatCost', () => {
 	});
 
 	it('keeps enough decimals that a non-zero cost never reads as free', () => {
-		// Under a cent keeps six decimals, so a spend of 9999 micros reads as
-		// the fraction of a cent it is rather than as nothing.
 		expect(formatCost(1)).toBe('$0.000001');
 		expect(formatCost(9999)).toBe('$0.009999');
-		// A cent and over keeps four until it reaches a dollar.
 		expect(formatCost(10_000)).toBe('$0.0100');
 		expect(formatCost(100_000)).toBe('$0.1000');
 		expect(formatCost(990_000)).toBe('$0.9900');

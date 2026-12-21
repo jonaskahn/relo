@@ -8,10 +8,6 @@
 	import { formatCost, formatDuration } from '$lib/format';
 	import type { UsageLogRow } from '$lib/types';
 
-	// RecentRequests is the tail of the request log as it arrives: dense rows,
-	// each a link into the Logs detail. The card stops at half the height the
-	// rows would take, and the list scrolls inside it.
-
 	interface Props {
 		rows: UsageLogRow[];
 		loading?: boolean;
@@ -51,9 +47,6 @@
 				{$t('ui.pages.dashboard.recentEmpty')}
 			</p>
 		{:else}
-			<!-- One grid template serves the header and every row, so the
-			     model, provider, duration and cost columns keep their
-			     places however the values change. -->
 			<div class="log-row-grid px-3.5 pb-1.5 text-xs font-medium text-muted-foreground">
 				<span>{$t('ui.pages.logsPage.columnStatus')}</span>
 				<span>{$t('ui.pages.logsPage.columnModel')}</span>
@@ -94,9 +87,6 @@
 </div>
 
 <style>
-	/* One grid template serves the recent-request header and every row, so
-	   the model, provider, duration and cost columns keep their places
-	   however the values change and the window narrows. */
 	.log-row-grid {
 		display: grid;
 		align-items: center;

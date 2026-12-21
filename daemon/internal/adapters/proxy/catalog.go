@@ -90,7 +90,6 @@ func (p *Proxy) serveCatalog(w http.ResponseWriter, r *http.Request, kind catalo
 	}
 	body, err := io.ReadAll(io.LimitReader(response.Body, maxCatalogBytes+1))
 	if err != nil || len(body) > maxCatalogBytes {
-		// Too big or cut short: what was read goes first, the rest follows as it is.
 		relay(w, response, body)
 		return
 	}
@@ -204,8 +203,6 @@ func listedOptions(options []any) map[string]bool {
 // `model_selector_config` list, depending on which endpoint answered.
 func addSurfaceRows(root map[string]any, rows []CatalogRow) int {
 	surfaces := ccSurfaces(root)
-	// Every surface is planned before any is changed, so a refusal cannot leave
-	// a partial list behind.
 	budget := newCatalogBudget()
 	plans := make([][]any, len(surfaces))
 	total := 0

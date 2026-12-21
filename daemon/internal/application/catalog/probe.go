@@ -17,7 +17,7 @@ import (
 // the credential, or the model index, and whether it passed.
 type ProbeCheck struct {
 	Name   string
-	Status string // pass, fail, warn, skip
+	Status string
 	Detail string
 }
 
@@ -248,9 +248,6 @@ func (s *Service) providerProbeTemplate(ctx context.Context, req ProbeRequest, m
 		ModelsDevProviderID: existing.ModelsDevProviderID,
 		Headers:             existing.Headers,
 	}
-	// The stored row keeps connection details, not the catalog policy the
-	// template declares, so the roster mode and the model filter come from
-	// the template this row was added from.
 	if catalogTemplate, ok := s.templates.Get(existing.TemplateID, mdIdx); ok {
 		t.Kind = catalogTemplate.Kind
 		t.ModelsSource = catalogTemplate.ModelsSource
@@ -340,9 +337,6 @@ func appendUnlistedCredentialCheck(checks []ProbeCheck, canList bool, req ProbeR
 	if canList {
 		return checks
 	}
-	// Nothing was sent, so the credential is only exercised when it had
-	// to be exchanged first. Vertex publishes no model list, so a
-	// service account that minted a token here is a check that passed.
 	switch {
 	case auth == catalog.AuthGCP && req.Credential.Secret != "":
 		return append(checks, ProbeCheck{
@@ -363,11 +357,6 @@ func appendUnlistedCredentialCheck(checks []ProbeCheck, canList bool, req ProbeR
 }
 
 func (p *probePlan) probeRoster(t catalog.Template, req ProbeRequest, listed []catalog.Listed) []rosterEntry {
-	// typed is what the operator typed, and it is the whole roster of a
-	// connection that publishes no list of its own: Azure deployment names,
-	// Vertex model ids, and the models a Kiro account serves. A connection that
-	// does publish a list is never asked for ids by hand, because its list is
-	// what decides which models it serves.
 	typed := make([]catalog.Listed, 0, len(req.ManualModels))
 	if !p.canList {
 		for _, mm := range req.ManualModels {
@@ -378,10 +367,6 @@ func (p *probePlan) probeRoster(t catalog.Template, req ProbeRequest, listed []c
 }
 
 func (s *Service) authorizeProbe(ctx context.Context, req ProbeRequest, t catalog.Template, plan *probePlan, targetVariables map[string]string) ([]ProbeCheck, error) {
-	// The credential is authorized the same way a routed request authorizes
-	// it, so a key that fails here fails for the reason a request would have
-	// failed for, and an AWS key is signed and a service account exchanged
-	// before either is judged.
 	var authErr error
 	plan.authz, authErr = s.direct(ctx, catalog.AuthRequest{
 		ProviderID: t.ID,
@@ -390,10 +375,6 @@ func (s *Service) authorizeProbe(ctx context.Context, req ProbeRequest, t catalo
 		Region:     firstNonEmpty(req.Variables["region"], targetVariables["region"]),
 		Service:    "bedrock",
 	}, req.Credential.Secret)
-	// A sign-in credential cannot be resolved without the account it belongs
-	// to, so a probe reports it as unchecked rather than refused: the login
-	// that produces it is what a console checks, and the listing below still
-	// reports what an unsigned request is told.
 	if authErr != nil && plan.authMethod != catalog.AuthNone && plan.authMethod != catalog.AuthOAuth {
 		return []ProbeCheck{{
 			Name:   "credential",
@@ -405,8 +386,6 @@ func (s *Service) authorizeProbe(ctx context.Context, req ProbeRequest, t catalo
 }
 
 func (s *Service) fetchProbeListing(ctx context.Context, req ProbeRequest, t catalog.Template, plan *probePlan, targetProviderID string) ([]catalog.Listed, error) {
-	// canList is whether this provider publishes a model list Relo can read. A
-	// provider without one gets its models from the operator instead.
 	plan.canList = plan.modelsFormat != string(catalog.ModelsNone) && s.discover != nil && plan.baseURL != ""
 	if !plan.canList {
 		return nil, nil
@@ -422,8 +401,6 @@ func (s *Service) fetchProbeListing(ctx context.Context, req ProbeRequest, t cat
 }
 
 func (s *Service) openProbePlan(ctx context.Context, req ProbeRequest) (probePlan, *catalog.ModelsDevIndex, catalog.ModelsDevState, error) {
-	// The probe prices against the copy Relo already holds. Downloading is the
-	// scheduled job and the update button's work, never part of an add.
 	mdIdx, mdErr := s.modelsDev.Cached()
 	mdState := s.modelsDev.CurrentState()
 	t, origin, targetProviderID, targetVariables, templateFound := s.resolveProbeTemplate(ctx, req, mdIdx)
@@ -600,9 +577,6 @@ func freeProbeModel(entry rosterEntry, pm ProbeModel, mdModel catalog.ModelsDevM
 
 func factsForEntry(entry rosterEntry, pm ProbeModel, mdModel catalog.ModelsDevModel, foundMD bool) []catalog.FactsRecord {
 	var facts []catalog.FactsRecord
-	// The provider's own facts are recorded whatever it publishes, so a
-	// provider that states a name or a context window and no price still
-	// keeps what it said.
 	providerFact := catalog.FactsRecord{
 		ModelID:       entry.ID,
 		Layer:         "provider",
@@ -708,7 +682,6 @@ func (s *Service) storeProbe(plan probePlan, req ProbeRequest, listed []catalog.
 func modelsDevCheck(mdIdx *catalog.ModelsDevIndex, state catalog.ModelsDevState, mdErr error) ProbeCheck {
 	switch {
 	case mdIdx == nil || len(mdIdx.Providers) == 0:
-		// No saved copy and no seed: a probe still runs, it just prices nothing.
 		return ProbeCheck{Name: "modelsdev", Status: "warn", Detail: "models.dev data unavailable"}
 	case state.Stale:
 		return ProbeCheck{Name: "modelsdev", Status: "warn", Detail: "using the saved models.dev copy"}
@@ -757,8 +730,6 @@ func (s *Service) CommitProbe(ctx context.Context, probeID string, req CommitPro
 
 func (s *Service) commitProbeLocked(ctx context.Context, probeID string, session *probeSession, req CommitProbeRequest) (Provider, error) {
 
-	// A probe that named a provider adds one credential to that provider and
-	// changes nothing else about it, so no roster and no label are written.
 	if session.Target != "" {
 		return s.commitCredentialProbe(ctx, probeID, session, req)
 	}
@@ -769,10 +740,6 @@ func (s *Service) commitProbeLocked(ctx context.Context, probeID string, session
 	if err := s.persistCommitSession(ctx, session); err != nil {
 		return Provider{}, err
 	}
-	// The credential the transaction just stored is put into rotation too: the
-	// row and the pool entry are two halves of one account, and a pool that
-	// never heard of it reads as a provider with no account, which leaves the
-	// connection out of every roster read and every update until a restart.
 	if s.pools != nil && session.Cred.ID != "" {
 		s.pools.Adopt(session.Cred)
 	}
@@ -805,7 +772,6 @@ func (s *Service) assignCommitIDs(ctx context.Context, session *probeSession, re
 		pID = randomID()
 	}
 
-	// Suffix if needed
 	pID = s.uniqueProviderID(ctx, pID)
 	session.Provider.ID = pID
 	if req.Label != "" {
@@ -867,8 +833,6 @@ func (s *Service) DiscardProbe(probeID string) {
 }
 
 func (s *Service) commitCredentialProbe(ctx context.Context, probeID string, session *probeSession, req CommitProbeRequest) (Provider, error) {
-	// AddAccount writes the row and starts the roster refresh the new
-	// credential needs, so this path reuses it rather than repeating either.
 	if _, err := s.accounts.AddAccount(ctx, appaccount.NewAccount{
 		ProviderID:  session.Target,
 		Kind:        session.Cred.Kind,

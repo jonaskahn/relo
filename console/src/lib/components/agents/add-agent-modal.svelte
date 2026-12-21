@@ -58,11 +58,7 @@
 	let result = $state<{ state: 'success' | 'failed'; copy: string; token: string } | null>(null);
 	let revealCopied = $state(false);
 	let didWork = $state(false);
-	// V1 stays visible as the legacy generation Relo no longer writes, and V2 is
-	// the one new setup selects.
 	let openCodeV2 = $state(true);
-	// Claude Code and Claude Desktop choose how they reach Relo before anything is
-	// written; the set-up writes the mode chosen here.
 	let setupMode = $state<'env' | 'proxy'>('env');
 
 	const stepLabels: Record<AddStep, string> = {
@@ -72,8 +68,6 @@
 		result: 'ui.pages.integrationsPage.addStepResult'
 	};
 
-	// Candidates are the agents with nothing wired yet, in page order. An
-	// agent already on the grid is managed from its card instead.
 	const candidates = $derived(agents.filter((agent) => !agent.enabled));
 	const refusal = $derived(selected ? refusalOf(selected) : '');
 	const blockedSetup = $derived(selected ? setupBlocked(refusalOf(selected)) : true);
@@ -111,8 +105,6 @@
 		setupMode = 'env';
 	}
 
-	// Opening the flow starts it from the choice, so a second visit never
-	// shows what the previous one left behind.
 	$effect(() => {
 		if (open) reset();
 	});
@@ -121,8 +113,6 @@
 		return error instanceof Error ? error.message : String(error);
 	}
 
-	// MIN_WORK_MS keeps setup and verification visible for at least two
-	// seconds, so a fast daemon still reads as work instead of a flicker.
 	const MIN_WORK_MS = 2000;
 
 	function withMinDelay<T>(work: Promise<T>): Promise<T> {
@@ -199,8 +189,6 @@
 			};
 			revealCopied = false;
 			step = 'verify';
-			// Verification runs with a free control: the setup above still
-			// holds it until this assignment releases it.
 			working = false;
 			await runVerify();
 		} catch (error) {
@@ -290,8 +278,6 @@
 					{$t('ui.pages.integrationsPage.addAllWired')}
 				</p>
 			{:else}
-				<!-- App drawer: one tile per agent, logo over label. Choosing
-				     marks the tile; the footer's Next advances. -->
 				<ul
 					class="grid grid-cols-2 gap-2 sm:grid-cols-3"
 					role="radiogroup"
@@ -343,15 +329,11 @@
 				</p>
 			{/if}
 			{#if working}
-				<!-- Slot loading: the step keeps its shape and the slot spins
-				     for at least MIN_WORK_MS while setup runs. -->
 				<div class="flex min-h-16 items-center justify-center py-8" role="status">
 					<Icon name="loader" size={20} spin class="text-accent-strong" />
 					<span class="sr-only">{$t('ui.common.loading')}</span>
 				</div>
 			{:else}
-				<!-- The preview is the whole step: what Relo would write, with
-				     the fragment and any refusal reason, before anything changes. -->
 				{#if choosesMode(selected)}
 					<ClaudeModeSection
 						agent={selected}
@@ -368,14 +350,10 @@
 						preview
 					/>
 				{/if}
-				<!-- The preview describes the files environment mode writes, so it is
-				     not shown while proxy mode, which writes none of them, is chosen. -->
 				{#if !(choosesMode(selected) && setupMode === 'proxy')}
 					<AgentWiringSection agent={selected} />
 				{/if}
 				{#if selected.id === 'opencode'}
-					<!-- The generations this client understands. V2 is the one Relo
-				     writes; V1 stays visible so an older setup is still named. -->
 					<div class="flex flex-col gap-1 rounded-panel bg-surface shadow-float-1 px-3 py-2">
 						<p class="text-sm font-medium">
 							{$t('ui.pages.integrationsPage.openCodeVersionsTitle')}

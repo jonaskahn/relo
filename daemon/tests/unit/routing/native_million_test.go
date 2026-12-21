@@ -93,7 +93,6 @@ func TestANativeMillionModelKeepsTheFullWindow(t *testing.T) {
 		}
 	}
 
-	// A beta model still pairs, so its bare name is the one that is capped.
 	standard, err := router.Plan(context.Background(), routing.Request{Model: "claude-relo-claude--claude-sonnet-4-6"})
 	if err != nil || standard.ContextLimit != catalog.DefaultContext {
 		t.Fatalf("beta plan = %+v, error = %v, want the %d-token base window", standard, err, catalog.DefaultContext)
@@ -172,8 +171,6 @@ func TestAModelOffTheSignInPublishesOnceUnderTheSuffix(t *testing.T) {
 			t.Fatalf("Plan(%q) = %+v, want no cap and no long-context beta", name, plan)
 		}
 	}
-	// The bare spelling is not published, but it still reaches the same full
-	// window rather than nowhere.
 	bare, err := router.Plan(context.Background(), routing.Request{Model: "relo-claude-api-claude-opus-5-5"})
 	if err != nil || bare.ContextLimit != 0 || bare.LongContext {
 		t.Fatalf("Plan(bare) = %+v, error = %v, want the full window with no beta", bare, err)
@@ -222,8 +219,6 @@ func TestAProvidersOwnMillionTokenSpellingWinsTheName(t *testing.T) {
 		t.Fatalf("relo-teamorouter-kimi-k3-1m = %+v, want the full window with no beta claimed", large)
 	}
 
-	// The derived twin was not published, so the base name keeps its own window
-	// rather than the base rate: there is no second entry to stay below.
 	base, resolved := snapshot.ResolveClientID("relo-teamorouter-kimi-k3")
 	if !resolved {
 		t.Fatal("the base name resolves to nothing")
@@ -239,9 +234,6 @@ func TestAProvidersOwnMillionTokenSpellingWinsTheName(t *testing.T) {
 		t.Error("the listing would publish a million-token twin that was never claimed")
 	}
 
-	// A marked spelling of the yielded base model still reaches its full
-	// window: the listing omits it only to avoid shadowing the provider's
-	// own spelling, not because the window is unavailable.
 	marked, resolved := snapshot.ResolveClientID("claude-relo-teamorouter--kimi-k3[1m]")
 	if !resolved {
 		t.Fatal("the marked base spelling resolves to nothing")

@@ -35,8 +35,6 @@ func holdPorts(specs string) {
 		ports = append(ports, strconv.Itoa(listener.Addr().(*net.TCPAddr).Port))
 	}
 	fmt.Println("ready " + strings.Join(ports, ","))
-	// A sleep loop rather than select{}: with no other goroutine the
-	// detector would read an empty select as a deadlock and exit.
 	for {
 		time.Sleep(time.Hour)
 	}

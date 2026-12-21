@@ -1,17 +1,4 @@
 #!/usr/bin/env node
-// Compare one genuine client request with what Relo sent upstream.
-//
-// Usage:
-//   node scripts/compare-capture.mjs --reference <capture.jsonl> --event 59995
-//   node scripts/compare-capture.mjs --reference <capture.jsonl> --event 59995 \
-//     [--base-url http://127.0.0.1:10101] [--admin-token <token>]
-//     [--admin-token-file <path>] [--relo-sqlite <state.sqlite>]
-//     [--show-secrets] [--ignore-header <name>] [--ignore-key <key>]
-//
-// The reference is a mitmproxy JSONL from scripts/capture.mjs. Relo's side is
-// read from the management API, falling back to a read-only sqlite3 query.
-// Exit 0 when the two normalize to the same request, 1 when they differ.
-// Sensitive header values are never printed unless --show-secrets is passed.
 import {execFileSync} from "node:child_process";
 import {readFileSync} from "node:fs";
 import {homedir} from "node:os";
@@ -20,8 +7,6 @@ import {join} from "node:path";
 const DEFAULT_BASE_URL = "http://127.0.0.1:10101";
 const DEFAULT_TOKEN_FILE = join(homedir(), ".relo", "admin-token");
 
-// Transport and correlation headers say nothing about the request Relo built,
-// and every hop rewrites them: the diff leaves them out.
 const IGNORED_HEADERS = new Set([
     "connection", "content-length", "host", "accept-encoding", "b3",
     "traceparent", "tracestate", "date", "server", "cf-ray", "cf-placement",
@@ -33,8 +18,6 @@ const SENSITIVE_HEADERS = new Set([
     "x-api-key", "api-key", "x-goog-api-key", "x-auth-token", "authentication",
 ]);
 
-// Per-conversation identifiers differ by design between the two captures, so
-// the diff compares their presence and shape, not their value.
 const IDENTITY_HEADERS = new Set([
     "x-opencode-session", "x-opencode-session-id", "x-session-affinity",
     "x-session-id", "x-opencode-parent-session-id", "x-parent-session-id",
@@ -184,8 +167,6 @@ function readReloFromSQLite(path) {
 
 async function readRelo() {
     const sqlitePath = opt("--relo-sqlite");
-    // The API is the primary source; the database is the documented fallback
-    // for a daemon that is not running.
     const attempts = sqlitePath
         ? [readReloFromAPI, () => readReloFromSQLite(sqlitePath)]
         : [readReloFromAPI];
@@ -209,8 +190,6 @@ const reloBody = (() => {
     }
 })();
 
-// A capture turns often share one model (a title turn and the main turn). The
-// main turn is the largest chat request carrying that model.
 const candidates = requests.filter((record) => (record.url ?? "").includes("/chat/completions"));
 const pool = candidates.length > 0 ? candidates : requests;
 const sameModel = reloBody?.model
@@ -265,8 +244,6 @@ for (const name of [...headerNames].sort()) {
 if (!referenceSide.body || !reloSide.body) {
     differences.push("body: one side did not carry a JSON object");
 } else {
-    // The output ceiling travels under one of two names on the Chat wire. The
-    // two spellings are not interchangeable: report what each side sent.
     const ceiling = (body) => ["max_completion_tokens", "max_tokens"]
         .filter((key) => body[key] !== undefined)
         .map((key) => `${key}=${JSON.stringify(body[key])}`)
@@ -289,8 +266,6 @@ if (!referenceSide.body || !reloSide.body) {
             differences.push(`body -${key}`);
             continue;
         }
-        // Arrays and objects are compared for presence only: their contents
-        // are conversation data, not wire shape.
         if (left !== null && typeof left === "object") {
             if (key === "stream_options") {
                 compareScalar(`body.${key}`, JSON.stringify(left), JSON.stringify(right));

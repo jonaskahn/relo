@@ -216,18 +216,13 @@ func (h *harness) newServer(port int) *server.Server {
 			Wire:      platform.NewWireCodec(),
 			Store:     platform.NewIntegrationStore(h.db), Catalog: h.catalog,
 			Keys: h.keys, Now: h.clock.Now,
-			// The fake home holds no Claude login, so pin proxy: otherwise
-			// the preview reads the real machine keychain and differs
-			// between macOS and Linux runners.
 			ClaudeAuth: func() appintegration.ClaudeAuth { return appintegration.ClaudeAuthProxy },
 		}),
 		Events:       h.events,
 		Sessions:     h.sessions,
 		Login:        h.login,
 		QuotaRefresh: fixedQuotaRefresh{},
-		// The update feed stays empty, so the check reports the same
-		// no-update answer with and without a network.
-		Updates: &updates.Checker{Current: testVersion},
+		Updates:      &updates.Checker{Current: testVersion},
 		TemplateSettings: apptemplates.New(apptemplates.Options{
 			Store:       templateStore{inner: sqlite.NewTemplateSettings(h.db)},
 			Connections: templateConns{},
@@ -350,9 +345,6 @@ func (h *harness) integrationPaths() codingclients.Paths {
 	h.volatileDirs = []string{home, state}
 	h.t.Setenv("CODEX_HOME", filepath.Join(home, ".codex"))
 	h.t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(home, ".claude"))
-	// The Claude Desktop library on Linux follows XDG_CONFIG_HOME, which a
-	// CI runner exports for its own user, so pin it to the harness home;
-	// otherwise the preview carries a path no scrubber knows.
 	h.t.Setenv("XDG_CONFIG_HOME", filepath.Join(home, ".config"))
 	return codingclients.Paths{
 		Home: home, StateHome: state,

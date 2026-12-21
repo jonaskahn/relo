@@ -334,10 +334,6 @@ func contentBlock(part inference.ContentPart) (wireBlock, bool) {
 	case inference.ContentTypeImage:
 		return wireBlock{Type: blockImage, Source: &imageSource{Type: sourceURL, URL: part.ImageURL}}, true
 	case inference.ContentTypeThinking:
-		// The Messages API rejects a thinking block without a signature, and
-		// only the family that produced one can mint it. A client that carries
-		// reasoning as plain text (OpenAI chat, OpenAI responses) has none, so
-		// the part is dropped rather than replayed.
 		if part.Signature == "" {
 			return wireBlock{}, false
 		}

@@ -49,13 +49,10 @@ describe('startOfUTCDay', () => {
 describe('usageSinceMs', () => {
 	it('is zero for all time and starts the rest on a UTC day', () => {
 		expect(usageSinceMs('all', nowMs)).toBe(0);
-		// A bounded range covers whole UTC days, today included: seven days
-		// starts six back at midnight, the grain the archive answers at.
 		expect(usageSinceMs('7', nowMs)).toBe(startOfUTCDay(nowMs) - 6 * 86_400_000);
 		expect(usageSinceMs('30', nowMs)).toBe(startOfUTCDay(nowMs) - 29 * 86_400_000);
 		expect(usageSinceMs('60', nowMs)).toBe(startOfUTCDay(nowMs) - 59 * 86_400_000);
 		expect(usageSinceMs('90', nowMs)).toBe(startOfUTCDay(nowMs) - 89 * 86_400_000);
-		// Today starts at midnight, and the rolling day starts 24 hours back.
 		expect(usageSinceMs('today', nowMs)).toBe(startOfUTCDay(nowMs));
 		expect(usageSinceMs('24h', nowMs)).toBe(nowMs - 86_400_000);
 	});
@@ -66,7 +63,6 @@ describe('usageQuery', () => {
 		const query = usageQuery(DEFAULT_USAGE_FILTERS, nowMs);
 		const params = new URLSearchParams(query);
 		expect(params.get('group_by')).toBe('day');
-		// The page opens on all time, which the archive answers.
 		expect(params.get('since_ms')).toBeNull();
 		expect(params.get('provider')).toBeNull();
 		expect(params.get('account')).toBeNull();
@@ -218,9 +214,6 @@ describe('spend split', () => {
 		expect(new URLSearchParams(query).getAll('provider')).toEqual(['go', 'go-2']);
 	});
 
-	// The daemon refuses a read that names more connections than its cap, and
-	// a refused read answers no rows, so a wide set has to be split rather
-	// than dropped or sent whole.
 	it('splits a set wider than the read cap into reads the daemon accepts', () => {
 		const ids = Array.from({ length: 40 }, (_, at) => 'p' + at);
 		const chunks = providerReadChunks(ids);
@@ -228,7 +221,6 @@ describe('spend split', () => {
 		expect(chunks[0]).toHaveLength(PROVIDER_READ_CAP);
 		expect(chunks[1]).toEqual(['p32', 'p33', 'p34', 'p35', 'p36', 'p37', 'p38', 'p39']);
 		expect(chunks.flat()).toEqual(ids);
-		// A set that fits, and an empty one, stay one read each.
 		expect(providerReadChunks(['openai'])).toEqual([['openai']]);
 		expect(providerReadChunks([])).toEqual([[]]);
 		expect(providerReadChunks(Array.from({ length: 32 }, (_, at) => 'p' + at))).toHaveLength(1);
@@ -243,7 +235,6 @@ describe('spend split', () => {
 		expect(day1?.CostMicros).toBe(400);
 		expect(day1?.Requests).toBe(5);
 		expect(merged.map((row) => row.Key)).toEqual(['day-1', 'day-2']);
-		// A slowest request is a max: two reads that each saw it must not add it.
 		const slowest = mergeRollups([
 			[{ ...rollup('day-1', 100), DurationMaxMs: 900 }],
 			[{ ...rollup('day-1', 100), DurationMaxMs: 400 }]
@@ -265,7 +256,6 @@ describe('spend split', () => {
 		expect(scope('claude')).toBe('plan');
 		expect(scope('plan')).toBe('plan');
 		expect(scope('ollama')).toBe('local');
-		// A filter that names nothing stored reads like no filter at all.
 		expect(scope('deleted')).toBe('all');
 
 		expect(planProviderIds(providers)).toEqual(['claude', 'plan']);
@@ -293,8 +283,6 @@ describe('spend split', () => {
 		expect(split.nonPaidMicros).toBe(1400);
 	});
 
-	// A coding plan is a plan like any other, so its cost never reads as API
-	// spend even though it arrives as an ordinary key.
 	it('moves a coding plan out of API spend', () => {
 		const providers = [
 			provider(),
@@ -319,8 +307,6 @@ describe('spend split', () => {
 		expect(split.apiSpendMicros).toBe(100);
 		expect(split.planUsageMicros).toBe(0);
 		expect(split.nonPaidMicros).toBe(800);
-		// A rollup that carries more than the summary leaves, which an archive
-		// read can do, still leaves no negative API spend.
 		expect(splitSpend(100, [rollup('ollama', 800)], providers).apiSpendMicros).toBe(0);
 	});
 

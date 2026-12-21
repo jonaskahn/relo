@@ -29,9 +29,6 @@
 		return 'ui.sidebar.console';
 	});
 
-	// The one button follows the surface it controls: on a wide screen it
-	// switches the docked rail between full and compact, and everywhere else
-	// it opens the overlay drawer — including a page that asked for one.
 	const target = $derived(navDrawer.target);
 	const menuLabel = $derived(
 		target === 'drawer'
@@ -69,7 +66,6 @@
 	<div class="flex-1"></div>
 
 	<HealthPill class="hidden sm:inline-flex" />
-	<!-- Hidden on a phone, where the topbar has no room for a label. -->
 	<GithubStar class="hidden sm:inline-flex" />
 	<SupportMenu />
 

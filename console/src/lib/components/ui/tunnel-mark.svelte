@@ -7,11 +7,6 @@
 		providerMonogram
 	} from '$lib/provider-logo';
 
-	// TunnelMark is one mark inside a node of the routing tunnel: the provider's own
-	// mark, the client's own mark, or the letters of the name when neither exists.
-	// A mark with geometry is drawn as a path so it takes the theme's ink; a mark that is
-	// only a file is drawn as an image, which cannot.
-
 	interface Props {
 		markId: string;
 		label: string;
@@ -29,17 +24,12 @@
 </script>
 
 {#if path}
-	<!-- The mark is drawn from its own geometry, so it is scaled into the box and
-	     centred on the node rather than hung from its origin. -->
 	<g transform={logoPathTransform(path, x, y, size)}>
 		{#each path.d as segment (segment)}
 			<path d={segment} fill={ink} fill-rule="evenodd" clip-rule="evenodd" />
 		{/each}
 	</g>
 {:else if src}
-	<!-- A mark that is only a file cannot take the theme's ink, because currentColor
-	     resolves inside its own document. Its silhouette is black, so dark mode inverts
-	     it to sit on the dark node. A mark that carries its own inks is left alone. -->
 	<image
 		href={src}
 		x={x - size / 2}

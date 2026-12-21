@@ -205,10 +205,6 @@ func ParseEndStream(payload []byte) (EndStream, bool) {
 		Status:  http.StatusBadGateway,
 	}
 	if !ok {
-		// Without a service-enum detail, the Connect code is all there is.
-		// It still names whether the request was rejected (the caller's to
-		// fix) or the service failed (worth another account), so a refused
-		// turn is not retried against every account of the connection.
 		if status, known := connectStatus[envelope.Error.Code]; known {
 			refusal.Status = status
 		}

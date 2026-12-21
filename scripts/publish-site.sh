@@ -1,5 +1,4 @@
 #!/bin/sh
-# Refresh the local gh-pages branch from site/. Does not push.
 set -eu
 
 root="$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)"

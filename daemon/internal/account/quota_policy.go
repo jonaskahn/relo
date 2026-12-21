@@ -46,7 +46,6 @@ func (p *Pool) quotaCandidates(entries []PoolEntry) ([]PoolEntry, error) {
 	if percent == 0 || percent >= 100 || count < 2 || lookup == nil || len(entries) == 0 {
 		return entries, nil
 	}
-	// Observations can lag concurrent requests; a guaranteed cap would need quota reservation.
 	kept := make([]PoolEntry, 0, len(entries))
 	for _, entry := range entries {
 		used, known := lookup(entry.ID)

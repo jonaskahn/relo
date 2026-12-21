@@ -37,10 +37,6 @@
 
 	let preview = $state<RoutePreview | null>(null);
 	let previewLoading = $state(false);
-	// A name that resolves to nothing is answered with 404, and the typed
-	// client hands back no body for a failed call, so this records the
-	// difference: a resolution with no candidates is not a failed read. The
-	// member list below carries why each member cannot serve.
 	let previewNone = $state(false);
 	let previewFailure = $state('');
 
@@ -305,8 +301,6 @@
 
 		{#snippet footer()}
 			<div class="modal-footer items-center">
-				<!-- The destructive action leads the footer group, named rather than
-				     a bare icon. -->
 				<Button variant="destructive" onclick={() => ondelete(group)}>
 					<Icon name="trash" size={14} />
 					{$t('ui.common.remove')}

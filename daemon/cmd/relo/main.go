@@ -13,10 +13,6 @@ import (
 )
 
 func main() {
-	// AppKit and the Windows message loop want the process main thread, and a
-	// Go goroutine only starts out there: lock before anything can schedule
-	// this one onto another thread. The whole desktop — AppKit, the tray, the
-	// event loop — runs on this goroutine.
 	runtime.LockOSThread()
 	var exiting sync.Once
 	onStopping := func() { exiting.Do(func() { time.AfterFunc(platform.ExitTimeout, func() { os.Exit(1) }) }) }

@@ -13,8 +13,6 @@ import (
 	"github.com/jonaskahn/relo/internal/inference"
 )
 
-// providerIdentifier is defined in protocol.go.
-
 // nativeToolNames collide with Cursor's native execution channel. A
 // colliding tool is declared under a prefixed wire name so the model calls
 // the declared external tool instead of the daemon-side native frame.

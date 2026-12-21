@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { cn } from './utils';
 
-// Every component's class prop goes through here, so what is under test is
-// that a caller's own utility wins the conflict the base class would have set.
-
 describe('cn', () => {
 	it('joins the class names it is handed', () => {
 		expect(cn('flex', 'items-center')).toBe('flex items-center');

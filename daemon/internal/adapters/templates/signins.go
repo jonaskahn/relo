@@ -49,8 +49,6 @@ func authorizeKiro(cred oauth.OAuthCredential) oauth.Authorization {
 func authorizeDeepSeekAccount(cred oauth.OAuthCredential) oauth.Authorization {
 	auth := authorizeDefault(cred)
 	auth.BaseURL = oauth.DeepSeekAccountBaseURL
-	// The grant travels in the harness header, not the bearer slot, so the
-	// connection declares that header and the relay writes the token there.
 	auth.KeyHeader = oauth.DeepSeekAccountHeader
 	return auth
 }
@@ -93,9 +91,6 @@ var signInTemplates = []signInTemplate{
 			KeyHeader:      catalog.KeyHeaderBearer,
 			DefaultFormat:  catalog.FormatOpenAIResp,
 			DefaultBaseURL: "https://chatgpt.com/backend-api/codex",
-			// The ChatGPT Codex backend refuses a request that does not stream,
-			// and its dialect has no max-output ceiling parameter, so the relay
-			// asks for the stream, reassembles it, and leaves the ceiling out.
 			RequiresStream: true, RefusesMaxOutputTokens: true,
 			ModelsSource:        "listing",
 			ModelsFormat:        catalog.ModelsCodex,
@@ -142,11 +137,9 @@ var signInTemplates = []signInTemplate{
 			ModelsSource:   "listing",
 			ModelsFormat:   catalog.ModelsAntigravity,
 			LoginMethods:   []LoginMethod{{Flow: oauth.FlowGoogleAntigravity, Kind: LoginBrowser}},
-			// Listing and sign-in stay on the IDE fingerprint. A chat request
-			// replaces this header with the CLI fingerprint on the way out.
-			Headers:      map[string]string{"User-Agent": antigravity.UserAgent()},
-			FilterModels: AntigravityFilter,
-			Prefixes:     antigravity.DefaultPrefixes(),
+			Headers:        map[string]string{"User-Agent": antigravity.UserAgent()},
+			FilterModels:   AntigravityFilter,
+			Prefixes:       antigravity.DefaultPrefixes(),
 		},
 		authorize: authorizeAntigravity,
 	},
@@ -180,9 +173,7 @@ var signInTemplates = []signInTemplate{
 			ModelsSource:        "listing",
 			ModelsFormat:        catalog.ModelsOpenAI,
 			ModelsDevProviderID: "xai",
-			// Grok signs in on another device: the console shows a code and the page
-			// the vendor publishes, and no loopback redirect is involved.
-			LoginMethods: []LoginMethod{{Flow: oauth.FlowGrok, Kind: LoginDevice}},
+			LoginMethods:        []LoginMethod{{Flow: oauth.FlowGrok, Kind: LoginDevice}},
 		},
 		authorize: authorizeGrok,
 	},
@@ -268,10 +259,8 @@ var signInTemplates = []signInTemplate{
 			DefaultFormat:  catalog.FormatKiro,
 			DefaultBaseURL: "https://codewhisperer.us-east-1.amazonaws.com",
 			ModelsSource:   "manual",
-			// Kiro publishes no model list: the account arrives by sign-in, and the
-			// models it serves are the ids an operator types.
-			ModelsFormat: catalog.ModelsNone,
-			LoginMethods: []LoginMethod{{Flow: oauth.FlowKiro, Kind: LoginCLI}},
+			ModelsFormat:   catalog.ModelsNone,
+			LoginMethods:   []LoginMethod{{Flow: oauth.FlowKiro, Kind: LoginCLI}},
 		},
 		authorize: authorizeKiro,
 	},
@@ -309,22 +298,18 @@ var signInTemplates = []signInTemplate{
 	},
 	{
 		Template: Template{
-			ID:     "deepseek-account",
-			Label:  "DeepSeek Account (Harness)",
-			Kind:   KindSignIn,
-			Origin: catalog.OriginSignIn,
-			Auth:   catalog.AuthOAuth,
-			// The grant travels in the harness header, never as a bearer token,
-			// so the header slot names that header and no API key is added.
+			ID:             "deepseek-account",
+			Label:          "DeepSeek Account (Harness)",
+			Kind:           KindSignIn,
+			Origin:         catalog.OriginSignIn,
+			Auth:           catalog.AuthOAuth,
 			KeyHeader:      catalog.KeyHeader(oauth.DeepSeekAccountHeader),
 			DefaultFormat:  catalog.FormatAnthropic,
 			DefaultBaseURL: "https://api.deepseek.com/anthropic/v1",
 			ModelsSource:   "manual",
-			// The account grant authorizes inference only, so Relo never asks it
-			// for a model list: the operator types the ids the account serves.
-			ModelsFormat: catalog.ModelsNone,
-			LoginMethods: []LoginMethod{{Flow: oauth.FlowDeepSeekAccount, Kind: LoginCLI}},
-			DocURL:       "https://platform.deepseek.com",
+			ModelsFormat:   catalog.ModelsNone,
+			LoginMethods:   []LoginMethod{{Flow: oauth.FlowDeepSeekAccount, Kind: LoginCLI}},
+			DocURL:         "https://platform.deepseek.com",
 		},
 		authorize: authorizeDeepSeekAccount,
 	},
@@ -338,9 +323,6 @@ var signInTemplates = []signInTemplate{
 			KeyHeader:      catalog.KeyHeaderBearer,
 			DefaultFormat:  catalog.FormatCursorAgent,
 			DefaultBaseURL: "https://api2.cursor.sh",
-			// The agent service answers only a duplex stream, so a client
-			// that asked for one complete body is served by reassembling
-			// it. It states no max-output ceiling to send.
 			RequiresStream: true, RefusesMaxOutputTokens: true,
 			ModelsSource: "listing",
 			ModelsFormat: catalog.ModelsCursor,

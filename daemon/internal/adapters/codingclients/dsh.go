@@ -106,7 +106,6 @@ func StripDSH(existing string) (string, error) {
 	}
 	lines, err := dropDSHRelo(splitLines(existing))
 	if err == nil {
-		// A default the operator pointed at another provider stays theirs.
 		lines, err = cutDSHDefault(lines, true)
 	}
 	if err != nil {
@@ -338,8 +337,6 @@ func dshEfforts(model ModelRef) string {
 	}
 	ladder := dshEffortLadder(model, efforts)
 	if len(ladder) == 0 {
-		// The harness refuses both an empty ladder and one offering nothing
-		// beyond off, so a model left with neither takes reasoning off.
 		return "          reasoningEfforts: false\n"
 	}
 	var body strings.Builder
@@ -587,9 +584,6 @@ func dshItemWithRelo(item []string, itemIndent int, rendered []string) []string 
 	if providers == nil {
 		return rendered
 	}
-	// The old providers block stays only for the keys Relo does not own; the
-	// grafted block carries the relo entry alone, and the two are merged under
-	// one providers key rather than written as two.
 	kept = dshReplaceProviders(kept, providers)
 	head := strings.Repeat(" ", itemIndent+2)
 	return append([]string{item[0]}, dshIndent(kept, head)...)

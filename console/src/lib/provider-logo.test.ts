@@ -49,8 +49,6 @@ describe('providerLogoSrc', () => {
 		expect(body).not.toMatch(/#[0-9a-fA-F]{3,6}/);
 	});
 
-	// The keyless lane is the same vendor with no account, so it wears that
-	// vendor's mark rather than one of its own.
 	it('resolves the keyless Kilo lane through the gateway mark', () => {
 		expect(providerLogoSrc('kilo-free')).toBe('/provider-logos/kilo.svg');
 	});
@@ -59,17 +57,12 @@ describe('providerLogoSrc', () => {
 		expect(providerLogoSrc('not-a-provider')).toBeNull();
 	});
 
-	// A manifest entry with no file behind it would ask the console for a mark
-	// that 404s, which shows as an empty tile rather than the monogram.
 	it('names a mark that is actually on disk', () => {
 		for (const id of logoIds) {
 			expect(readFileSync(resolve(directory, `${id}.svg`), 'utf8')).toBeTruthy();
 		}
 	});
 
-	// Every mark is drawn as a mask so it can take the console's ink, and a
-	// mask only sees alpha. A mark that paints its own plates is the way this
-	// silently turns into a filled blob, so the one exception is named.
 	it('leaves every mark maskable apart from the declared coloured ones', () => {
 		expect(logoIds.filter((id) => providerLogoIsColored(id)).sort()).toEqual([
 			'302ai',
@@ -77,8 +70,6 @@ describe('providerLogoSrc', () => {
 		]);
 	});
 
-	// models.dev serves OrcaRouter as a raster, which the console cannot mask
-	// and cannot theme. The committed vector is the one that has to survive.
 	it('draws OrcaRouter from a maskable vector, not the models.dev raster', () => {
 		const body = readFileSync(resolve(directory, 'orcarouter.svg'), 'utf8');
 		expect(body).toContain('viewBox="0 0 98 98"');
@@ -86,9 +77,6 @@ describe('providerLogoSrc', () => {
 		expect(providerLogoIsColored('orcarouter')).toBe(false);
 	});
 
-	// Every maskable mark has to be one ink, and drawing it as a mask is what
-	// lets it take the theme's colour. A mark that arrives with its own fills
-	// is either wrong or has to be declared in the colored set.
 	it('paints every generated mark in one ink', () => {
 		for (const id of Object.keys(providerLogoPaths)) {
 			if (providerLogoIsColored(id)) continue;
@@ -98,15 +86,8 @@ describe('providerLogoSrc', () => {
 		}
 	});
 
-	// A mask keeps only alpha, so a plate behind the mark fills the whole tile
-	// and the logo disappears into a solid block. The icon set carries such a
-	// plate as a clip path, which is geometry the mark is clipped by and never
-	// ink; if one is ever written out as a path this catches it. The same
-	// hazard is why zenmux's decorative disc was dropped by hand.
 	it('leaves no full-canvas plate behind a maskable mark', () => {
 		for (const id of logoIds) {
-			// Only a mask is at risk: a mark drawn as an image shows whatever the
-			// vendor drew, plate included.
 			if (providerLogoIsColored(id)) continue;
 			const body = readFileSync(resolve(directory, `${id}.svg`), 'utf8');
 			const box = body
@@ -116,11 +97,6 @@ describe('providerLogoSrc', () => {
 				.map(Number);
 			if (!box) continue;
 			const [, , w, h] = box;
-			// A plate from the icon set is a full-canvas rect written as one closed
-			// subpath starting at the origin. Matching that shape exactly is the
-			// point: a looser "spans the viewBox" test cannot tell a plate from a
-			// real glyph, because path data mixes absolute coordinates with
-			// relative deltas and reading them as pairs is meaningless.
 			const norm = (d: string) => d.replace(/[\s,]/g, '').toUpperCase();
 			const plate = new RegExp(`^M0\\.?0*H${w}\\.?0*V${h}\\.?0*(?:H0\\.?0*)?Z$`);
 			const plates = [...body.matchAll(/ d="([^"]+)"/g)]
@@ -131,10 +107,6 @@ describe('providerLogoSrc', () => {
 		}
 	});
 
-	// Monochrome is what makes one file serve both themes, so a mark must not
-	// carry an ink of its own. Only painted geometry counts: a clip or mask
-	// plate is never drawn, and a fill that defers to a pattern resolves to
-	// whatever that pattern paints.
 	it('paints every maskable mark in currentColor', () => {
 		for (const id of logoIds) {
 			if (providerLogoIsColored(id)) continue;
@@ -154,10 +126,6 @@ describe('providerLogoPath', () => {
 		expect(providerLogoPath('opencode-free')?.viewBox).toBe('0 0 24 24');
 	});
 
-	// The icon set draws some marks as several separate paths, and OpenClaw is
-	// the clearest case: its first path on its own is a dot the size of a
-	// pixel, so a mark written from the first path alone looks like nothing is
-	// there. Every path has to survive extraction.
 	it('keeps every path of a mark the icon set draws in pieces', () => {
 		expect(providerLogoPath('openclaw')?.d.length).toBe(5);
 		expect(providerLogoPath('upstage')?.d.length).toBe(11);
@@ -185,9 +153,6 @@ describe('providerLogoPath', () => {
 		expect(providerLogoPath('anthropic')).toBeNull();
 	});
 
-	// Only the marks extract-lobehub-icons.mjs cut have geometry here; the rest
-	// are files. A caller falls back for both, so this is a bound rather than a
-	// promise of coverage.
 	it('covers the ids models.dev publishes no mark for', () => {
 		for (const id of [
 			'nous',
@@ -208,7 +173,6 @@ describe('providerLogoPath', () => {
 			'morph',
 			'sakana',
 			'upstage',
-			// Coding agents wear their own mark, not their vendor's.
 			'codex',
 			'claude-code',
 			'grok-build',
@@ -222,9 +186,6 @@ describe('providerLogoPath', () => {
 		}
 	});
 
-	// Marks that arrived from the project rather than the icon set are files
-	// only: they have no geometry for the chart to draw, which is the same
-	// position every models.dev mark is in and the chart falls back for it.
 	it('leaves a project-supplied mark as a file the chart cannot inline', () => {
 		for (const id of [
 			'hermes',
@@ -244,9 +205,6 @@ describe('providerLogoPath', () => {
 		}
 	});
 
-	// No icon set publishes these, so the monogram is the intended answer. A
-	// future bump that adds one shows up here instead of changing the console
-	// without anyone deciding to.
 	it('leaves the ids no icon set publishes on the monogram', () => {
 		for (const id of [
 			'aki-io',
@@ -270,15 +228,10 @@ describe('providerLogoPath', () => {
 		}
 	});
 
-	// Google Antigravity wears its own mark rather than Google's: the
-	// connection signs into a different product with its own glyph.
 	it('gives Google Antigravity its own mark rather than the vendor mark', () => {
 		expect(providerLogoSrc('google-antigravity')).toBe('/provider-logos/google-antigravity.svg');
 	});
 
-	// An agent row is chosen by the operator as an agent, so it wears the
-	// agent's own mark. Only the clients that genuinely have no mark of their
-	// own fall back to the vendor they talk to.
 	it('gives a coding agent its own mark rather than its vendor mark', () => {
 		expect(providerLogoSrc('codex')).toBe('/provider-logos/codex.svg');
 		expect(providerLogoSrc('claude-code')).toBe('/provider-logos/claude-code.svg');
@@ -287,10 +240,6 @@ describe('providerLogoPath', () => {
 		expect(providerLogoSrc('codebuddy')).toBe('/provider-logos/codebuddy.svg');
 	});
 
-	// Oh My Pi is Pi's mark inside a ring: the ring is the O. The Pi glyph has
-	// to sit inside it, which is the one thing worth pinning, because the two
-	// marks are composed rather than drawn and nothing else would catch a
-	// mis-scaled reuse.
 	it('sets the Pi glyph inside the ring for Oh My Pi', () => {
 		const body = readFileSync(resolve(directory, 'omp.svg'), 'utf8');
 		expect(body).toContain('<circle');
@@ -321,9 +270,6 @@ describe('logoPathTransform', () => {
 		return { x: cx + scale * (x + dx), y: cy + scale * (y + dy) };
 	}
 
-	// A mark is drawn from its own geometry, so it has to land on the point its node
-	// sits at. Hanging it from the origin of its viewBox puts it in the corner of the
-	// circle instead of its middle.
 	it('centres the geometry on the point', () => {
 		const path = pathOf('opencode-free');
 		const transform = logoPathTransform(path, 100, 50, 20);

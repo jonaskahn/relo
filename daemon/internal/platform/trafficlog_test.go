@@ -119,8 +119,6 @@ func TestTrafficLogReadsBackTheHalvesOfOneRequest(t *testing.T) {
 	if found[0].Message == nil || found[0].Message.Body != body {
 		t.Fatalf("first half = %+v, want the whole captured body", found[0])
 	}
-	// The fields the request detail assembles by are what comes back, so a
-	// half read here is the half that was written.
 	if found[1].Kind != activity.CaptureProviderResponse || found[1].Ordinal == nil ||
 		*found[1].Ordinal != ordinal || found[1].Status != 200 {
 		t.Fatalf("second half = %+v, want the attempt it was written for", found[1])

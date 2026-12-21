@@ -67,14 +67,14 @@ type linuxTray struct {
 	callbacks *Callbacks
 
 	menu      *Menu
-	menuItems map[int32]*MenuItem // dbus id -> item for Event dispatch
-	itemIDs   map[uint32]int32    // MenuItem.ID() -> dbus menu item ID
-	menuRev   uint32              // layout revision for dbusmenu
+	menuItems map[int32]*MenuItem
+	itemIDs   map[uint32]int32
+	menuRev   uint32
 
-	iconPixmap []dbusPixmap // cached ARGB pixmap
+	iconPixmap []dbusPixmap
 	tooltip    string
-	appName    string // app_name for D-Bus Notify (default: empty)
-	status     string // "Active" or "Passive"
+	appName    string
+	status     string
 
 	mu   sync.RWMutex
 	quit chan struct{}
@@ -101,9 +101,6 @@ func (t *linuxTray) Create() error {
 	}
 	t.conn = conn
 
-	// Request a unique bus name following the SNI convention.
-	// Each tray gets its own private connection and unique bus name suffix,
-	// so multiple trays in the same process don't collide.
 	t.trayID = NewTrayID()
 	t.busName = fmt.Sprintf("org.kde.StatusNotifierItem-%d-%d", os.Getpid(), t.trayID)
 	reply, err := conn.RequestName(t.busName, dbus.NameFlagDoNotQueue)
@@ -114,13 +111,11 @@ func (t *linuxTray) Create() error {
 		return fmt.Errorf("bus name %s already taken (reply=%d)", t.busName, reply)
 	}
 
-	// Export StatusNotifierItem service object.
 	sniSvc := &sniService{tray: t}
 	if err := conn.Export(sniSvc, sniPath, sniInterface); err != nil {
 		return fmt.Errorf("export SNI service: %w", err)
 	}
 
-	// Export SNI properties.
 	sniProps, err := prop.Export(conn, sniPath, prop.Map{
 		sniInterface: {
 			"Category":      {Value: "ApplicationStatus", Writable: false, Emit: prop.EmitConst, Callback: nil},
@@ -141,7 +136,6 @@ func (t *linuxTray) Create() error {
 	}
 	t.props = sniProps
 
-	// Export SNI introspection.
 	sniIntro := introspect.NewIntrospectable(&introspect.Node{
 		Name: sniPath,
 		Interfaces: []introspect.Interface{
@@ -183,13 +177,11 @@ func (t *linuxTray) Create() error {
 		return fmt.Errorf("export SNI introspection: %w", err)
 	}
 
-	// Export dbusmenu service object.
 	menuSvc := &dbusMenuService{tray: t}
 	if err := conn.Export(menuSvc, menuPath, menuInterface); err != nil {
 		return fmt.Errorf("export dbusmenu service: %w", err)
 	}
 
-	// Export dbusmenu properties.
 	menuPropMap, err := prop.Export(conn, menuPath, prop.Map{
 		menuInterface: {
 			"Version":       {Value: uint32(3), Writable: false, Emit: prop.EmitConst, Callback: nil},
@@ -203,7 +195,6 @@ func (t *linuxTray) Create() error {
 	}
 	t.menuProps = menuPropMap
 
-	// Export dbusmenu introspection.
 	menuIntro := introspect.NewIntrospectable(&introspect.Node{
 		Name: menuPath,
 		Interfaces: []introspect.Interface{
@@ -262,15 +253,11 @@ func (t *linuxTray) Create() error {
 		return fmt.Errorf("export dbusmenu introspection: %w", err)
 	}
 
-	// Register with the StatusNotifierWatcher.
 	if err := t.registerWithWatcher(); err != nil {
-		// Non-fatal: watcher may not be running yet.
-		// The watcher restart goroutine will re-register when it starts.
 		slog.Warn("systray: initial watcher registration failed (watcher may not be running)",
 			"err", err)
 	}
 
-	// Start watching for watcher restarts.
 	go t.watchWatcherRestart()
 
 	return nil
@@ -311,16 +298,13 @@ func (t *linuxTray) watchWatcherRestart() {
 			if sig.Name != "org.freedesktop.DBus.NameOwnerChanged" {
 				continue
 			}
-			// NameOwnerChanged args: name, old_owner, new_owner
 			if len(sig.Body) < 3 {
 				continue
 			}
 			newOwner, ok := sig.Body[2].(string)
 			if !ok || newOwner == "" {
-				// Watcher disappeared, not restarted.
 				continue
 			}
-			// Watcher has a new owner — re-register.
 			if err := t.registerWithWatcher(); err != nil {
 				slog.Warn("systray: re-registration with watcher failed", "err", err)
 			}
@@ -391,7 +375,6 @@ func (t *linuxTray) SetMenu(menu *Menu) error {
 	rev := t.menuRev
 	t.mu.Unlock()
 
-	// Signal the DE that the menu layout has changed.
 	if t.conn != nil {
 		if err := t.conn.Emit(menuPath, menuInterface+".LayoutUpdated", rev, int32(0)); err != nil {
 			slog.Warn("systray: emit LayoutUpdated failed", "err", err)
@@ -472,14 +455,14 @@ func (t *linuxTray) ShowNotification(title, message string) error {
 
 	obj := t.conn.Object(notifInterface, notifPath)
 	call := obj.Call(notifInterface+".Notify", 0,
-		t.appName,                 // app_name
-		uint32(0),                 // replaces_id
-		"",                        // app_icon (empty — no icon)
-		title,                     // summary
-		message,                   // body
-		[]string{},                // actions
-		map[string]dbus.Variant{}, // hints
-		int32(-1),                 // expire_timeout (-1 = server default)
+		t.appName,
+		uint32(0),
+		"",
+		title,
+		message,
+		[]string{},
+		map[string]dbus.Variant{},
+		int32(-1),
 	)
 	if call.Err != nil {
 		return fmt.Errorf("notify: %w", call.Err)
@@ -541,7 +524,6 @@ func (t *linuxTray) Run() error {
 // Destroy releases all D-Bus resources: emits "Passive" status, releases
 // the bus name, and closes the connection.
 func (t *linuxTray) Destroy() {
-	// Signal Passive status to the DE.
 	if t.conn != nil && t.props != nil {
 		t.props.SetMust(sniInterface, "Status", sniStatusPassive)
 		if err := t.emitSignal(sniInterface+".NewStatus", sniStatusPassive); err != nil {
@@ -558,10 +540,8 @@ func (t *linuxTray) Destroy() {
 		}
 	}
 
-	// Unblock Run().
 	select {
 	case <-t.quit:
-		// Already closed.
 	default:
 		close(t.quit)
 	}
@@ -571,8 +551,6 @@ func (t *linuxTray) Destroy() {
 func (t *linuxTray) emitSignal(name string, values ...interface{}) error {
 	return t.conn.Emit(sniPath, name, values...)
 }
-
-// --- StatusNotifierItem D-Bus service ---
 
 // sniService implements the org.kde.StatusNotifierItem D-Bus methods.
 type sniService struct {
@@ -607,18 +585,15 @@ func (s *sniService) ContextMenu(x, y int32) *dbus.Error {
 
 // Scroll is called when the user scrolls over the tray icon.
 func (s *sniService) Scroll(delta int32, orientation string) *dbus.Error {
-	// Scroll is not exposed in the public API.
 	return nil
 }
-
-// --- dbusmenu D-Bus service ---
 
 // menuLayout represents a single menu item in the dbusmenu layout tree.
 // D-Bus signature: (ia{sv}av) — id, properties, children.
 type menuLayout struct {
-	V0 int32                   // item ID (0 = root)
-	V1 map[string]dbus.Variant // properties
-	V2 []dbus.Variant          // children (each is another menuLayout)
+	V0 int32
+	V1 map[string]dbus.Variant
+	V2 []dbus.Variant
 }
 
 // menuItemProps is used for GetGroupProperties response.
@@ -663,7 +638,6 @@ func (m *dbusMenuService) GetLayout(parentID int32, recursionDepth int32, proper
 // buildLayout constructs the dbusmenu layout tree recursively.
 func (m *dbusMenuService) buildLayout(id int32, maxDepth int32, currentDepth int32) menuLayout {
 	if id == 0 {
-		// Root node.
 		rootProps := map[string]dbus.Variant{
 			"children-display": dbus.MakeVariant("submenu"),
 		}
@@ -674,7 +648,6 @@ func (m *dbusMenuService) buildLayout(id int32, maxDepth int32, currentDepth int
 		return menuLayout{V0: 0, V1: rootProps, V2: children}
 	}
 
-	// Non-root: find the item by ID.
 	item, ok := m.tray.menuItems[id]
 	if !ok {
 		return menuLayout{V0: id, V1: map[string]dbus.Variant{}, V2: nil}
@@ -683,7 +656,6 @@ func (m *dbusMenuService) buildLayout(id int32, maxDepth int32, currentDepth int
 	props := m.itemProperties(item.snapshot())
 	var children []dbus.Variant
 	if item.Type == MenuItemSubmenu && item.Submenu != nil && maxDepth != 0 {
-		// Find the starting child ID for this submenu.
 		childStartID := m.findChildStartID(id)
 		if childStartID > 0 {
 			children = m.buildChildren(item.Submenu.Items, childStartID, maxDepth, currentDepth+1)
@@ -709,7 +681,6 @@ func (m *dbusMenuService) buildChildren(items []*MenuItem, startID int32, maxDep
 			if maxDepth < 0 || currentDepth < maxDepth {
 				subChildren = m.buildChildren(item.Submenu.Items, nextID, maxDepth, currentDepth+1)
 			}
-			// Advance nextID past all submenu items.
 			nextID = m.advancePastSubmenu(item.Submenu, nextID)
 		}
 
@@ -734,8 +705,6 @@ func (m *dbusMenuService) advancePastSubmenu(menu *Menu, startID int32) int32 {
 
 // findChildStartID finds the start ID of children for a submenu item.
 func (m *dbusMenuService) findChildStartID(parentID int32) int32 {
-	// The children of item with parentID start at parentID+1 in our
-	// sequential numbering scheme (same as buildMenuItemMap).
 	return parentID + 1
 }
 
@@ -766,7 +735,7 @@ func (m *dbusMenuService) itemProperties(item menuItemSnapshot) map[string]dbus.
 			props["enabled"] = dbus.MakeVariant(false)
 		}
 
-	default: // MenuItemNormal
+	default:
 		props["label"] = dbus.MakeVariant(item.label)
 		if item.disabled {
 			props["enabled"] = dbus.MakeVariant(false)
@@ -855,11 +824,8 @@ func (m *dbusMenuService) EventGroup(events []menuEvent) ([]int32, *dbus.Error) 
 
 // AboutToShowGroup handles a batch of AboutToShow calls.
 func (m *dbusMenuService) AboutToShowGroup(ids []int32) ([]int32, []int32, *dbus.Error) {
-	// No updates needed for any items.
 	return []int32{}, []int32{}, nil
 }
-
-// --- PNG to ARGB conversion ---
 
 // pngToARGB decodes a PNG image and converts it to ARGB32 big-endian pixel
 // data, as required by the StatusNotifierItem IconPixmap property.
@@ -879,8 +845,6 @@ func pngToARGB(data []byte) (w, h int, argb []byte, err error) {
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			r, g, b, a := img.At(x, y).RGBA()
-			// RGBA() returns pre-multiplied 16-bit values.
-			// Convert to 8-bit and write ARGB big-endian.
 			binary.BigEndian.PutUint32(argb[idx:], (a>>8)<<24|(r>>8)<<16|(g>>8)<<8|(b>>8))
 			idx += 4
 		}

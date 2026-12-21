@@ -62,7 +62,6 @@ describe('connection settings', () => {
 		);
 		expect(html).toContain('Loading sign-in settings');
 		expect(html).toContain('Refresh the token automatically');
-		// The 200K companion follows from the model, so there is no switch.
 		expect(html).not.toContain('Offer 200K context for 1M models');
 	});
 

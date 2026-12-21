@@ -103,10 +103,6 @@ func runStop(cmd *cobra.Command, _ []string, localized ui) error {
 		return err
 	}
 	if force {
-		// A forced stop is what an install runs before it replaces the
-		// binaries, so a port another program holds is reported rather than
-		// ended: an automatic update must never kill a process that is not
-		// Relo.
 		if err := platform.ForeignListener(home, 0); err != nil {
 			return err
 		}
@@ -177,10 +173,6 @@ func flagBool(cmd *cobra.Command, name string) bool {
 }
 
 func recordStartFailure(home, startupLog string, cause error) {
-	// A start refused before it spawned anything, such as a port another
-	// program holds, has no transcript yet. The Windows login item and the
-	// shortcut have no console to print the error to, so without a file the
-	// failure would leave no trace.
 	if startupLog == "" {
 		created, file, err := platform.CreateStartupLog(home)
 		if err != nil {

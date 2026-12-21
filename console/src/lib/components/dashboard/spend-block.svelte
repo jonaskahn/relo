@@ -8,10 +8,6 @@
 	import { boardOverflowLabel, spendChartLimit, topSpendRows, type SpendRow } from '$lib/dashboard';
 	import { formatCost } from '$lib/format';
 
-	// SpendBlock is one set of connections read as a list: the ones that cost
-	// the most, and what each of them cost. The rows arrive already joined with
-	// their connections, so the block draws what the window held.
-
 	interface Props {
 		/** The connections of the set, each with what it cost. */
 		rows: SpendRow[];
@@ -29,13 +25,11 @@
 
 	let { rows, titleKey, icon, descriptionKey, emptyKey, loading, pending }: Props = $props();
 
-	// The block names the costliest connections of the set; the total covers all of them.
 	const shown = $derived(topSpendRows(rows));
 	const overflow = $derived(boardOverflowLabel(rows.length, spendChartLimit));
 	const total = $derived(rows.reduce((sum, row) => sum + row.costMicros, 0));
 </script>
 
-<!-- One block of the spend card: a recessed panel holding a set of connections. -->
 <div class="flex min-w-0 flex-col rounded-panel bg-sunken p-3">
 	<div class="mb-3">
 		<h2 class="section-heading flex items-center gap-2">

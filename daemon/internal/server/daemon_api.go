@@ -41,7 +41,6 @@ func (s *Server) handleDaemonStop(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) answerStopReceipt(w http.ResponseWriter) {
 	stop := s.opts.Shutdown
-	// Flush the receipt before Stop closes this connection.
 	writeDaemonReceipt(w, "stopping")
 	flushStopReceipt(w)
 	go stop()

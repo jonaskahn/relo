@@ -66,10 +66,7 @@
 				try {
 					const status = await api<{ language?: string }>('/status');
 					await setLanguage(status.language);
-				} catch {
-					// The choice was saved. The browser locale already stands in
-					// until the next status read.
-				}
+				} catch {}
 			}
 		} catch (error) {
 			savedLanguage.set(previousChoice);

@@ -26,8 +26,6 @@
 
 	let { agent, visible, token, loading, copied, failure, busy, ontoggle, oncopy }: Props = $props();
 
-	// envNote names the variable the client's own file reads when that file holds
-	// a reference rather than the secret, and the file Relo keeps it in.
 	const envNote = $derived.by(() => {
 		if (!agent.env_key) return '';
 		const path = keyPathOf(agent);

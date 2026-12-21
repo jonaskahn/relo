@@ -63,14 +63,12 @@ func TestOpenKodoListingReadsStatedCapabilities(t *testing.T) {
 		t.Errorf("plain reasoning = %v efforts %v, want unstated", plain.SupportsReasoning, plain.ReasoningEfforts)
 	}
 
-	// A reasoning field that is not an object states nothing and keeps the roster.
 	bare := models[2]
 	assertInt(t, "bare output", bare.MaxOutput, 4096)
 	if bare.SupportsReasoning != nil || bare.ReasoningEfforts != nil || bare.SupportsTools != nil {
 		t.Errorf("bare = %+v, want reasoning and tools unstated", bare)
 	}
 
-	// Explicit fields keep winning over the reasoning block and parameter list.
 	explicit := models[3]
 	assertBool(t, "explicit reasoning", explicit.SupportsReasoning, false)
 	if !reflect.DeepEqual(explicit.ReasoningEfforts, []string{"medium"}) {

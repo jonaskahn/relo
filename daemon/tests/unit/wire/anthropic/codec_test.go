@@ -90,9 +90,6 @@ func TestEncodeRequest(t *testing.T) {
 		}
 	})
 
-	// A sign-in whose grant is not a bearer token names the header it travels
-	// in. The codec writes it there and leaves the bearer slot empty, or the
-	// upstream would read a second, invalid credential beside the real one.
 	t.Run("an OAuth credential that names its own header keeps the bearer empty", func(t *testing.T) {
 		request := newTestRequest(t, canonicalRequest(true), wire.CodecOpts{
 			CredentialRef: "grant-token", AuthMethod: "oauth", KeyHeader: "x-dsh-auth-token",

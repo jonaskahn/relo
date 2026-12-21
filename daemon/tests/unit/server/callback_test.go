@@ -56,8 +56,6 @@ func TestCallbackPage(t *testing.T) {
 		if response.Code != http.StatusOK {
 			t.Fatalf("status = %d, want 200", response.Code)
 		}
-		// A console carries the page: the route reads the ticket from the address
-		// and polls for itself, so the document holds no provider copy of its own.
 		body := response.Body.String()
 		if !strings.Contains(body, "<!doctype html>") {
 			t.Fatalf("body = %q, want the console shell", body)
@@ -74,8 +72,6 @@ func TestCallbackPage(t *testing.T) {
 				t.Fatalf("the page carries no %s header", header)
 			}
 		}
-		// The shell loads the console's own module scripts, which the policy the
-		// fallback document carried could not permit.
 		if policy := response.Header().Get("Content-Security-Policy"); policy != "" {
 			t.Fatalf("content security policy = %q, want none on the console shell", policy)
 		}
@@ -161,8 +157,6 @@ func TestCallbackPageWithoutAConssole(t *testing.T) {
 			"Authorized by chatgpt",
 			"Exchanging the authorization",
 			"Account stored",
-			// The page counts down in the open before it closes itself, with the
-			// seconds left as the placeholder its script replaces each tick.
 			`data-close-seconds="3"`,
 			"Closing in __SECONDS__",
 			`id="countdown"`,
@@ -175,20 +169,14 @@ func TestCallbackPageWithoutAConssole(t *testing.T) {
 
 	t.Run("the document paints the current mark and carries its own icon", func(t *testing.T) {
 		body := harness.management(http.MethodGet, "/callback/chatgpt?ticket="+ticket, "", nil).Body.String()
-		// The brand mark is one node with two arcs around it. A page that
-		// paints anything else is showing a mark Relo no longer uses.
 		if !strings.Contains(body, "M256 91 A165 165 0 0 1 421 256") {
 			t.Fatalf("the document paints no brand mark: %s", body)
 		}
-		// The icon comes with the document, so the browser never falls back to
-		// a console icon or a cached one.
 		icon := callbackIconOf(t, body)
 		decoded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(icon, "data:image/svg+xml;base64,"))
 		if err != nil {
 			t.Fatalf("decode the document icon: %v", err)
 		}
-		// The page carries the plated logo, not a loose mark: the icon must
-		// carry the squircle plate's gradient, the mark baked at 0.66 of it.
 		if !strings.Contains(string(decoded), "<linearGradient") || !strings.Contains(string(decoded), "A108.90 108.90") {
 			t.Fatalf("the document icon is not the brand mark: %s", decoded)
 		}
@@ -224,8 +212,6 @@ func TestCallbackPageWithoutAConssole(t *testing.T) {
 
 func TestCallbackRefusals(t *testing.T) {
 	broker := callbackBroker(10101)
-	// The sentences a refusal renders live in the document the daemon falls
-	// back to, so that is the build that shows them.
 	harness := callbackHarnessWithoutConsole(t, broker)
 
 	t.Run("a redirect for a provider nothing started is refused", func(t *testing.T) {

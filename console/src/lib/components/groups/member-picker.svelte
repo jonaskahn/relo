@@ -25,12 +25,8 @@
 
 	let { configured, providers, members, lanes = [], onadd, onlearn }: Props = $props();
 
-	// A page of rows: the list paints this many and asks for the next page as
-	// its foot scrolls into view, so a large catalogue never paints all at once.
 	const PAGE = 40;
 
-	// The picker reads models on its own, so a route being built never waits
-	// on a connection it has not added a member from yet.
 	let provider = $state('');
 	let search = $state('');
 	let onOnly = $state(true);
@@ -53,9 +49,6 @@
 	const windowed = $derived(visible.slice(0, shown));
 	const hasMore = $derived(shown < visible.length);
 
-	// A new connection, search, lane set, or read starts the list at its first
-	// page and back at the top: a window grown on the old filter would open the
-	// new one part-way down.
 	const filterKey = $derived([provider, search, onOnly, lanes.join(','), models.length].join('|'));
 	$effect(() => {
 		if (filterKey === windowKey) return;
@@ -117,8 +110,6 @@
 		loading = true;
 		failed = '';
 		try {
-			// limit=0 is the daemon's "no page cap". The lane filter runs here,
-			// after the read, so a capped page would drop whole connections.
 			const params = new URLSearchParams({ limit: '0' });
 			if (provider !== '') params.set('provider', provider);
 			if (search.trim() !== '') params.set('q', search.trim());

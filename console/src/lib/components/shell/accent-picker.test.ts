@@ -24,7 +24,6 @@ describe('the accent board', () => {
 		for (const slot of ['terracotta', 'persimmon', 'matcha', 'graphite', 'custom']) {
 			expect(html).toContain(`data-accent="${slot}"`);
 		}
-		// The accent older builds shipped as red is a colour now, not a slot.
 		expect(html).not.toContain('data-accent="red"');
 		expect(html).toContain('Custom');
 	});

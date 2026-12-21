@@ -79,8 +79,6 @@ describe('formatContext', () => {
 describe('modelPrice', () => {
 	test('states both directions as one reading, and nothing without a model', () => {
 		expect(modelPrice(modelOf())).toBe('$1.25 / $10.00');
-		// A member the console holds no model for states nothing rather than a
-		// price it cannot stand by.
 		expect(modelPrice(undefined)).toBe('');
 	});
 });

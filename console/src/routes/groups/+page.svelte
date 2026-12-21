@@ -25,24 +25,12 @@
 
 	let groups = $state<Group[]>([]);
 	let providers = $state<Provider[]>([]);
-	// The detail modal shows what a rate costs, and the group the daemon
-	// stored carries no prices: the catalog does, one read per connection
-	// the members name. A connection that cannot be read simply leaves its
-	// members without a rate, rather than holding the whole grid.
 	let meta = $state<Record<string, Model>>({});
 	let loading = $state(true);
 	let failure = $state('');
-	// The toolbar narrows the grid two ways. The search reads what an operator
-	// already sees — the label, the group name, the name an agent asks for — so
-	// a half-remembered slug finds the group as well as a half-typed label. The
-	// filter asks what the group can promise, one choice at a time the way the
-	// connections page narrows its list.
 	let search = $state('');
 	let capability = $state<CapabilityFilter>('all');
 
-	// The stepper owns the editor, the page owns the list: editing names the
-	// group it opened on, the modal is where a group is read, and removing is
-	// the one action a confirm is about.
 	let editorOpen = $state(false);
 	let editing = $state<Group | null>(null);
 	let detailOpen = $state(false);
@@ -52,7 +40,6 @@
 	let inspecting = $state<Group | null>(null);
 	let inspectOpen = $state(false);
 
-	// A connection a group can point at is one that routes and serves models.
 	const configured = $derived(
 		providers.filter((provider) => provider.routable && provider.counts.models > 0)
 	);
@@ -170,9 +157,6 @@
 		}
 	}
 
-	// The filter's choices: everything, or one capability the group promises
-	// whichever member answers. The option words reuse the card's capability
-	// line, so one concept never gets two names in one language.
 	const CAPABILITIES = [
 		{ value: 'all', labelKey: 'ui.common.all' },
 		{ value: 'tools', labelKey: 'ui.pages.groupsPage.chipTools' },

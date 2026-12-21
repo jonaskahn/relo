@@ -56,7 +56,6 @@ func openCodeEnvironmentInstruction(directory string) string {
 		var err error
 		directory, err = os.Getwd()
 		if err != nil {
-			// A removed daemon cwd has no absolute name; use its relative spelling.
 			directory = "."
 		}
 	}

@@ -9,9 +9,6 @@ import {
 	watchSystemTheme
 } from './theme.svelte';
 
-// These cover the parts of the appearance module the theme suite does not
-// reach: a browser with no storage, one that refuses to read or write, the
-// accent attribute, and the live system-theme watcher.
 afterEach(() => {
 	vi.unstubAllGlobals();
 });
@@ -23,8 +20,6 @@ function stubStorage(getItem: () => string | null, setItem = vi.fn()) {
 
 describe('loadSettings without storage', () => {
 	it('answers the defaults where there is no local storage', () => {
-		// A server render has no localStorage, so the console paints its
-		// defaults rather than failing to read a preference.
 		vi.stubGlobal('localStorage', undefined);
 		const settings = loadSettings();
 
@@ -55,9 +50,6 @@ describe('loadSettings without storage', () => {
 	});
 
 	it('still reads the layout when the cleanup write is refused', () => {
-		// Appearance moved to the shared config, so an older stored blob is
-		// rewritten without it. A browser that refuses that write still keeps
-		// the layout it already had.
 		const setItem = vi.fn(() => {
 			throw new Error('denied');
 		});

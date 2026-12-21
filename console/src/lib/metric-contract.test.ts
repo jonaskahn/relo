@@ -1,7 +1,3 @@
-// The metrics contract, executable: one fixture, the same expected figures
-// the tray's Go test asserts (internal/desktop/metrics_test.go,
-// TestMetricsContractMatchesTheConsole). If either side drifts, the two
-// tests name the number that must mean the same thing on every surface.
 import { describe, expect, it } from 'vitest';
 
 import { deltaPercent, rowTokens } from './dashboard';

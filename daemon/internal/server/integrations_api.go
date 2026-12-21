@@ -17,8 +17,6 @@ type integrationsResponse struct {
 
 func (s *Server) writeIntegrationError(w http.ResponseWriter, r *http.Request, err error) {
 	status, code := serviceStatus(err)
-	// The body carries this reason to the browser and the request log carries
-	// the status alone, so an internal failure has nowhere else to land.
 	if status >= http.StatusInternalServerError {
 		s.opts.Logger.Error("integration request failed",
 			"method", r.Method, "path", r.URL.Path, "error", err)

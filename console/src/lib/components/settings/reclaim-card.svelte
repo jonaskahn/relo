@@ -12,9 +12,6 @@
 	import { stepSwap } from '$lib/modal-motion';
 	import type { SweepStatus } from '$lib/types';
 
-	// ReclaimCard owns the maintenance sweep that deletes stored bodies and
-	// compacts the database. It reads the sweep on mount and polls while one
-	// runs, so the report appears without leaving the page.
 	let sweep = $state<SweepStatus | null>(null);
 	let sweepAsking = $state(false);
 	let sweepError = $state('');
@@ -37,8 +34,6 @@
 		try {
 			sweep = await api<SweepStatus>('/settings/retention/sweep');
 		} catch {
-			// A daemon that cannot answer keeps the state it had, and the next
-			// read picks the sweep up again.
 			followSweep();
 			return;
 		}

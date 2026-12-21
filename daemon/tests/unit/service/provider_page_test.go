@@ -209,8 +209,6 @@ func TestTemplatesDeclareTheirLoginMethods(t *testing.T) {
 	if !kinds[templates.LoginBrowser] || !kinds[templates.LoginDevice] {
 		t.Fatalf("login kinds = %+v, want a browser and a device login", kinds)
 	}
-	// The cloud templates own the ids they cover, so a generated API key row
-	// never offers one of them a second time with the wrong credentials.
 	if _, offered := byID["azure"]; offered {
 		t.Fatal("azure is offered as an API key row beside the Azure cloud template")
 	}
@@ -280,8 +278,6 @@ func TestPatchModelPricedAsRewritesTheLayer(t *testing.T) {
 	if restored.Prices.ModelsDev.Input == nil {
 		t.Fatal("automatic matching left the models.dev layer empty")
 	}
-	// A model automatic matching cannot find loses the layer rather than
-	// keeping rates that came from somewhere else.
 	dropped, err := manager.PatchModel(context.Background(), "deepseek", "model-1", appcatalog.ModelPatch{PricedAs: &empty})
 	if err != nil {
 		t.Fatalf("PatchModel(empty) error = %v", err)
@@ -362,7 +358,6 @@ func TestAddAndDeleteAModelByHand(t *testing.T) {
 		t.Fatalf("AddModel(duplicate) error = %v, want a conflict", err)
 	}
 
-	// A model the listing publishes can be removed now; a refresh adds it back.
 	repo := sqlite.NewCatalogRepo(h.db)
 	if err := repo.SaveModel(context.Background(), sqlite.ModelRow{
 		ProviderID: "openai", ModelID: "gpt-5", Source: "listing", Enabled: true,
@@ -550,7 +545,6 @@ func TestRefreshKeepsTheCatalogFactsItAlreadySaved(t *testing.T) {
 		t.Fatal("catalog rate is empty, want the downloaded rate saved")
 	}
 
-	// The catalog stops describing the model while still naming the provider.
 	body.Store(fixtureJSON(t, map[string]map[string]any{
 		"deepseek": {"id": "deepseek", "name": "DeepSeek", "models": map[string]any{}},
 	}))
@@ -626,8 +620,6 @@ func TestACommittedConnectionIsOneTheUpdateReads(t *testing.T) {
 // the whole update into the failure.
 func TestRefreshCatalogUpdatesWhatItCanAndNamesWhatItCannot(t *testing.T) {
 	h := newHarness(t)
-	// The update reads which connections hold a credential, so the catalog has
-	// to be the one the daemon builds.
 	h.catalog = h.newCredentialCatalog()
 	answered := listingServer(t, http.StatusOK, `{"data":[{"id":"from-the-provider","name":"From The Provider"}]}`)
 	refused := listingServer(t, http.StatusServiceUnavailable, `{"error":"down"}`)
@@ -645,7 +637,6 @@ func TestRefreshCatalogUpdatesWhatItCanAndNamesWhatItCannot(t *testing.T) {
 		BaseURL: refused.URL + "/v1", ModelsFormat: string(catalog.ModelsOpenAI),
 		Enabled: true, Rank: 100,
 	})
-	// A connection with no account is not asked for a list it cannot reach.
 	seedRow(t, h, sqlite.ProviderRow{
 		ID: "deepseek", TemplateID: "deepseek", Origin: string(catalog.OriginTemplate),
 		Label: "DeepSeek", Auth: string(catalog.AuthAPIKey),
@@ -653,8 +644,6 @@ func TestRefreshCatalogUpdatesWhatItCanAndNamesWhatItCannot(t *testing.T) {
 		ModelsFormat: string(catalog.ModelsAnthropic), ModelsDevProviderID: "deepseek",
 		Enabled: true, Rank: 100,
 	})
-	// The accounts are stored through this service so the roster each one
-	// starts is read from this test's own catalog and listing servers.
 	for providerID, key := range map[string]string{"groq": "sk-1", "together": "sk-2"} {
 		if _, err := manager.accounts.AddAccount(context.Background(), appaccount.NewAccount{
 			ProviderID: providerID, Label: "work", SecretValue: key,
@@ -876,8 +865,6 @@ func TestRefreshOpenCodeFreeKeepsTheFreeRosterWithoutCatalogPrices(t *testing.T)
 	for _, entry := range models {
 		want, kept := wantFormats[entry.ModelID]
 		if !kept {
-			// The provider no longer names it, so the row stays for the routes
-			// that reference it and stops being routable.
 			if entry.Available == nil || *entry.Available {
 				t.Fatalf("model %q is routable after the listing dropped it", entry.ModelID)
 			}
@@ -921,8 +908,6 @@ func TestRefreshReadsTheDialectTheTemplateDeclares(t *testing.T) {
 		ID: "openai-codex", TemplateID: "openai-codex", Origin: string(catalog.OriginSignIn),
 		Label: "ChatGPT (Codex sign-in)", Auth: string(catalog.AuthOAuth),
 		APIFormat: string(catalog.FormatOpenAIResp), BaseURL: roster.URL,
-		// The stored row is what a connection added before the template
-		// declared a dialect still carries.
 		ModelsSource: "modelsdev", ModelsFormat: string(catalog.ModelsNone),
 		ModelsDevProviderID: "openai", Enabled: true, Rank: 100,
 	})
@@ -946,8 +931,6 @@ func TestRefreshReadsTheDialectTheTemplateDeclares(t *testing.T) {
 	if _, found := byID["gpt-reserve"]; found {
 		t.Fatal("the vendor's hidden row reached the roster, want it left out")
 	}
-	// A model no source publishes any more stays for the routes that name it,
-	// and is marked unavailable rather than deleted.
 	stale, found := byID["model-1"]
 	if !found || stale.Available == nil || *stale.Available {
 		t.Fatalf("model-1 = %+v, want a model nothing publishes marked unavailable", stale)

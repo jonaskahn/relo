@@ -45,16 +45,9 @@
 	const current = $derived(selectedAccount(accounts, picked));
 	const status = $derived(providerStatus(provider));
 
-	// The quota the accounts reported is the card's own reading. The pill
-	// speaks for the connection: a connection with one account left to serve
-	// is ready, and only a connection whose every account is spent says it
-	// reached its limit. A spent account is marked on its own dot.
 	const quota = $derived(connectionQuota(accounts, windows));
-	// serving is the share the account with the most room left has used, which
-	// is the reading that says how long the connection can keep serving.
 	const serving = $derived(quota.atLimit ? 100 : quota.servingPercent);
 
-	// Status is never carried by color alone: every state keeps its icon.
 	const icons: Record<ProviderStatusName, IconName> = {
 		ready: 'circle-check',
 		paused: 'player-pause',
@@ -107,7 +100,6 @@
 	const pillName = $derived(
 		quota.atLimit ? 'limitReached' : serving >= ATTENTION_PERCENT ? 'nearLimit' : status.name
 	);
-	// The lane logs what it is sent, so the card says so beside what it costs.
 	const experimental = $derived(isExperimentalConnection(provider.template_id || provider.id));
 </script>
 
@@ -163,8 +155,6 @@
 				{/if}
 			</span>
 		</div>
-		<!-- The account line stays when a provider has none, so every header
-		     in the row is the same height. -->
 		<span
 			data-account-line
 			data-selected-account={current?.label}

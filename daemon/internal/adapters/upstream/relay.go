@@ -52,21 +52,12 @@ type streamRun struct {
 }
 
 func openStreamRun(att attempt, response *http.Response, decoder wire.StreamDecoder, collector *usageCollector) *streamRun {
-	// The stream is teed into a bounded sink, so the reply is kept while the
-	// client reads it and the cap never cuts the stream short.
 	sink := newCaptureSink(att.exchange.captureLimit(), att.exchange.CaptureTail)
 	upstream := io.TeeReader(response.Body, sink)
 	if strings.Contains(response.Header.Get("Content-Type"), "eventstream") {
 		upstream = eventstream.NewAdapter(upstream)
 	}
 
-	// Frames reach the client as they arrive: a stream the provider stalls or
-	// abandons still shows what arrived beside its error frame, and what
-	// arrived is never taken back for a retry. A read that failed before the
-	// stream ended, and a failure the stream carried inside its frames, each
-	// already wrote its own error frame, so both keep that answer and stay
-	// out of the routing memory: an ambiguous answer is neither a success
-	// nor a refusal to remember.
 	relayAnswerFacts(att.writer.Header(), response.Header)
 	prepareStream(att.writer)
 	run := &streamRun{
@@ -101,9 +92,6 @@ func (run *streamRun) streamConfig(att attempt, decoder wire.StreamDecoder, coll
 
 func streamRunOnError(run *streamRun, onError func(error) []wire.SSEEvent) func(error) []wire.SSEEvent {
 	return func(err error) []wire.SSEEvent {
-		// A read that failed before the stream ended is the provider
-		// stopping mid-answer; a decode or closing failure already has
-		// its own error frame and keeps its old path.
 		if !run.decodeFailed && !run.eofRan {
 			run.readFailed = true
 			run.readErr = err
@@ -131,13 +119,8 @@ func finishStreamRun(run *streamRun, runErr error, att attempt) (Result, error) 
 	failure := run.collector.failed()
 	switch {
 	case run.tracker.writeErr != nil:
-		// The client is gone: what the relay wrote never arrived, so the
-		// attempt failed even when the upstream answered in full.
 		return result, fmt.Errorf("%w: %v", ErrRelayFailed, run.tracker.writeErr)
 	case run.readFailed && errors.Is(run.readErr, context.Canceled):
-		// The caller went away mid-stream: the partial answer already went
-		// out with it, so the attempt is abandoned rather than reported.
-		// The account is left alone, the way any abandoned send leaves it.
 		result.Status = StatusClientAborted
 		return result, run.readErr
 	case run.readFailed:
@@ -156,7 +139,6 @@ func (e *Executor) relayAggregated(att attempt, response *http.Response) (Result
 	if err != nil {
 		return e.fail(att, http.StatusBadGateway, "not_implemented", err)
 	}
-	// The whole body is read here anyway, so it is captured as it is read.
 	sink := newCaptureSink(att.exchange.captureLimit(), att.exchange.CaptureTail)
 	upstream := io.TeeReader(response.Body, sink)
 	if strings.Contains(response.Header.Get("Content-Type"), "eventstream") {
@@ -294,25 +276,15 @@ func (e *Executor) relayRejection(att attempt, response *http.Response) (Result,
 		return proxyRefusal(result, response.StatusCode, info.Message)
 	}
 	if freeLaneRefused(att.exchange, response.StatusCode, info) {
-		// The gateway serves its signed-out lane to OpenCode's own client
-		// only. Relo cannot tell a spent allowance from a refused request
-		// without a control, so it claims neither: the request fails over to
-		// another provider, the lane is not spent, and the vendor's words
-		// never reach the client.
 		result.LaneRefused = true
 		result.Retryable = true
 		return result, fmt.Errorf("%w: %d %s", ErrUpstreamStatus, response.StatusCode, info.Message)
 	}
 	if response.StatusCode == http.StatusTooManyRequests {
-		// A rate limit belongs to the account that earned it. The walk decides
-		// which account answers the client, so no vendor body travels here.
 		result.Retryable = true
 		return result, fmt.Errorf("%w: %d %s", ErrUpstreamStatus, response.StatusCode, info.Message)
 	}
 	if result.ThreadState {
-		// The thread belongs to the account that opened it. Another account
-		// cannot continue it, so the vendor's refusal travels to the client
-		// instead of the walk burning every account on the same 404.
 		writeFailure(att.writer, att.exchange.Inbound, info, response.Header)
 		result.Wrote = true
 		return result, fmt.Errorf("%w: %d %s", ErrUpstreamStatus, response.StatusCode, info.Message)
@@ -355,8 +327,6 @@ func modelAccessRefusal(status int, info *inference.ErrorInfo, model string) boo
 		return false
 	}
 	if status == http.StatusNotFound {
-		// A conversation-state 404 names the thread, not the model, so it
-		// never counts as model access.
 		return !threadStateRefusal(status, info)
 	}
 	if status != http.StatusForbidden {

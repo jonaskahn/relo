@@ -22,8 +22,6 @@ func TestAppearancePreservesOtherConfig(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The accent this build no longer ships is saved back as the colour it
-	// painted, which is the shape the console applies.
 	if got.Theme != theme || got.Accent != "#3662e3" {
 		t.Fatalf("appearance = %+v", got)
 	}

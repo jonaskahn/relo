@@ -7,11 +7,6 @@
 	import TunnelMark from '$lib/components/ui/tunnel-mark.svelte';
 	import { tunnelGeometry, type RouteTunnel, type TunnelPlacement } from '$lib/route-tunnel';
 
-	// RouteTunnel is the map of the last routes: the agents on one rail, Relo in the
-	// middle, the connections on the other. Every route is one line: it runs flat
-	// beside the pill that names it and then curves into Relo, where the lines gather
-	// into one bundle. The newest request's route is drawn over the lines it shares.
-
 	interface Props {
 		tunnel: RouteTunnel;
 		width: number;
@@ -23,17 +18,12 @@
 
 	const geometry = $derived(tunnelGeometry(tunnel, { width, height }));
 
-	// A node that joins a rail fades in and one that leaves fades out. The map's shape
-	// moves in place: a pill slides to its row and its line redraws into it, so new
-	// traffic never lands as a jump.
 	const JOIN_MS = 240;
 	const LEAVE_MS = 160;
 
 	const formatCount = (value: number) => String(Math.floor(value));
 	const formatTotal = (value: number) => Math.round(value).toLocaleString();
 
-	// The destination of a new route pulses once, the way a live event lights the line it
-	// took. The first route the card draws is not an event, so it does not pulse.
 	let pulse = $state('');
 	let pulseKey = $state(0);
 	let seen = '';
@@ -60,7 +50,6 @@
 	role="img"
 	aria-label={$t('ui.pages.dashboard.universeTitle')}
 >
-	<!-- Every line stands still: it carries the traffic, and its weight states how much. -->
 	{#each geometry.legs as leg (leg.id)}
 		<path
 			class="leg"
@@ -75,7 +64,6 @@
 		/>
 	{/each}
 
-	<!-- The newest request's route, drawn over the lines it shares. -->
 	{#if geometry.active.path}
 		<path
 			class="route-line"
@@ -105,7 +93,6 @@
 		{@render node(placement)}
 	{/each}
 
-	<!-- Relo: the hub every route passes through. -->
 	<g class="hub" transform="translate({geometry.hub.x} {geometry.hub.y})">
 		<rect
 			x="0"
@@ -150,9 +137,6 @@
 	</g>
 </svg>
 
-<!-- The node is a group of its own, and the group is what Svelte reads the shape from:
-     a snippet that starts with a group stays in the drawing's namespace, where a snippet
-     that starts with a title would not. -->
 {#snippet node(placement: TunnelPlacement)}
 	<g
 		class="node"
@@ -202,7 +186,6 @@
 		<text class="pill-name" x={placement.pill.textX} y={placement.pill.baseline}
 			>{placement.text}</text
 		>
-		<!-- The count wears a chip of its own, a margin off the name. -->
 		<rect
 			class="count-chip"
 			x={placement.pill.countChip.x}
@@ -219,8 +202,6 @@
 {/snippet}
 
 <style>
-	/* A pill carries the surface behind its letters, so the line that runs past it never
-	   reads through the name. */
 	.pill-name {
 		font-size: 13px;
 		font-weight: 500;
@@ -232,8 +213,6 @@
 		fill: var(--muted);
 	}
 
-	/* The chip the count wears is the sunken plate inside the pill, so the
-	   number reads apart from the name beside it. */
 	.count-chip {
 		pointer-events: none;
 		transition: width 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -243,23 +222,17 @@
 		font-size: 14px;
 	}
 
-	/* The pill sits on the recessed canvas, so it needs the lift a card has. Its width
-	   follows the count it wears, so it grows with the number rather than jumping. */
 	.pill {
 		filter: drop-shadow(0 1px 2px var(--shadow));
 		transition: width 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	/* A line that takes more traffic thickens instead of jumping, and it redraws into
-	   the row its node moved to. */
 	.leg {
 		transition:
 			stroke-width 200ms ease-out,
 			d 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	/* The newest route is a line of dots that travels along the path the newest request
-	   took. It runs while the tail runs, and stops where the tail stops. */
 	.route-flow {
 		stroke: var(--surface);
 		stroke-dasharray: 0.1 12;
@@ -280,19 +253,14 @@
 		}
 	}
 
-	/* A node that takes another row slides there, so the map takes new traffic without
-	   jumping. */
 	.node {
 		transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	/* Relo stands in the middle of the map, and moves with the rows it gathers. */
 	.hub {
 		transition: transform 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}
 
-	/* A live event lights the line it took and leaves a halo that expands off the
-	   node. */
 	.node-halo {
 		fill: none;
 		stroke: var(--accent);

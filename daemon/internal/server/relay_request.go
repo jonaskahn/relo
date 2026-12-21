@@ -87,7 +87,6 @@ func (s *Server) attempt(w http.ResponseWriter, spec attemptSpec, tried map[stri
 	result.CredentialID = spec.authorized.CredentialID
 	result.ProxyID = proxy.ID
 	if err != nil {
-		// Nothing reached the client, so the warning belongs to no answer.
 		w.Header().Del(warningHeader)
 		spec.outcome.warnings = nil
 	}
@@ -144,9 +143,6 @@ func (s *Server) resolveAttemptSelections(spec *attemptSpec, tried map[string][]
 }
 
 func (s *Server) reportAttemptAsync(spec attemptSpec, result Result) {
-	// What the outcome says about the account, its model access, and its
-	// quota is written behind the response, so the answer never waits on
-	// those stores.
 	candidate, authorized := spec.candidate, spec.authorized
 	ctx := s.recordContext(spec.request.Context())
 	held := spec.hold != nil && spec.hold(result)
@@ -198,9 +194,6 @@ func (s *Server) attemptAuthRequest(spec attemptSpec, host catalog.Provider, tri
 func (s *Server) announceAttempt(w http.ResponseWriter, spec attemptSpec) {
 	outcome, candidate, authorized := spec.outcome, spec.candidate, spec.authorized
 	outcome.providerID, outcome.modelID, outcome.credential = candidate.ProviderID, candidate.ModelID, authorized.Label
-	// A candidate the catalog doubts is still sent, and the warning travels on
-	// the answer so the caller learns what it asked for that the model may not
-	// do. A retryable failure wrote nothing and clears the header again.
 	warnings := candidate.Warnings
 	if dropped := s.droppedCeilingWarning(spec); dropped != "" {
 		warnings = append(append([]string(nil), warnings...), dropped)
@@ -305,9 +298,6 @@ func (s *Server) attemptHeaders(spec attemptSpec, template catalog.Template, tem
 	}
 	lane := openCodeLane(outcome, r)
 	inbound := s.freeLaneIdentity(r, host)
-	// The genuine root session travels as-is; only a conversation the client
-	// never named gets the generated session kept per lane. A client that named
-	// only its own session keeps that as the root too.
 	if !wire.ValidSessionID(inbound.Affinity) {
 		if wire.ValidSessionID(inbound.Session) {
 			inbound.Affinity = inbound.Session
@@ -330,9 +320,6 @@ func (s *Server) freeLaneIdentity(r *http.Request, host catalog.Provider) wire.I
 	}
 	inbound.UserAgent = r.Header.Get("User-Agent")
 	inbound.Client = r.Header.Get("x-opencode-client")
-	// The affinity aliases carry the conversation's root session; the
-	// session-id header carries the client's own session, which differs on a
-	// forked conversation.
 	inbound.Affinity = firstHeader(r.Header,
 		"x-session-affinity", "X-Session-Id", "x-opencode-session", "x-opencode-session-id")
 	inbound.Session = firstHeader(r.Header, "x-opencode-session-id")
@@ -625,10 +612,6 @@ func retryCurable(status int) bool {
 }
 
 func (s *Server) reportCredential(ctx context.Context, candidate routing.Candidate, credentialID string, result Result) {
-	// A completion that counted no tokens is the relay's own synthetic rate
-	// limit: it says nothing about the account, and counting it would open
-	// the breaker in the middle of the short retries. A send that never left
-	// this machine's network says nothing about the account either.
 	if result.ZeroTokens || result.LocalNetwork {
 		return
 	}
@@ -655,11 +638,6 @@ func endpointBase(candidate routing.Candidate, authorized catalog.Authorization)
 // nolint:funlen
 func (s *Server) modelRequest(spec attemptSpec, template catalog.Template, templated bool) (*inference.Request, map[string]string) {
 	copied := modelRequest(spec.outcome.request, spec.candidate.Model.UpstreamID)
-	// A client that names no output ceiling leaves the upstream gateway its
-	// own default — often a silent 32K. When no fact layer detected a ceiling
-	// either, the wire carries the catalog default, so the turn matches the
-	// ceiling /v1/models and the generated client configs publish. A model a
-	// layer described keeps today's pass-through.
 	if templated && template.RefusesMaxOutputTokens {
 		copied.MaxTokens = 0
 	} else if maxOutput := spec.candidate.Model.MaxOutput; maxOutput != nil && *maxOutput > 0 {
@@ -680,8 +658,6 @@ func (s *Server) modelRequest(spec attemptSpec, template catalog.Template, templ
 			"source", spec.candidate.Model.FactSources.MaxOutput)
 	}
 	if spec.candidate.Model.APIFormat == catalog.FormatCloudCode && isClaudeAntigravityPassthrough(spec.candidate) {
-		// Claude thinks through nothing on this transport, so a stated
-		// effort never reaches the codec.
 		copied.Reasoning = nil
 	}
 	if templated && template.ID == catalog.OpenCodeFreeTemplate {
@@ -719,8 +695,6 @@ func (s *Server) validateOutboundRequest(spec attemptSpec, request *inference.Re
 		return fmt.Errorf("images are not supported by %s: %w", model.ID, wire.ErrUnsupportedFeature)
 	}
 	s.resolveAttemptEffort(spec, request)
-	// The estimate is character-derived, so keep a conservative allowance for
-	// multi-byte text while never using it to enlarge the provider's capacity.
 	promptTokens := int64(s.estimateRequestTokens(request))
 	if model.MaxInput != nil && promptTokens > *model.MaxInput {
 		return &contextLimitError{Model: model.ID, Estimated: promptTokens, Limit: *model.MaxInput}
@@ -754,17 +728,12 @@ func (s *Server) resolveAttemptEffort(spec attemptSpec, request *inference.Reque
 	reasoning := request.Reasoning
 	selection, err := inference.ParseEffort(reasoning.Effort)
 	if err != nil {
-		// The relay entry point already refused unknown vocabulary. An
-		// internal caller that skipped it gets no reasoning control.
 		request.Reasoning = nil
 		return
 	}
 	decision := inference.ResolveEffort(selection, model.ReasoningEfforts, model.ReasoningToggle, model.SupportsReasoning)
 	requested := reasoning.Effort
 	if decision.Action == inference.EffortOmit {
-		// An auto or empty request keeps the opaque replay state a family
-		// needs; every other omitted control is dropped whole. A model that
-		// cannot reason carries none of it.
 		if model.SupportsReasoning != nil && !*model.SupportsReasoning {
 			request.Reasoning = nil
 		} else if selection.Kind == inference.EffortAuto {

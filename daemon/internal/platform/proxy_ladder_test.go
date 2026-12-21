@@ -51,8 +51,6 @@ func TestNewProxyPoolReadsTheConfiguredLadder(t *testing.T) {
 		want    time.Duration
 	}{
 		{"a configured cooldown", 900, true, 900 * time.Second},
-		// An unreadable file answers the default cooldown, whose first step is
-		// no wait, so the very first failure is not held back.
 		{"a missing startup file", 0, false, 0},
 	} {
 		t.Run(testCase.name, func(t *testing.T) {
@@ -71,7 +69,6 @@ func TestNewProxyPoolReadsTheConfiguredLadder(t *testing.T) {
 			if wait != testCase.want {
 				t.Fatalf("Cool() = %v, want %v", wait, testCase.want)
 			}
-			// The second failure walks one step further up the same ladder.
 			if again := pool.Cool(item.ID, 0); again <= wait && wait > 0 {
 				t.Fatalf("second Cool() = %v, want a longer wait than %v", again, wait)
 			}
@@ -93,8 +90,6 @@ func TestNormalizeProxyURLShorthands(t *testing.T) {
 			t.Fatalf("NormalizeProxyURL(%q) = %q, %v", raw, normalized, err)
 		}
 	}
-	// A pair or quartet whose first field is a name is not a documented
-	// shorthand, so it is refused rather than guessed at.
 	for _, raw := range []string{"proxy.internal:7890", "proxy.internal:7890:user:pass"} {
 		if _, err := config.NormalizeProxyURL(raw); err == nil {
 			t.Fatalf("NormalizeProxyURL(%q) error = nil, want a refusal", raw)
@@ -113,7 +108,6 @@ func TestRequireProxyMarksTheContext(t *testing.T) {
 	if !config.ProxyRequired(required) {
 		t.Fatal("ProxyRequired() on a marked context = false")
 	}
-	// The marker survives a further value, which the relay adds per attempt.
 	withProxy := config.WithOutboundProxy(required, "http://127.0.0.1:7890")
 	if !config.ProxyRequired(withProxy) || config.OutboundProxyFrom(withProxy) == "" {
 		t.Fatal("the proxy and the marker do not both survive")

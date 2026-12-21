@@ -36,8 +36,6 @@
 		return 'warn';
 	}
 
-	// The checklist is written in the console's own words; the daemon's detail
-	// appears beside a row that needs explaining rather than as the row itself.
 	const rows = $derived.by<Row[]>(() => {
 		const checks = probe?.checks ?? [];
 		const credential = checkOf(checks, 'credential');
@@ -115,9 +113,6 @@
 			}
 		];
 
-		// A sign-in has no probe to check: the login verified the credential,
-		// and the refresh that followed it is what reported the models, so the
-		// rows describing a listing and a catalog that never ran are left out.
 		if (signedInAs !== '' && probe === null) return rows.slice(0, 1);
 		return rows;
 	});

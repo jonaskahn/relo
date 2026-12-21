@@ -159,9 +159,6 @@ func TestSystemPatchStoresTheDaemonChoices(t *testing.T) {
 func TestSystemPatchStoresTheTrafficLog(t *testing.T) {
 	h := newHarness(t)
 
-	// The update feed keeps the boot defaults, so only the traffic switch
-	// differs from what the daemon booted with: it must not ask for a
-	// restart.
 	patch := `{"autostart":true,"log_level":"info","log_traffic":true,` +
 		`"updates_url":"https://jonaskahn.github.io/relo/appcast.xml",` +
 		`"updates_download":"https://github.com/jonaskahn/relo/releases/latest"}`

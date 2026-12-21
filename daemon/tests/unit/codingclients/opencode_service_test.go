@@ -75,8 +75,6 @@ func TestRestartOpenCodeServiceRefusesAnEmptyKey(t *testing.T) {
 }
 
 func TestRestartOpenCodeServiceReportsAMissingLauncher(t *testing.T) {
-	// A home and shell this machine keeps nothing in, so the resolver cannot
-	// reach the real launcher the operator has installed.
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("SHELL", "/bin/false")

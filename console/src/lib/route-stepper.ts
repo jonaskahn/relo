@@ -1,5 +1,3 @@
-// The route editor's draft, validation, and exact API body.
-
 import { groupMembersOf } from '$lib/catalog';
 import type { Group, GroupMember, Model } from '$lib/types';
 
@@ -29,13 +27,9 @@ export interface RouteDraft {
 	strategy: string;
 	enabled: boolean;
 	listed: boolean;
-	// switchOn4xx and switchOn5xx move a request to the route's next member
-	// after a status the relay does not always retry.
 	switchOn4xx: boolean;
 	switchOn5xx: boolean;
 	members: GroupMember[];
-	// lanes is the billing scope the Billing step chose. It is editor state only:
-	// it never reaches the daemon and never marks the draft dirty.
 	lanes: Lane[];
 }
 
@@ -146,12 +140,7 @@ export function validateMembers(
 
 /** What a set of members can promise a caller. */
 export interface MemberCapabilities {
-	// toolsConflict is true when one enabled member calls tools and another
-	// explicitly does not, which the daemon refuses to save.
 	toolsConflict: boolean;
-	// reasoningMixed and visionMixed are true when one enabled member states
-	// the capability and another explicitly lacks it, so the group cannot
-	// promise it to a client that reads the published model list.
 	reasoningMixed: boolean;
 	visionMixed: boolean;
 }

@@ -152,7 +152,6 @@ func TestMenu_AddSubmenu_DeepNesting(t *testing.T) {
 
 	const depth = 5
 
-	// Build nested menu 5 levels deep.
 	innermost := NewMenu()
 	innermost.Add("Leaf", nil)
 	current := innermost
@@ -162,7 +161,6 @@ func TestMenu_AddSubmenu_DeepNesting(t *testing.T) {
 		current = parent
 	}
 
-	// Traverse and verify depth.
 	menu := current
 	actualDepth := 0
 	for menu != nil {
@@ -174,7 +172,6 @@ func TestMenu_AddSubmenu_DeepNesting(t *testing.T) {
 		if item.Type == MenuItemSubmenu {
 			menu = item.Submenu
 		} else {
-			// Reached the leaf item.
 			break
 		}
 	}
@@ -187,7 +184,7 @@ func TestMenu_AddSubmenu_DeepNesting(t *testing.T) {
 func TestMenu_AddWithIcon(t *testing.T) {
 	t.Parallel()
 
-	icon := []byte{0x89, 0x50, 0x4E, 0x47} // PNG magic bytes
+	icon := []byte{0x89, 0x50, 0x4E, 0x47}
 	m := NewMenu()
 	item := m.AddWithIcon("Copy", icon, nil)
 
@@ -227,13 +224,13 @@ func TestMenu_MultipleItems(t *testing.T) {
 	}
 
 	expectedTypes := []MenuItemType{
-		MenuItemNormal,    // File
-		MenuItemSeparator, // ---
-		MenuItemCheckbox,  // Auto-save
-		MenuItemSeparator, // ---
-		MenuItemSubmenu,   // Recent
-		MenuItemNormal,    // Paste (with icon)
-		MenuItemNormal,    // Exit
+		MenuItemNormal,
+		MenuItemSeparator,
+		MenuItemCheckbox,
+		MenuItemSeparator,
+		MenuItemSubmenu,
+		MenuItemNormal,
+		MenuItemNormal,
 	}
 
 	for i, want := range expectedTypes {
@@ -242,7 +239,6 @@ func TestMenu_MultipleItems(t *testing.T) {
 		}
 	}
 
-	// Verify submenu at index 4 has 2 items.
 	sub := m.Items[4].Submenu
 	if sub == nil {
 		t.Fatal("submenu at index 4 is nil")
@@ -255,7 +251,6 @@ func TestMenu_MultipleItems(t *testing.T) {
 func TestMenuItemType_Values(t *testing.T) {
 	t.Parallel()
 
-	// Verify the iota-based constants have expected values.
 	if MenuItemNormal != 0 {
 		t.Errorf("MenuItemNormal = %d, want 0", MenuItemNormal)
 	}
@@ -295,7 +290,6 @@ func TestMenu_EmptyMenu(t *testing.T) {
 
 	m := NewMenu()
 
-	// AddSeparator on empty menu should work.
 	item := m.AddSeparator()
 	if item == nil {
 		t.Error("AddSeparator should return non-nil item")
@@ -438,8 +432,6 @@ func TestSetMenuUpdater_Recursive(t *testing.T) {
 
 	SetMenuUpdater(root, updater)
 
-	// 3 items total: "Top", submenu item, "SubItem"
-	// Trigger updates on all.
 	root.Items[0].SetLabel("Changed1")
 	root.Items[1].SetLabel("Changed2")
 	sub.Items[0].SetLabel("Changed3")
@@ -452,7 +444,6 @@ func TestSetMenuUpdater_Recursive(t *testing.T) {
 func TestSetMenuUpdater_NilMenu(t *testing.T) {
 	t.Parallel()
 
-	// Should not panic.
 	SetMenuUpdater(nil, &mockUpdater{})
 }
 

@@ -293,8 +293,6 @@ func TestGitHubCopilotFlow(t *testing.T) {
 		}
 	})
 
-	// GitHub answers its device poll with a 200 and an error member, so the
-	// pending answer has to be read as a refusal rather than as a token.
 	t.Run("a pending answer on a 200 keeps the poll waiting", func(t *testing.T) {
 		clock := testkit.NewFakeClock(time.Now())
 		server, recorder := newProvider(t)
@@ -794,7 +792,6 @@ func TestXAIDeviceFlow(t *testing.T) {
 		if credential.AccountID != "user-1" || credential.Email != "grok@example.test" {
 			t.Fatalf("credential = %+v, want the identity the sign-in token names", credential)
 		}
-		// The complete address carries the code, so it is what the console opens.
 		if prompt.URL != "https://accounts.x.ai/oauth2/device?user_code=T288-8G8P" || prompt.DeviceCode != "T288-8G8P" {
 			t.Fatalf("prompt = %+v, want the complete address and the code", prompt)
 		}

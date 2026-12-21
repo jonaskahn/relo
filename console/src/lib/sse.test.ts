@@ -2,11 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type * as Sse from './sse';
 
-// The console reads the daemon's live state over one event stream. These
-// tests give every simulated tab its own module instance, document, and
-// navigator, while the fake lock manager and broadcast bus are shared the way
-// the browser shares them between real tabs.
-
 class FakeEventSource {
 	static opened: FakeEventSource[] = [];
 
@@ -27,7 +22,6 @@ class FakeEventSource {
 		this.closed = true;
 	}
 
-	// emit delivers one frame the way the daemon's writer would.
 	emit(name: string, data: string) {
 		for (const handler of this.listeners.get(name) ?? []) {
 			handler(new MessageEvent('message', { data }));

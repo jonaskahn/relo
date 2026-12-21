@@ -61,7 +61,6 @@ export function isLocale(value: string): value is Locale {
 	return locales.some((candidate) => candidate === value);
 }
 
-// The bundled catalog behind each language, keyed by its tag.
 const catalogs = {
 	en,
 	de,

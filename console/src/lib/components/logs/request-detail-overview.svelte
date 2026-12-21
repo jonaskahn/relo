@@ -7,10 +7,6 @@
 	import { formatDateTime } from '$lib/format';
 	import type { UsageLogRow } from '$lib/types';
 
-	// RequestDetailOverview is the identity of one request: the id an operator
-	// copies, the times and models the routing chose, and who sent it. It is
-	// the one disclosure that opens with the modal.
-
 	interface Props {
 		row: UsageLogRow;
 	}

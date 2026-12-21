@@ -17,11 +17,7 @@
 	// with one window is the same height as a card with four.
 	interface Props {
 		windows?: QuotaWindow[];
-		// showSource adds the probe-or-traffic note the Accounts tab keeps
-		// under each window. The overview card already names the account.
 		showSource?: boolean;
-		// empty sits on the reserved tracks when no window is drawn: a missing
-		// account, a sign-in action, or a window that has not arrived yet.
 		empty?: Snippet;
 	}
 
@@ -193,8 +189,6 @@
 </div>
 
 <style>
-	/* The fill runs once, when the meter mounts, so a reading that changes
-	   under a live update moves without replaying the reveal. */
 	.quota-fill {
 		width: 0;
 		animation: quota-fill 400ms cubic-bezier(0.2, 0.8, 0.2, 1) forwards;

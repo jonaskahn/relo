@@ -152,8 +152,6 @@ func buildRunRequest(state, action []byte, selection *wire.CursorRequest) []byte
 	}
 	var run cursor.Writer
 	if len(state) == 0 {
-		// The server requires the field to be present, so an empty state is
-		// sent as an empty message rather than omitted.
 		run.Empty(runConversationState)
 	} else {
 		run.Message(runConversationState, state)
@@ -204,8 +202,6 @@ func selectedImages(message inference.Message) ([][]byte, error) {
 		var image cursor.Writer
 		image.String(selectedImageUUID, turnMessageID())
 		image.String(selectedImageMimeType, mimeType)
-		// data is a oneof case, so an empty payload still has to be present
-		// on the wire; Writer.Bytes would drop it.
 		image.Present(selectedImageData, data)
 		images = append(images, image.BytesOut())
 	}
@@ -274,8 +270,6 @@ func buildToolDef(wireName, canonical, description, schema string) []byte {
 	var def cursor.Writer
 	def.String(defName, wireName)
 	def.String(defDescription, toolDescription(canonical, description))
-	// inputSchema is a google.protobuf.Value on the wire, so the JSON text
-	// has to be encoded rather than copied into the field.
 	def.Bytes(defSchema, encodeSchemaValue([]byte(schema)))
 	def.String(defProvider, providerIdentifier)
 	def.String(defToolName, wireName)

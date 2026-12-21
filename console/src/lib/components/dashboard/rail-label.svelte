@@ -1,9 +1,6 @@
 <script lang="ts">
 	import Icon, { type IconName } from '$lib/components/ui/icon.svelte';
 
-	// RailLabel names one rail of the routing universe: the clients that sent the
-	// requests, or the connections that served them.
-
 	interface Props {
 		icon: IconName;
 		label: string;

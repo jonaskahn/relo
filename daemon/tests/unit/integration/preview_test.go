@@ -34,8 +34,6 @@ func TestPreviewNamesWhatASetUpWouldWrite(t *testing.T) {
 		t.Fatalf("preview = %+v, want the key file named", planned)
 	}
 
-	// A file Relo cannot merge is refused in the preview rather than at the
-	// moment the operator presses Set up.
 	configPath := h.paths.CodexConfig()
 	if err := os.MkdirAll(filepath.Dir(configPath), 0o755); err != nil {
 		t.Fatalf("create the codex directory: %v", err)

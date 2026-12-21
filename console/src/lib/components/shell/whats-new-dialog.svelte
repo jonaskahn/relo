@@ -14,8 +14,6 @@
 
 	let { open = $bindable(false), version, notes }: Props = $props();
 
-	// Marked on open, not on close: the notes have been shown, and a page
-	// that reloads before they are dismissed must not ask again.
 	$effect(() => {
 		if (open && version) markWhatsNewSeen(browserStorage(), version);
 	});

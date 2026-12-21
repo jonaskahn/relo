@@ -204,16 +204,12 @@ func (p *usageMetricsPaint) visitLine(i int) (bool, string) {
 		return false, ""
 	}
 	if p.inside && tableHeader.MatchString(trimmed) {
-		// The section ended without the key, so it is added before the
-		// next heading keeps the file's sections in order.
 		p.lines[i] = metricLine(p.value) + p.lines[i]
 		return true, strings.Join(p.lines, "")
 	}
 	if !p.inside {
 		return false, ""
 	}
-	// The newline is stripped before matching: the pattern anchors on the
-	// end of the line, and a line that ends in one would never match it.
 	body := strings.TrimRight(p.lines[i], "\r\n")
 	if parts := usageMetricsLine.FindStringSubmatch(body); parts != nil {
 		end := metricValueEnd(p.lines, i, parts[3])

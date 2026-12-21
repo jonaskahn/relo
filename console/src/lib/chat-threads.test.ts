@@ -422,8 +422,6 @@ describe('the conversation a request replays', () => {
 				{ id: '2', prompt: 'q', at: 2, result: { status: 'success', text: 'ok' } }
 			]
 		};
-		// The failure is no longer the last turn, so it is not what a retry
-		// would replace.
 		expect(retryableTurn(mixed)?.id).toBe('2');
 	});
 
@@ -636,8 +634,6 @@ describe('a new conversation', () => {
 	});
 });
 
-// The rail reads a long list by when each conversation was last touched, so
-// these are the windows it files them under, checked at their edges.
 describe('the windows the rail files conversations under', () => {
 	const now = new Date(2026, 8, 28, 15, 0, 0).getTime();
 
@@ -685,8 +681,6 @@ describe('the windows the rail files conversations under', () => {
 	});
 });
 
-// The two side panes are a layout, not history: a value that cannot be read
-// falls back rather than stopping the page.
 describe('the layout the chat page remembers', () => {
 	const defaults = { threads: true, settings: false };
 

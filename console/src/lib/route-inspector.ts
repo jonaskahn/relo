@@ -1,6 +1,3 @@
-// Read-only routing-inspector decisions: ordering, serving state, quota readings, and the
-// compact labels the recent-route table renders.
-
 import type {
 	Account,
 	GroupMember,

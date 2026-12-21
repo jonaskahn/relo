@@ -2,9 +2,6 @@
 	import { t } from 'svelte-i18n';
 	import { consoleState } from '$lib/console-state.svelte';
 	import Segmented from '$lib/components/ui/segmented.svelte';
-
-	// CardLayoutToggle is the one control for the connection, account, key,
-	// agent, and group grids: vertical packs four cards, horizontal packs three.
 </script>
 
 <Segmented

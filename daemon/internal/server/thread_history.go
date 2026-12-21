@@ -80,8 +80,6 @@ func (s *Server) retainThread(r *http.Request, turn pendingTurn, reply wire.Turn
 	} else {
 		stored.ParentID = turn.parent.NodeID
 	}
-	// The reply is already written, so a store that cannot keep it costs only
-	// the next turn its history; logging it is the operator's warning.
 	if err := s.opts.Threads.Record(context.WithoutCancel(r.Context()), stored); err != nil && s.opts.Logger != nil {
 		s.opts.Logger.Warn("keep the finished thread turn", "error", err)
 	}

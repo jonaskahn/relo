@@ -42,8 +42,6 @@ func TestPlanCarriesTheRoutesSwitchChoice(t *testing.T) {
 	if plan.GroupSwitchOn4xx == nil || *plan.GroupSwitchOn4xx {
 		t.Fatalf("plan = %+v, want the route's refusal of a 4xx switch to travel with it", plan)
 	}
-	// The option the operator never touched answers the shipped default, which
-	// allows the switch.
 	if plan.GroupSwitchOn5xx == nil || !*plan.GroupSwitchOn5xx {
 		t.Fatalf("plan = %+v, want an unset 5xx option to read as allowed", plan)
 	}

@@ -64,19 +64,16 @@ func generateBellIcon(size int) []byte {
 
 	for y := 0; y < size; y++ {
 		for x := 0; x < size; x++ {
-			// Bell body: a centered trapezoid shape.
 			topY := size / 4
 			botY := size * 3 / 4
 
 			if y >= topY && y <= botY {
-				// Width expands from top to bottom.
 				progress := float64(y-topY) / float64(botY-topY)
 				halfWidth := int(float64(size/6) + progress*float64(size/4))
 				if x >= mid-halfWidth && x <= mid+halfWidth {
 					img.SetRGBA(x, y, bellColor)
 				}
 			}
-			// Bell clapper: small dot at the bottom center.
 			if y > botY && y <= botY+2 && x >= mid-1 && x <= mid+1 {
 				img.SetRGBA(x, y, bellColor)
 			}

@@ -123,8 +123,6 @@ func injectAppearance(shell []byte, theme, accent string) []byte {
 	quotedTheme, quotedAccent := strconv.Quote(theme), strconv.Quote(accent)
 	paint := "document.documentElement.dataset.accent=" + strconv.Quote(accentSelector(accent)) + ";"
 	if isCustomAccent(accent) {
-		// A colour the radar picked has no stylesheet rule of its own, so the
-		// shell paints the two custom properties the accent scale derives from.
 		paint += "document.documentElement.style.setProperty('--accent-custom'," + quotedAccent +
 			");document.documentElement.style.setProperty('--custom-on-accent'," +
 			strconv.Quote(accentOn(accent)) + ");"

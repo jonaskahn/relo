@@ -223,8 +223,6 @@ func TestCursorRefreshGroupsAccounts(t *testing.T) {
 		t.Fatalf("account b = %v, want its own tuple", got)
 	}
 
-	// A failed account listing keeps its stored tuples while the roster it
-	// can no longer confirm leaves the union.
 	listing.breakToken("tok-b")
 	again, err := manager.RefreshProviderModels(ctx, "cursor")
 	if err != nil {

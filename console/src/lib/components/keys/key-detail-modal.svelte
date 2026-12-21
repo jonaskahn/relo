@@ -14,10 +14,6 @@
 	import { formatDate, relativeTime } from '$lib/format';
 	import type { AccessKey } from '$lib/types';
 
-	// KeyDetailModal is one key read in full, and the two parts of it an
-	// operator may edit. Rotation and revocation do not happen here: they
-	// need a confirmation of their own, so they hand off and the page asks.
-
 	interface Props {
 		open?: boolean;
 		accessKey: AccessKey | null;
@@ -127,9 +123,6 @@
 	{#snippet footer()}
 		<div class="modal-footer">
 			{#if accessKey?.owner}
-				<!-- An integration owns this key: rotating or revoking it here would
-				     leave the agent Relo configured pointing at a secret that no
-				     longer works, so the integration page is where it changes. -->
 				<Button variant="ghost" onclick={requestClose}>
 					<Icon name="x" size={14} />
 					{$t('ui.common.close')}
@@ -144,7 +137,6 @@
 					{$t('ui.common.save')}
 				</Button>
 			{:else}
-				<!-- The destructive action leads the footer group, apart from the primary. -->
 				<Button
 					variant="destructive"
 					onclick={() => accessKey && onrevoke(accessKey)}

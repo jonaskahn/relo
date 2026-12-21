@@ -125,7 +125,6 @@ func TestEnableIntegrationOwnsItsKeyAndDisableRetiresIt(t *testing.T) {
 		t.Fatalf("keys = %+v, want one owned by the codex integration", keys)
 	}
 
-	// An operator may not change a key an integration owns.
 	if _, err := h.keys.UpdateAccessKey(ctx, owned.ID, appaccess.AccessKeyUpdate{Name: "renamed"}); !errors.Is(err, appaccess.ErrOwned) {
 		t.Fatalf("UpdateAccessKey() error = %v, want %v", err, appaccess.ErrOwned)
 	}
@@ -149,8 +148,6 @@ func TestEnableIntegrationOwnsItsKeyAndDisableRetiresIt(t *testing.T) {
 	if view.Key != nil && view.Key.Status != "revoked" {
 		t.Fatalf("key after disable = %+v, want it revoked", view.Key)
 	}
-	// Relo created that file, so removing the contribution removes the file:
-	// the operator had no Codex configuration before the integration.
 	config, err = os.ReadFile(configPath)
 	if err == nil && strings.Contains(string(config), "relo") {
 		t.Fatalf("codex config after disable = %q, want Relo gone", config)
@@ -296,8 +293,6 @@ func TestRefreshAccountModelsStoresTheRoster(t *testing.T) {
 		t.Fatal("the pool does not know the roster it just read")
 	}
 
-	// A connection that publishes one list for every account has nothing per
-	// account to read, and says so rather than sending a pointless request.
 	seedRow(t, h, sqlite.ProviderRow{
 		ID: "shared", Origin: string(catalog.OriginCustom), Label: "Shared",
 		Auth: string(catalog.AuthAPIKey), APIFormat: string(catalog.FormatOpenAIChat),

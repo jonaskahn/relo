@@ -46,8 +46,6 @@ func TestAccessKeyRepo(t *testing.T) {
 		if stored != row {
 			t.Fatalf("Get() = %+v, want %+v", stored, row)
 		}
-		// A key that was just issued has never authenticated a request, so the
-		// use timestamp is written by a touch rather than by the insert.
 		if stored.LastUsedAtMs != 0 {
 			t.Fatalf("last used = %d, want an unused key", stored.LastUsedAtMs)
 		}
@@ -194,7 +192,6 @@ func TestAccessKeyRepo(t *testing.T) {
 			t.Fatalf("Revoke() error = %v", err)
 		}
 		replacement := accessKeyRow("recycled")
-		// A replacement is a different key that happens to reuse the name.
 		replacement.ID = "recycled-again"
 		replacement.TokenDigest = "digest-recycled-again"
 		if err := repo.Insert(ctx, replacement); err != nil {

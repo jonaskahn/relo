@@ -314,8 +314,6 @@ func TestUpdateDesktopModelsRewritesOnlyWhenTheProfileChanges(t *testing.T) {
 	if _, _, err := codingclients.WriteDesktopProfile(library, base, "rlo_ak_test", models); err != nil {
 		t.Fatalf("WriteDesktopProfile() error = %v", err)
 	}
-	// The first update settles the file into the updater's own key order, so
-	// the one after it is the unchanged case.
 	if _, err := codingclients.UpdateDesktopModels(library, base, models); err != nil {
 		t.Fatalf("UpdateDesktopModels(first) error = %v", err)
 	}

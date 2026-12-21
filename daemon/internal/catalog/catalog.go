@@ -365,11 +365,6 @@ func (s *Snapshot) ResolveClientID(name string) (ClientTarget, bool) {
 	}
 	if providerID, modelID, ok := AnthropicModelTarget(name); ok {
 		if model, found := s.Model(providerID, modelID); found {
-			// A model that is a million-token entry on its own is published under
-			// its bare name only, so the bare spelling and a marked one reach the
-			// same window. A marked spelling of any other million-token model
-			// selects the full window, whether it was published beside a base
-			// entry or under the suffix alone.
 			alone := s.MillionAlone(model)
 			marked := HasMillionContextSuffix(name) &&
 				(s.paired[ClientModelID(providerID, modelID)] || s.MillionSuffixed(model))
@@ -532,9 +527,6 @@ func newSnapshot(in snapshotInputs) (*Snapshot, error) {
 	for _, group := range snapshot.Groups {
 		snapshot.byGroupID[group.ID] = group
 	}
-	// A public identifier names exactly one entry: a collision refuses the
-	// load naming both sides, and a derived million-token name yields to
-	// the real name it shadows.
 	if err := claimRouteIdentifiers(snapshot, owner); err != nil {
 		return nil, err
 	}
@@ -561,8 +553,6 @@ func emptySnapshot(providers []ConnectionRecord, models []ModelRecord, groups []
 		paired:         make(map[string]bool),
 		suffixed:       make(map[string]bool),
 	}
-	// owner names, for each public identifier, the catalog entry that claims
-	// it, so a collision reports both sides rather than only the loser.
 	owner := make(map[string]string, len(models)+len(groups))
 	return snapshot, owner
 }
@@ -572,9 +562,6 @@ func claimRouteIdentifiers(snapshot *Snapshot, owner map[string]string) error {
 		target := ClientTarget{GroupID: group.ID}
 		id := ClientRouteID(group.ID)
 		if snapshot.NativeMillionGroup(group) {
-			// A route whose members are all million-token entries on their own is
-			// one entry at that window. It still answers to the marked spellings a
-			// client may send for it.
 			target.MillionContext, target.NativeMillion = true, true
 		}
 		if err := snapshot.claim(owner, id, target, "route "+group.ID); err != nil {
@@ -590,9 +577,6 @@ func claimModelIdentifiers(snapshot *Snapshot, owner map[string]string) error {
 		for _, model := range snapshot.byProviderM[host.ID] {
 			target := ClientTarget{ProviderID: model.ProviderID, ModelID: model.ID}
 			if snapshot.MillionAlone(model) {
-				// The window is the model's own, so it is published under the bare
-				// name alone. A marked spelling is still accepted, so a client or an
-				// operator that sends one lands on this entry rather than nowhere.
 				target.MillionContext, target.NativeMillion = true, true
 			}
 			if err := snapshot.claim(owner, ClientModelID(model.ProviderID, model.ID), target,
@@ -618,8 +602,6 @@ func claimMillionRouteAliases(snapshot *Snapshot, owner map[string]string) {
 			continue
 		}
 		if target.NativeMillion {
-			// The route is the million-token entry already, so the derived name
-			// resolves to it and no second entry is published.
 			snapshot.byClientID[alias] = target
 			owner[alias] = "1M route " + group.ID
 			continue
@@ -640,8 +622,6 @@ func claimMillionRouteAliases(snapshot *Snapshot, owner map[string]string) {
 }
 
 func claimSuffixedRoute(snapshot *Snapshot, owner map[string]string, group Group, target ClientTarget) {
-	// The route is published once, under the suffix alone, at the
-	// members' own window.
 	target.MillionContext, target.NativeMillion = true, true
 	id := ClientRouteID(group.ID)
 	alias := MillionAlias(id)
@@ -672,16 +652,11 @@ func claimModelMillionAlias(snapshot *Snapshot, owner map[string]string, model M
 		return
 	}
 	if target.NativeMillion {
-		// A marked spelling of this name still lands on it, so a client
-		// that sends one is not left with a model it cannot find.
 		snapshot.byClientID[alias] = target
 		owner[alias] = "1M model " + model.ProviderID + "/" + model.ID
 		return
 	}
 	if snapshot.MillionSuffixed(model) {
-		// The model is published once, under the suffix alone, so the
-		// suffixed name is its entry rather than a twin beside a base one.
-		// No base-rate cap applies, and no long-context beta is claimed.
 		target.MillionContext, target.NativeMillion = true, true
 		snapshot.byClientID[alias] = target
 		owner[alias] = "1M model " + model.ProviderID + "/" + model.ID
@@ -871,9 +846,6 @@ func suppressAntigravityThinking(res *Model, host Provider) {
 	if host.ModelsFormat != ModelsAntigravity || !ClaudeAntigravityPassthrough(res.ID) {
 		return
 	}
-	// Claude reaches the wire under its own id with no thinking, so a ladder
-	// inherited from the model index or an operator override must not surface
-	// as thinking controls.
 	no := false
 	res.SupportsReasoning = &no
 	res.ReasoningEfforts = []string{}

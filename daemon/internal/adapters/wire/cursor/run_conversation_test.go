@@ -145,8 +145,6 @@ func TestHeartbeatStopsAtTheFirstWriteFailure(t *testing.T) {
 // TestHeartbeatStopsWhenAsked covers a ping loop whose stream is still live:
 // stopping it ends the loop, and no ping follows.
 func TestHeartbeatStopsWhenAsked(t *testing.T) {
-	// An interval this long never fires, so the only way the loop can end is
-	// the stop it is given.
 	runner := &Runner{HeartbeatEvery: time.Hour}
 	var writes atomic.Int64
 	runner.heartbeat(func([]byte) error {

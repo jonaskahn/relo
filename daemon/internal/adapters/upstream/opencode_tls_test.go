@@ -19,13 +19,6 @@ import (
 	utls "github.com/refraction-networking/utls"
 )
 
-// The gateway's fingerprint gate is matched before any application bytes, so
-// the offline-verifiable behaviour of the zen transport is its dialing
-// discipline and the exact client hello it presents: it refuses every host
-// that is not opencode.ai, and it completes a handshake only with the Bun
-// shape. The live replay against opencode.ai is what proves the gateway still
-// accepts it; these tests pin the shape so a regression is caught locally.
-
 func TestDialOpenCodeRefusesAnotherHost(t *testing.T) {
 	transport := OpenCodeTransport(http.ProxyFromEnvironment)
 	request, err := http.NewRequest("GET", "https://example.com/", nil)
@@ -72,8 +65,6 @@ func TestOpenCodeSpecPresentsTheBunFingerprint(t *testing.T) {
 	if spec.TLSVersMax != utls.VersionTLS13 || spec.TLSVersMin != utls.VersionTLS12 {
 		t.Fatalf("versions = %x..%x, want 12..13", spec.TLSVersMin, spec.TLSVersMax)
 	}
-	// ALPN must offer http/1.1 alone; the fingerprint is matched before any
-	// application bytes, and h2 would push the gateway down a different path.
 	var alpn *utls.ALPNExtension
 	var keyShare *utls.KeyShareExtension
 	for _, extension := range spec.Extensions {
@@ -90,10 +81,6 @@ func TestOpenCodeSpecPresentsTheBunFingerprint(t *testing.T) {
 	if len(alpn.AlpnProtocols) != 1 || alpn.AlpnProtocols[0] != "http/1.1" {
 		t.Fatalf("ALPN = %v, want exactly [http/1.1]", alpn.AlpnProtocols)
 	}
-	// The key shares must be the hybrid post-quantum group first and X25519
-	// second. The captured native client hello offers exactly that pair, and a
-	// hello without the hybrid share is a different fingerprint that the
-	// gateway refuses with the same answer it gives an exhausted allowance.
 	if keyShare == nil || len(keyShare.KeyShares) != 2 {
 		t.Fatalf("key share = %+v, want the hybrid group and X25519", keyShare)
 	}
@@ -168,7 +155,6 @@ func TestDialOpenCodeTLSHandshakesWithALoopbackServer(t *testing.T) {
 		done <- nil
 	}()
 
-	// Pin trust to the loopback certificate; the fingerprint is unchanged.
 	config := &utls.Config{ServerName: "opencode.ai", RootCAs: root}
 
 	addr := listener.Addr().String()
@@ -195,8 +181,6 @@ func TestDialOpenCodeRejectsAMalformedAddress(t *testing.T) {
 }
 
 func TestDialOpenCodeTLSReportsAFailedHandshake(t *testing.T) {
-	// A plain TCP listener that never speaks TLS: the client sends its hello
-	// and the handshake cannot complete.
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatalf("listen: %v", err)

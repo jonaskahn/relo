@@ -36,7 +36,6 @@ func TestOpenKodoTemplateOffersChatResponsesAndMessages(t *testing.T) {
 	}{
 		{catalog.FormatOpenAIChat, catalog.KeyHeaderBearer, "https://api.openkodo.ai/v1"},
 		{catalog.FormatOpenAIResp, catalog.KeyHeaderBearer, "https://api.openkodo.ai/v1"},
-		// The Messages codec appends /messages to the base, so the base keeps /v1.
 		{catalog.FormatAnthropic, catalog.KeyHeaderXApiKey, "https://api.openkodo.ai/v1"},
 	}
 	for _, want := range options {

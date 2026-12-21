@@ -134,7 +134,6 @@ func TestPageBoundsTheWindow(t *testing.T) {
 	if items, next, err := service.Page(context.Background(), Query{Offset: 9}); err != nil || len(items) != 0 || next != 0 {
 		t.Fatalf("past the end = %d items, next %d, %v", len(items), next, err)
 	}
-	// A negative offset is the first page, and a limit over the cap is the cap.
 	if items, _, err := service.Page(context.Background(), Query{Offset: -5, Limit: 500}); err != nil || len(items) != 3 {
 		t.Fatalf("clamped page = %d items, %v", len(items), err)
 	}
@@ -219,12 +218,10 @@ func TestHealthMarksDriveTheReportedState(t *testing.T) {
 		t.Fatalf("Test() after a failing check = %+v, %v", refreshed, err)
 	}
 
-	// An empty id names no proxy, so every mark is a no-op.
 	service.MarkServed("")
 	service.MarkUnreachable("", failure)
 	service.Cool("", time.Minute)
 
-	// A state recorded as cooling reads as unverified once the cooldown ends.
 	service.Cool(item.ID, time.Minute)
 	clk.now = clk.now.Add(2 * time.Minute)
 	items, err := service.Items(context.Background())
@@ -258,7 +255,6 @@ func TestFirstURLPrefersAHealthyProxy(t *testing.T) {
 	if got := service.FirstURL(context.Background()); !strings.Contains(got, "127.0.0.1:7000") {
 		t.Fatalf("FirstURL() = %q", got)
 	}
-	// A proxy whose secret cannot be read reports no proxy at all.
 	unreadable := newPool(t, &memoryStore{rows: map[string]Entry{
 		item.ID: {ID: item.ID, Scheme: "http", Host: "127.0.0.1", Port: 7000, SecretRef: "proxy/" + item.ID, Enabled: true},
 	}}, &failingSecrets{memorySecrets: newMemorySecrets(), getErr: errors.New("vault is locked")})
@@ -279,7 +275,6 @@ func TestURLResolvesCachesAndRejects(t *testing.T) {
 	if err != nil || !strings.Contains(first, "bob:pw@") {
 		t.Fatalf("URL() = %q, %v", first, err)
 	}
-	// The cache answers after the vault stops answering.
 	vault.getErr = errors.New("vault is locked")
 	if again, err := service.URL(context.Background(), item.ID); err != nil || again != first {
 		t.Fatalf("cached URL() = %q, %v", again, err)
@@ -292,14 +287,12 @@ func TestURLResolvesCachesAndRejects(t *testing.T) {
 		t.Fatalf("URL(missing) error = %v, want ErrNotFound", err)
 	}
 
-	// An entry with no secret reference needs no vault at all.
 	bare := newPool(t, store, nil)
 	plain := mustCreate(t, bare, Draft{Scheme: "http", Host: "127.0.0.1", Port: 7009, Enabled: true})
 	resolved, err := bare.URL(context.Background(), plain.ID)
 	if err != nil || resolved != "http://127.0.0.1:7009" {
 		t.Fatalf("URL() of a credential-free entry = %q, %v", resolved, err)
 	}
-	// A stored reference without a vault is the pool's own refusal.
 	orphan := Entry{ID: "orphan", Scheme: "http", Host: "127.0.0.1", Port: 7010, SecretRef: "proxy/orphan"}
 	if _, err := bare.urlOf(orphan); !errors.Is(err, ErrNoSecret) {
 		t.Fatalf("urlOf(orphan) error = %v, want ErrNoSecret", err)
@@ -322,7 +315,6 @@ func TestSelectRefusesWhenNothingCanBeUsed(t *testing.T) {
 	if _, err := unreadable.Select(context.Background(), nil); !errors.As(err, &cooling) {
 		t.Fatalf("Select() with an unreadable secret error = %v, want AllCoolingError", err)
 	}
-	// Cooling until a known time waits exactly that long.
 	unreadable.Cool(entry.ID, 90*time.Second)
 	if _, err := unreadable.Select(context.Background(), nil); !errors.As(err, &cooling) || cooling.RetryAfter != 90*time.Second {
 		t.Fatalf("Select() while cooling error = %v, want a 90s wait", err)
@@ -361,7 +353,6 @@ func TestCoolWalksTheLadder(t *testing.T) {
 	if wait := service.Cool(item.ID, 0); wait != 2*time.Minute {
 		t.Fatalf("second Cool() = %v, want 2m", wait)
 	}
-	// Past the end of the ladder the last step repeats.
 	if wait := service.Cool(item.ID, 0); wait != 2*time.Minute {
 		t.Fatalf("third Cool() = %v, want the last step", wait)
 	}
@@ -371,7 +362,6 @@ func TestCoolWalksTheLadder(t *testing.T) {
 	if wait := service.Cool(item.ID, -time.Hour); wait != 2*time.Minute {
 		t.Fatalf("Cool() with a negative Retry-After = %v, want the ladder", wait)
 	}
-	// Without a ladder a negative Retry-After is no wait rather than a past time.
 	ladderless := New(Options{Store: newMemoryStore(), Secrets: newMemorySecrets(), Clock: &testClock{now: time.Unix(1000, 0)}})
 	other := mustCreate(t, ladderless, Draft{Scheme: "http", Host: "127.0.0.1", Port: 7001, Enabled: true})
 	if wait := ladderless.Cool(other.ID, -time.Hour); wait != 0 {
@@ -388,7 +378,6 @@ func TestCreateRefusesAndCleansUp(t *testing.T) {
 	if _, err := service.Create(ctx, Draft{Scheme: "http", Host: "127.0.0.1", Port: 7000, Enabled: true}); !errors.Is(err, ErrDuplicate) {
 		t.Fatalf("Create(duplicate) error = %v, want ErrDuplicate", err)
 	}
-	// An address that no normalizer accepts is refused before any write.
 	if _, err := service.Create(ctx, Draft{Host: "", Port: 7000}); err == nil {
 		t.Fatal("Create(no host) error = nil, want a refusal")
 	}
@@ -396,13 +385,11 @@ func TestCreateRefusesAndCleansUp(t *testing.T) {
 		t.Fatal("Create(no port) error = nil, want a refusal")
 	}
 
-	// A password with no vault is refused rather than stored in the clear.
 	unbacked := newPool(t, newMemoryStore(), nil)
 	if _, err := unbacked.Create(ctx, Draft{Scheme: "http", Host: "127.0.0.1", Port: 7001, Password: "pw"}); !errors.Is(err, ErrNoSecret) {
 		t.Fatalf("Create() without a vault error = %v, want ErrNoSecret", err)
 	}
 
-	// A store that refuses the row leaves no orphaned secret behind.
 	broken := &failingStore{memoryStore: newMemoryStore(), createErr: errors.New("disk is full")}
 	orphanVault := &failingSecrets{memorySecrets: newMemorySecrets()}
 	brokenService := newPool(t, broken, orphanVault)
@@ -413,14 +400,12 @@ func TestCreateRefusesAndCleansUp(t *testing.T) {
 		t.Fatalf("vault kept %d orphaned secrets", len(orphanVault.values))
 	}
 
-	// A vault that refuses the secret never reaches the store.
 	refusing := &failingSecrets{memorySecrets: newMemorySecrets(), setErr: errors.New("vault is locked")}
 	refusingService := newPool(t, newMemoryStore(), refusing)
 	if _, err := refusingService.Create(ctx, Draft{Scheme: "http", Host: "127.0.0.1", Port: 7003, Password: "pw"}); err == nil {
 		t.Fatal("Create() with a failing vault error = nil, want the refusal")
 	}
 
-	// A duplicate is found by the store listing, so its failure is reported.
 	unlistable := newPool(t, &failingStore{memoryStore: newMemoryStore(), listErr: errors.New("db is closed")}, vault)
 	if _, err := unlistable.Create(ctx, Draft{Scheme: "http", Host: "127.0.0.1", Port: 7004}); err == nil {
 		t.Fatal("Create() with an unlistable store error = nil, want the refusal")
@@ -460,13 +445,10 @@ func TestUpdateAppliesOnlyTheNamedFields(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Update() error = %v", err)
 	}
-	// The label is rebuilt from the row as the patch found it, so clearing the
-	// label and moving the host in one patch leaves the old address as the name.
 	if updated.Label != "127.0.0.1:7000" || updated.Scheme != "socks5" || updated.Username != "bob" ||
 		updated.Host != "proxy.internal" || updated.Port != 1080 || updated.Rank != 0 || updated.Enabled {
 		t.Fatalf("Update() = %+v", updated)
 	}
-	// An empty password keeps the stored one.
 	if vault.values["proxy/"+item.ID] != "pw" {
 		t.Fatalf("vault = %#v, want the stored password kept", vault.values)
 	}
@@ -474,7 +456,6 @@ func TestUpdateAppliesOnlyTheNamedFields(t *testing.T) {
 	if _, err := service.Update(ctx, "missing", Patch{}); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("Update(missing) error = %v, want ErrNotFound", err)
 	}
-	// Moving one row onto another row's address is refused as a duplicate.
 	clashHost, clashPort, emptyName := "10.0.0.9", 9000, ""
 	clashScheme := "http"
 	mustCreate(t, service, Draft{Scheme: "http", Host: clashHost, Port: clashPort, Enabled: true})
@@ -489,7 +470,6 @@ func TestUpdateAppliesOnlyTheNamedFields(t *testing.T) {
 		t.Fatal("Update(ftp) error = nil, want a refusal")
 	}
 
-	// A password change with no vault is refused, and one with a vault is stored.
 	unbacked := newPool(t, store, nil)
 	if _, err := unbacked.Update(ctx, item.ID, Patch{Password: &[]string{"new"}[0]}); !errors.Is(err, ErrNoSecret) {
 		t.Fatalf("Update() without a vault error = %v, want ErrNoSecret", err)
@@ -501,7 +481,6 @@ func TestUpdateAppliesOnlyTheNamedFields(t *testing.T) {
 		t.Fatal("Update() with a failing vault error = nil, want the refusal")
 	}
 
-	// A store that refuses the write reports it.
 	unwritable := newPool(t, &failingStore{memoryStore: store, updateErr: errors.New("disk is full")}, vault)
 	if _, err := unwritable.Update(ctx, item.ID, Patch{Password: &locked}); err == nil {
 		t.Fatal("Update() with a failing store error = nil, want the refusal")
@@ -534,7 +513,6 @@ func TestDeleteReportsItsRefusals(t *testing.T) {
 	if err := service.Delete(ctx, item.ID); err != nil {
 		t.Fatalf("Delete() error = %v", err)
 	}
-	// No vault is needed once the entry carries no secret of its own.
 	plain := newPool(t, store, nil)
 	bare := mustCreate(t, plain, Draft{Scheme: "http", Host: "127.0.0.1", Port: 7001})
 	if err := plain.Delete(ctx, bare.ID); err != nil {
@@ -556,7 +534,6 @@ func TestDraftParsing(t *testing.T) {
 			t.Fatalf("DraftFromURL(%q) error = %v", raw, err)
 		}
 	}
-	// socks5h is stored as socks5 and the shorthand keeps its credentials.
 	draft, err := DraftFromURL("socks5h://user:pass@127.0.0.1:1080")
 	if err != nil || draft.Scheme != "socks5" || draft.Username != "user" || draft.Password != "pass" || !draft.Enabled {
 		t.Fatalf("DraftFromURL(socks5h) = %+v, %v", draft, err)
@@ -581,7 +558,6 @@ func TestBackfillRefusals(t *testing.T) {
 	if moved, err := service.Backfill(ctx, "   ", nil); err != nil || moved {
 		t.Fatalf("Backfill(empty) = %v, %v", moved, err)
 	}
-	// A nil clear callback is the "nothing to clear" case, not a refusal.
 	if moved, err := service.Backfill(ctx, "http://127.0.0.1:7890", nil); err != nil || !moved {
 		t.Fatalf("Backfill(nil clear) = %v, %v", moved, err)
 	}
@@ -618,7 +594,6 @@ func TestClearCacheFollowsTheVaultMode(t *testing.T) {
 	if _, err := service.URL(context.Background(), item.ID); err != nil {
 		t.Fatalf("URL() error = %v", err)
 	}
-	// A mode change invalidates the cached URL, which then has to be re-read.
 	vault.mode = "memory"
 	if _, err := service.URL(context.Background(), item.ID); err != nil {
 		t.Fatalf("URL() after a mode change error = %v", err)
@@ -626,7 +601,6 @@ func TestClearCacheFollowsTheVaultMode(t *testing.T) {
 	if service.secretMode != "memory" {
 		t.Fatalf("secretMode = %q, want the new mode", service.secretMode)
 	}
-	// No vault at all means nothing to follow.
 	vaultless := newPool(t, store, nil)
 	vaultless.ClearCache()
 	if vaultless.secretMode != "" {

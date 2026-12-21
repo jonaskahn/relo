@@ -63,8 +63,6 @@ func brokenConfigPath(t *testing.T) string {
 
 func TestSettingsReportAStoreThatCannotAnswer(t *testing.T) {
 	ctx := context.Background()
-	// A path the store failures do not need: every case here fails before the
-	// startup file is read.
 	path := filepath.Join(t.TempDir(), "config.toml")
 
 	t.Run("reading the budget", func(t *testing.T) {
@@ -126,8 +124,6 @@ func TestSettingsReportAStoreThatCannotAnswer(t *testing.T) {
 func TestSettingsReportAStartupFileThatCannotBeRead(t *testing.T) {
 	ctx := context.Background()
 	harness := newHarness(t)
-	// The retention store is the harness's own, so Read gets as far as the
-	// startup file before failing; only the file is broken here.
 	service := appsettings.New(appsettings.Options{
 		Retention:    sqlite.NewRetentionSettings(harness.db, sqlite.RetentionOptions{Now: harness.clock.Now}),
 		QuotaDisplay: sqlite.NewQuotaDisplaySettings(harness.db),
@@ -227,8 +223,6 @@ func TestSettingsWithoutAClock(t *testing.T) {
 	})
 
 	ctx := context.Background()
-	// The constructor supplies a clock, so a write carries a real time rather
-	// than the zero one a nil clock would have stamped on it.
 	remaining := config.QuotaDisplayRemaining
 	if _, err := service.SaveAppearance(ctx, appsettings.AppearancePatch{QuotaDisplay: &remaining}); err != nil {
 		t.Fatalf("SaveAppearance() error = %v", err)

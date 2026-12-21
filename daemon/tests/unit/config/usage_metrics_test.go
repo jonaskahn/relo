@@ -77,8 +77,6 @@ func TestUpdateUsageMetricsKeepsTheRestOfTheFile(t *testing.T) {
 	if !slices.Equal(read, chosen) {
 		t.Fatalf("ReadUsageMetrics() = %v, want %v", read, chosen)
 	}
-	// A loaded configuration answers with the same choice, which is what
-	// every surface reads.
 	loaded, err := config.LoadConfig(path, nil)
 	if err != nil {
 		t.Fatalf("LoadConfig() error = %v", err)

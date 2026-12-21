@@ -1,12 +1,3 @@
-// The mode diagram: how one request travels from a coding client to Relo, in each of the
-// two ways Claude Code can be pointed at it. In environment mode the client's own settings
-// carry Relo's address, so every request goes to Relo. In proxy mode the client keeps
-// talking to Anthropic and Relo's intercept sits in the path, sending the models Relo
-// serves to Relo and relaying everything else to Anthropic untouched.
-//
-// The model is pure, so the geometry can be tested without a canvas: the component draws
-// what these functions decide and decides nothing itself.
-
 export type DiagramMode = 'env' | 'proxy';
 export type DiagramOrientation = 'row' | 'column';
 export type NodeId = 'client' | 'intercept' | 'relo' | 'providers' | 'anthropic';

@@ -171,8 +171,6 @@ func dshBlock(existing string, withDefault bool) (string, bool) {
 			if entry, found := providers[reloProviderID]; found {
 				block["provider"] = entry
 			}
-		// The headless profile's default-model item is Relo's too: it writes and
-		// checks it beside the provider entry.
 		case withDefault && row["id"] == dshDefaultItem:
 			block["default"] = row[dshConfigPath]
 		}

@@ -6,11 +6,6 @@
 	import RequestAttemptCard from '$lib/components/logs/request-attempt-card.svelte';
 	import type { UsageAttemptRow, UsageCapture, UsageCaptureKind } from '$lib/types';
 
-	// RequestDetailExchange is what crossed the wire for one request: the
-	// exchange the agent itself had, then what Relo sent each account and what
-	// that account answered. Both sections stay collapsed until an operator
-	// opens one, because a captured body can be tens of megabytes.
-
 	interface Props {
 		requestId: number;
 		captures: UsageCapture[];
@@ -27,8 +22,6 @@
 		attemptsLoading = false
 	}: Props = $props();
 
-	// The two halves of the exchange the agent itself had are the captures
-	// that belong to no attempt.
 	const agentCapture = $derived(
 		captures.find((capture) => capture.kind === 'agent_request') ?? null
 	);

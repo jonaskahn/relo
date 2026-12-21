@@ -17,8 +17,6 @@ describe('suggestedCloneId', () => {
 		expect(suggestedCloneId('gpt-5', ['gpt-5-copy', 'gpt-5-copy-2'])).toBe('gpt-5-copy-3');
 	});
 	it('keeps counting past every name in reach', () => {
-		// An operator who has copied this model many times still gets a name
-		// that is free rather than one already taken.
 		const taken = Array.from({ length: 1000 }, (_, index) => `gpt-5-copy-${index + 1}`);
 		expect(suggestedCloneId('gpt-5', taken)).not.toBe('gpt-5-copy-1');
 	});

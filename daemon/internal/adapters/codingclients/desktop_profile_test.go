@@ -22,7 +22,6 @@ func TestDesktopProfileUnchangedReportsWhatItCannotCompare(t *testing.T) {
 	if err := os.WriteFile(path, []byte("{}\n"), 0o600); err != nil {
 		t.Fatalf("write the profile: %v", err)
 	}
-	// A channel has no JSON form, so the encoder refuses the whole map.
 	unrenderable := map[string]any{"inferenceModels": make(chan int)}
 	if unchanged, err := desktopProfileUnchanged(path, unrenderable); err == nil || unchanged {
 		t.Fatalf("desktopProfileUnchanged(unrenderable) = %v, %v, want an error", unchanged, err)

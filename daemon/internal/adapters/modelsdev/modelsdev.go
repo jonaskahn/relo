@@ -124,9 +124,6 @@ func (d *Directory) serveMemoryLocked(mode Mode) (*Index, error, bool) {
 	if mode == ModeForce {
 		return nil, nil, false
 	}
-	// A live fetch that just failed is left alone until the backoff passes, so
-	// a network that is down costs one attempt every few minutes and the copy
-	// already held answers in the meantime.
 	if !d.failedAt.IsZero() && d.nowTime().Sub(d.failedAt) < fetchBackoff {
 		if d.index != nil {
 			if d.index.State.Available {
@@ -135,8 +132,6 @@ func (d *Directory) serveMemoryLocked(mode Mode) (*Index, error, bool) {
 			return d.index, d.lastFetchErr, true
 		}
 	}
-	// A successful read is asked again at most once a minute; until then the
-	// copy this process holds answers without touching the network.
 	if d.index != nil && d.index.State.Available && !d.index.State.Stale &&
 		!d.lastSuccess.IsZero() && d.nowTime().Sub(d.lastSuccess) < fetchRevalidate {
 		return d.index, nil, true
@@ -241,8 +236,6 @@ func (d *Directory) recordFetchFailureLocked(fetchErr error, now time.Time, nowM
 		return d.index, fetchErr
 	}
 	if d.index != nil && d.index.State.Available {
-		// The copy this process fetched could not be saved, so it is still
-		// the best local answer even though no file holds it.
 		d.index.State.LastAttemptAtMs = nowMs
 		d.index.State.LastError = errMsg
 		d.index.State.Stale = d.index.State.Origin != catalog.ModelsDevOriginSeed

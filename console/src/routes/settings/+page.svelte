@@ -27,10 +27,6 @@
 		SystemSettings
 	} from '$lib/types';
 
-	// The settings page reads every daemon choice once and hands each card
-	// its own group. A card saves only its group; the page then re-reads the
-	// one marker a save elsewhere can move: whether a daemon restart is
-	// waiting.
 	let settings = $state<Settings | null>(null);
 	let restartPending = $state(false);
 	let loadState = $state<'loading' | 'ready' | 'error'>('loading');
@@ -68,9 +64,7 @@
 		try {
 			const fresh = await api<Settings>('/settings');
 			if (alive) restartPending = fresh.restart_pending;
-		} catch {
-			// The save is stored; the marker catches up on the next read.
-		}
+		} catch {}
 	}
 
 	function onAccessSaved(next: AccessSettings) {
@@ -102,8 +96,6 @@
 		settings = { ...settings, retention: next };
 	}
 
-	// Section jumps reuse each card's own heading id, so the labels below
-	// stay in lockstep with the cards above without another id registry.
 	const sections = $derived([
 		{ href: '#settings-network', label: $t('ui.settingsPage.sectionNetwork') },
 		{ href: '#settings-access', label: $t('ui.settingsPage.sectionAccess') },
@@ -142,9 +134,6 @@
 				>
 			{/each}
 		</nav>
-		<!-- One column below xl: the paired cards hold port and URL rows that
-		     need the width. From xl the small cards pair up and the sections
-		     with many settings keep a full row. -->
 		<div class="grid grid-cols-1 gap-[var(--section)] xl:grid-cols-2">
 			<NetworkCard value={settings.server} onsaved={onNetworkSaved} />
 			<AccessCard access={settings.access} secrets={settings.secrets} onsaved={onAccessSaved} />

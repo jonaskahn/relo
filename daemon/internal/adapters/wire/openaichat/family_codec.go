@@ -418,9 +418,6 @@ func encodeToolCalls(calls []inference.ToolCall) []chatToolCall {
 }
 
 func toolArguments(arguments string) string {
-	// Legacy freeform history can carry raw text or JSON scalars; Chat
-	// requires an object. Keep the call/result link with an empty object
-	// until the client replays that input in its JSON wrapper.
 	if trimmed := strings.TrimSpace(arguments); !strings.HasPrefix(trimmed, "{") || !json.Valid([]byte(trimmed)) {
 		return "{}"
 	}

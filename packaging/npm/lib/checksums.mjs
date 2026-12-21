@@ -1,6 +1,3 @@
-// Verifies a downloaded asset against the digest the release publishes beside
-// it, so a tampered or truncated download fails the install instead of being
-// written into the package as an executable.
 import { createHash } from 'node:crypto';
 
 // digestOf is the lowercase hex sha256 of a buffer.

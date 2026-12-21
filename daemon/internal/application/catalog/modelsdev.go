@@ -153,8 +153,6 @@ func (s *Service) ModelsDevState(ctx context.Context) (catalog.ModelsDevState, e
 
 func mergeModelsDevRow(state catalog.ModelsDevState, row catalog.ModelsDevStateRecord) catalog.ModelsDevState {
 	if state.Available && state.Origin == catalog.ModelsDevOriginSeed {
-		// The embedded seed is the copy being read, so its own build time and
-		// freshness stand rather than a row left by an earlier process.
 		return state
 	}
 	if row.FetchedAtMs > state.FetchedAtMs {
@@ -244,9 +242,6 @@ func rewriteProviderLayers(s *Service, snap *catalog.Snapshot, idx *catalog.Mode
 func (r *rewrittenLayer) rewriteModel(s *Service, host catalog.Provider, model catalog.Model, idx *catalog.ModelsDevIndex) {
 	fact, _, found := s.layerFor(host, model, idx)
 	if !found {
-		// The catalog describes no such model, so whatever is already
-		// saved stays where it is and keeps its own date rather than
-		// being replaced by nothing.
 		if carriesModelsDevFacts(model) {
 			r.unmatched++
 		}

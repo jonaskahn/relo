@@ -118,7 +118,6 @@ func (l *linuxStore) inspectUser(ctx context.Context, root Root) State {
 	case listed.Code != 0 || !sameRoot(listed.Stdout, root):
 		return Untrusted
 	}
-	// NSS's C usage validates an SSL client; this certificate is an SSL CA.
 	verified, err := l.run(ctx, "certutil", "-d", l.nssDB(), "-V", "-n", root.CommonName, "-u", "L")
 	switch {
 	case err != nil:

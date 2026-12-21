@@ -61,8 +61,6 @@
 		{#each slots as slot (slot)}
 			{@const selected = current === slot}
 			{@const label = $t('ui.accent.' + slot)}
-			<!-- data-accent scopes the slot's own colour, so every choice shows its light
-			     theme base in both themes, and the radar's colour carries no hex here. -->
 			<button
 				type="button"
 				role="radio"

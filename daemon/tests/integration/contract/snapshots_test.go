@@ -45,12 +45,6 @@ func (h *harness) runSnapshots(t *testing.T, dir string, cases []snapshotCase) {
 		}
 		response := h.managementWithBody(t, c.method, path, body)
 		if c.name == "settings-run-retention" {
-			// Saving the budget answers before the cleanup it queues
-			// finishes, and the queued run refuses this one while it holds
-			// the maintenance lock. The queued pass is quick and running it
-			// again reports the same stored budget against the same rows,
-			// so wait out the transient conflict and compare the idle
-			// answer.
 			response = h.settleRetentionRun(t, c, path, body, response)
 		}
 		if response.Code != c.wantStatus {
@@ -148,12 +142,7 @@ func compareFixture(t *testing.T, dir, name string, actual []byte) {
 
 func TestManagementContract(t *testing.T) {
 	h := newHarness(t)
-	// Every vendor read in this test answers from the fixed models.dev
-	// dataset, so no probe, refresh, or search ever reaches the network.
 	h.upstream.setFixture("modelsdev.json", false)
-	// Daemon start saves the dataset before it serves the first request, which
-	// is what the pages below read. Only the schedule and the update button
-	// download after this point.
 	if err := h.service.FetchModelsDev(context.Background()); err != nil {
 		t.Fatalf("download models.dev: %v", err)
 	}

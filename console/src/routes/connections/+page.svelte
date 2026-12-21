@@ -50,41 +50,25 @@
 	let failed = $state('');
 	let updating = $state(false);
 
-	// The selection lives in the URL, so a reload lands where the operator
-	// left and a link to one provider is a link to its models. paneOpen is the
-	// one part of that state the wide layout does not need: below it the page
-	// shows the list or the pane, never both.
 	let selectedId = $state('');
 	let view = $state<ConnectionsViewName>('provider');
 	let tab = $state('models');
 	let paneOpen = $state(false);
 	let addOpen = $state(false);
-	// modelLabel carries the one filter an attention chip or the unpriced tag
-	// asked the pane to open on; every other entry resets it.
 	let modelLabel = $state<ModelLabelFilter>('all');
-	// The all-models list filters in place: it is the page's own list rather
-	// than one connection's, so its filter state lives here beside it.
 	let allFilters = $state<ModelFilters>({ ...EMPTY_MODEL_FILTERS });
 
-	// All models reads the server in pages, because a machine with every
-	// models.dev provider added holds more rows than a page should.
 	let allModels = $state<Model[]>([]);
 	let allTotal = $state(0);
 	let allLoading = $state(false);
 	let allFailed = $state('');
 	const allPageSize = 200;
 
-	// The overview cards close with the quota their accounts reported, so the
-	// page reads the accounts and the stored windows once and hands each card
-	// its own slice. A read that fails leaves the cards without a footer rather
-	// than failing the page, which is about connections.
 	let accounts = $state<Account[]>([]);
 	let quotaWindows = $state<QuotaWindow[]>([]);
 	let quotaLoading = $state(true);
 	let quotaFailed = $state(false);
 	let unsubscribeQuota: (() => void) | undefined;
-	// Every live response can announce a fresh reading, so the cards reload
-	// once per burst rather than once per announcement.
 	const reloadQuota = coalesceReload(() => loadQuota());
 
 	const accountsByConnection = $derived(groupAccountsByConnection(accounts));
@@ -103,8 +87,6 @@
 			quotaWindows = windows.items ?? [];
 		} catch {
 			quotaFailed = true;
-			// The quota is a report about an account, so a read that fails leaves
-			// the accounts themselves untouched.
 		} finally {
 			quotaLoading = false;
 		}
@@ -119,11 +101,7 @@
 		readURL();
 		void load();
 		void loadQuota();
-		// A quota reading arrives from a probe or a live response, so the cards
-		// refresh the moment the daemon has one worth showing.
 		unsubscribeQuota = subscribe('quota', () => reloadQuota.schedule());
-		// The header reports how old the saved models.dev copy is, so the page
-		// reads the template list and the fetch state as soon as it opens.
 		void readCatalog();
 	});
 
@@ -132,19 +110,9 @@
 		reloadQuota.cancel();
 	});
 
-	// A quick add reaches this page by navigating to it, so a URL that arrives
-	// while the page is already open has to be read again: the state it carries
-	// is the state the operator asked for.
 	afterNavigate(() => {
 		readURL();
-		// The add flow lists every provider Relo knows, so a quick add that
-		// arrives before the page has the catalog waits for the read it started
-		// rather than asking the daemon twice.
 		if (addOpen && templates.length === 0) void readCatalog();
-		// A link may name a connection this page does not hold. The list has to
-		// be loaded before that is known: an empty list on arrival is the
-		// read still in flight, and dropping the id then opens the first
-		// connection instead of the one the link named.
 		if (view === 'provider') {
 			selectedId = linkedProviderId(
 				selectedId,
@@ -159,14 +127,9 @@
 		const state = readConnectionsView(window.location.search);
 		view = state.view;
 		tab = state.tab;
-		// A URL that names no connection leaves the selection to the page: the
-		// list an operator returns to is no reason to forget which connection
-		// the pane next to it holds.
 		if (state.selectedId !== '') selectedId = state.selectedId;
 		paneOpen = state.paneOpen;
 		addOpen = state.addOpen;
-		// The URL only remembers that the flow was open, not which connection it
-		// was adding to, so a restored visit starts at the provider step.
 		if (state.addOpen) addPreset = '';
 	}
 
@@ -249,8 +212,6 @@
 	async function toggleFree(enabled: boolean) {
 		if (freeBusy) return;
 		if (enabled) {
-			// The switch is only a request. The consent dialog commits the setting;
-			// clicking outside it must leave Free connections exactly as they were.
 			freeEnabled = false;
 			freeConsentOpen = true;
 			return;
@@ -271,13 +232,10 @@
 		}
 	}
 
-	// The consent dialog belongs to the add flow; closing that flow must close it too.
 	$effect(() => {
 		if (!addOpen) freeConsentOpen = false;
 	});
 
-	// readingCatalog is the read in flight, so a caller that needs the list
-	// waits on the read already running rather than asking the daemon twice.
 	let readingCatalog: Promise<void> | null = null;
 
 	function readCatalog(): Promise<void> {
@@ -332,7 +290,6 @@
 	let addPreset = $state('');
 
 	async function openAdd(providerId = '') {
-		// A click handler hands over its event, which is not a connection id.
 		addPreset = typeof providerId === 'string' ? providerId : '';
 		await readCatalog();
 		addOpen = true;
@@ -360,8 +317,6 @@
 						values: { label: outcome.label || outcome.provider_id, detail: outcome.detail ?? '' }
 					})
 				);
-			// The list, the templates and the quota are separate reads of what
-			// the refresh just rewrote, so they go out together.
 			await Promise.all([load(), loadCatalog(), loadQuota()]);
 			if (failures.length > 0 || result.metadata_error) {
 				toast.error(
@@ -420,19 +375,13 @@
 	}
 
 	async function onAdded(providerId: string) {
-		// The connection list and the quota behind its footer are separate
-		// reads, so they go out together rather than one after the other.
 		await Promise.all([refreshProviders(), loadQuota()]);
 		const added = providers.find((provider) => provider.id === providerId);
 		if (added) {
 			selectProvider(providerId);
 		} else {
-			// The flow is closed with no card to select, so the URL is the only
-			// thing left still asking for it.
 			writeURL();
 		}
-		// The count is the one the connection now has, which is what a sign-in
-		// has just filled in and what a saved key may have widened.
 		toast.success(
 			$t('ui.pages.providersPage.review.added', {
 				values: { label: added?.label ?? providerId, count: added?.counts.models ?? 0 }
@@ -444,8 +393,6 @@
 		selectedId = '';
 		tab = 'models';
 		void loadQuota();
-		// The pane held a connection that no longer exists, so the list is what
-		// the operator is left with.
 		paneOpen = false;
 		void load().then(() => {
 			requestAnimationFrame(() => {
@@ -457,8 +404,6 @@
 		});
 	}
 
-	// A format list for a provider the daemon knows nothing about still offers
-	// every shape Relo can speak.
 	const formatsFor = (provider: Provider) =>
 		(provider.available_formats ?? []).length > 0
 			? (provider.available_formats ?? [])
@@ -577,8 +522,6 @@
 							</ModelList>
 						</div>
 					{:else if selected}
-						<!-- The pane keeps per-connection toolbar state, so a
-						     different connection starts from its own. -->
 						{#key selected.id}
 							<ProviderPane
 								provider={selected}

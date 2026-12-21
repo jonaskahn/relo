@@ -237,15 +237,10 @@ func appendListedVariants(entries []listedModel, entry listedModel, enabled bool
 	standard, paired := catalog.StandardContext(entry.ContextWindow, enabled)
 	if !paired {
 		if entry.Suffixed {
-			// The model is published once, under the suffix alone, at its
-			// own window.
 			entry.ID = catalog.MillionAlias(entry.ID)
 		}
 		return append(entries, entry)
 	}
-	// A paired Claude model is published once, as its 1M entry alone. The
-	// bare 200K spelling still resolves for saved clients, but it is no
-	// longer advertised.
 	_ = standard
 	entry.Paired = true
 	entry.ID = catalog.MillionAlias(entry.ID)
@@ -376,26 +371,16 @@ func nullableStrings(value []string) any {
 
 func anthropicModelID(entry listedModel) string {
 	window := entry.ContextWindow
-	// The marker means the long-context variant of a model, so it is spelled
-	// only where that variant exists: an entry that is a million tokens on its
-	// own has none, and neither has one that lost its twin to a name a model
-	// of the provider already holds.
 	if entry.NativeMillion || (!entry.Paired && !entry.Suffixed) {
 		window = nil
 	}
 	if entry.ProviderID != "" && entry.SourceModelID != "" {
-		// A provider that spells its own marker into the name, kimi-k3[1M], keeps
-		// that name whether or not we add one: stripping it would make the
-		// Anthropic identifier name the other model. It is only dropped when ours
-		// goes on beside it, where the two together name nothing that resolves.
 		model := entry.SourceModelID
 		if window != nil {
 			model = catalog.StripContextMarker(model)
 		}
 		return catalog.AnthropicModelAlias(entry.ProviderID, model, window)
 	}
-	// A route's 1M entry is listed under the -1m name other clients read, so the
-	// marker it already carries is dropped before Claude Code's own is applied.
 	return catalog.AnthropicClientID(catalog.StripMillionAlias(entry.ID), window)
 }
 

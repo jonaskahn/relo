@@ -24,8 +24,6 @@
 	const open = $derived(paletteOpen.value);
 	onMount(trackModalOrigin);
 
-	// Palette actions run without arguments; each one closes the dialog
-	// first so navigation or a settings jump never renders under it.
 	const items = $derived.by<Item[]>(() => {
 		const list: Item[] = [];
 		for (const section of NAV_SECTIONS) {
@@ -132,13 +130,10 @@
 		return groups;
 	});
 
-	// The highlighted row follows the list shrinking under the query, which is
-	// what keeps Enter on the row the operator can see.
 	const cursor = $derived(Math.max(0, Math.min(active, filtered.length - 1)));
 
 	function setOpen(next: boolean) {
 		paletteOpen.value = next;
-		// A palette opens on the whole list, whatever was typed into it last.
 		if (!next) return;
 		query = '';
 		active = 0;

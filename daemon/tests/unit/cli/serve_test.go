@@ -209,9 +209,6 @@ func TestServeSpeaksTheLanguage(t *testing.T) {
 		t.Fatalf("the console shell does not carry the language: %s", truncateForTest(string(body)))
 	}
 
-	// A language stored after the daemon started is what the console the
-	// daemon serves next carries, which is how a console change reaches
-	// every browser.
 	token := readToken(t, home, server.AdminTokenFile)
 	settings := strings.NewReader(`{"language":"zh-Hans"}`)
 	request, err := http.NewRequest(http.MethodPatch,

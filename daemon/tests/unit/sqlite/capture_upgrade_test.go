@@ -32,7 +32,6 @@ func TestCaptureUpgradeAddsTheRawLog(t *testing.T) {
 		"version INTEGER NOT NULL PRIMARY KEY, applied_at INTEGER NOT NULL, checksum TEXT NOT NULL) STRICT"); err != nil {
 		t.Fatalf("create the migration table: %v", err)
 	}
-	// Everything before the capture migration, which is where this one begins.
 	for _, migration := range migrations[:11] {
 		if err := sqlite.ApplyMigration(db, migration); err != nil {
 			t.Fatalf("ApplyMigration(%d) error = %v", migration.Version, err)
@@ -72,7 +71,6 @@ func TestCaptureUpgradeAddsTheRawLog(t *testing.T) {
 		t.Fatalf("attempts = %d, retried = %d, want a retried request counted from its attempts", attempts, retried)
 	}
 
-	// The capture store the upgrade added writes what the log's raw view reads.
 	store := sqlite.NewCaptureStore(db)
 	ordinal := 1
 	if err := store.Append(ctx, eventID, []sqlite.Capture{{
@@ -98,8 +96,6 @@ func TestCaptureUpgradeAddsTheRawLog(t *testing.T) {
 		t.Fatalf("body = %q, want the stored request", body.Body)
 	}
 
-	// The archive the upgrade added closes the day of the old row, so its
-	// totals outlive the row itself.
 	archive := sqlite.NewArchive(db)
 	archive.SetClock(func() time.Time { return time.UnixMilli(at).Add(24 * time.Hour) })
 	if _, err := archive.Finalize(ctx); err != nil {

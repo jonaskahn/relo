@@ -69,7 +69,6 @@ func TestAnAddressFromBeforeARestartIsStaleNotForeign(t *testing.T) {
 	if err != nil || strings.Contains(stripped, "HTTPS_PROXY") {
 		t.Fatalf("stripped = %s (%v), want the earlier address removed too", stripped, err)
 	}
-	// A run before the token was kept signed its address with another one.
 	other := `{"env":{"HTTPS_PROXY":"http://relo:older@127.0.0.1:49000"}}`
 	if merged, err := codingclients.MergeClaudeProxySettings(other, env); err != nil || strings.Contains(merged, "older") {
 		t.Fatalf("merged = %s (%v), want an earlier credential replaced", merged, err)
@@ -88,8 +87,6 @@ func TestStripClaudeProxySettingsKeepsTheOperatorsOwnBypass(t *testing.T) {
 	existing := `{"env":{"HTTPS_PROXY":"http://elsewhere:1","NO_PROXY":".corp,10.0.0.0/8"}}`
 	merged, err := codingclients.MergeClaudeProxySettings(existing, proxyTestEnv())
 	if err != nil {
-		// The settings carry another proxy, so this merge is refused by design:
-		// the strip below covers the value a merge of Relo's own wrote.
 		t.Skipf("a foreign proxy is refused before it can be joined: %v", err)
 	}
 	stripped, err := codingclients.StripClaudeProxySettings(merged, proxyTestEnv())

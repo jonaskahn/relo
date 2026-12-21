@@ -114,7 +114,6 @@ func TestRefreshClaudeDesktopAddsBehavesAsWithAnUnchangedRoster(t *testing.T) {
 		t.Fatal("the recorded digest does not describe the written profile")
 	}
 
-	// A second refresh has nothing to do and leaves the file alone.
 	before, err := os.Stat(path)
 	if err != nil {
 		t.Fatalf("stat the profile: %v", err)

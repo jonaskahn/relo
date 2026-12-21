@@ -11,10 +11,7 @@ export function moveMemberTo<T>(list: T[], from: number, to: number): T[] {
 
 /** The contract a drag-reorder list hands the attachment. */
 export interface SortableOptions {
-	// handle is the selector, inside the sortable element, that starts a drag.
 	handle: string;
-	// onMove commits one reorder. Keyboard reordering goes through the same
-	// commit, so the list state stays in one place.
 	onMove: (from: number, to: number) => void;
 	disabled?: () => boolean;
 }
@@ -51,8 +48,6 @@ export function sortable(options: SortableOptions): (node: HTMLElement) => () =>
 				if (!moved && Math.abs(dy) < 6) return;
 				moved = true;
 				row.style.transform = 'translateY(' + dy + 'px)';
-				// The row the pointer is over takes the slot the dragged row would
-				// land in if the gesture ended here.
 				const ghostTop = moveEvent.clientY - grabOffset;
 				let to = from;
 				siblings.forEach((sibling, index) => {

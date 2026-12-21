@@ -250,8 +250,6 @@ func TestRefusedFreeLaneMovesARouteToItsNextMember(t *testing.T) {
 		t.Fatalf("lane spent until %s, want a refused lane to stay available", until)
 	}
 
-	// The refused lane stays available: the route moves on, and the next
-	// request is served without the lane being marked spent.
 	again := h.dataPlane(http.MethodPost, "/v1/chat/completions", dataPlaneToken, strings.NewReader(body))
 	if again.Code != http.StatusOK {
 		t.Fatalf("second status = %d, body = %s, want the next member again", again.Code, again.Body.String())

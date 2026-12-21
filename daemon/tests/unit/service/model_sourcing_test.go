@@ -54,8 +54,6 @@ func TestModelsDevOnlyDescribesTheModelsTheProviderServes(t *testing.T) {
 		t.Fatalf("result = %+v, want the one id the provider listed", result)
 	}
 
-	// The listed id is a row, and it carries what the catalog describes about
-	// it.
 	live, err := manager.Model(ctx, "groq", "live-1")
 	if err != nil {
 		t.Fatalf("Model(live-1) error = %v", err)
@@ -67,14 +65,10 @@ func TestModelsDevOnlyDescribesTheModelsTheProviderServes(t *testing.T) {
 		t.Fatalf("catalog rate = %v, want the rate the catalog stated", live.Prices.ModelsDev.Input)
 	}
 
-	// A model only the catalog describes is not a model of this connection.
 	if _, err := manager.Model(ctx, "groq", "catalog-only"); err == nil {
 		t.Fatal("catalog-only is a row, want the provider's own list to decide")
 	}
 
-	// Refreshing the catalog rewrites facts, never the roster: the same ids are
-	// there afterwards, and the catalog's own extra model is still not one of
-	// them.
 	before := modelIDsOf(t, manager, "groq")
 	if _, err := manager.RefreshModelsDev(ctx); err != nil {
 		t.Fatalf("RefreshModelsDev() error = %v", err)
@@ -99,11 +93,6 @@ func TestModelsDevOnlyDescribesTheModelsTheProviderServes(t *testing.T) {
 		t.Fatal("the catalog refresh dropped the facts of a listed model")
 	}
 }
-
-// TestModelsDevCapabilitiesFollowTheAccountKind is the rule for the three
-// flags a catalog publishes. A listing that omits them takes tools, reasoning,
-// and vision from models.dev, whether the account is an API key or a browser
-// sign-in. An override the operator set still wins after a refresh.
 
 func TestRefreshBringBackADeletedListedModel(t *testing.T) {
 	ctx := context.Background()

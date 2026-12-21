@@ -77,7 +77,6 @@ func TestAccountContextEndpoints(t *testing.T) {
 		t.Fatal("gpt-4o is missing from the account context")
 	}
 
-	// A clear puts the model back on the layers beneath.
 	cleared := readJSON[struct {
 		Applied []string `json:"applied"`
 	}](t, harness.management(http.MethodPost, "/api/v1/accounts/"+id+"/models/context", adminToken,

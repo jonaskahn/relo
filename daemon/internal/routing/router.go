@@ -219,8 +219,6 @@ func (r *Router) resolve(ctx context.Context, request Request, preview bool) (Pl
 		return plan, &CoolingError{Name: plan.Model, Until: until}
 	}
 	if err := planProblem(plan, snapshot); err != nil {
-		// A plan left empty because the connection is waiting out a failure
-		// answers with when to ask again, not only that nothing could serve.
 		if cooling := r.coolingPlan(plan); cooling != nil {
 			return plan, cooling
 		}
@@ -288,10 +286,6 @@ func (r *Router) plan(snapshot *catalog.Snapshot, request Request, preview bool)
 	if requested == "" {
 		return Plan{}
 	}
-	// A public name is matched exactly against the map the snapshot built, so
-	// a hyphenated identifier is never split back into a provider and a
-	// model. A name that is not published falls through to the spellings an
-	// operator stores and the console's own tester uses.
 	if target, found := snapshot.ResolveClientID(requested); found {
 		if plan, found := r.planClientTarget(snapshot, request, target, preview); found {
 			return plan
@@ -422,8 +416,6 @@ func (r *Router) addGroupMember(snapshot *catalog.Snapshot, plan *Plan, member c
 		})
 		return
 	}
-	// A member that names a bare identifier follows every connection that
-	// serves it, so a route is not edited when a connection is added.
 	if catalog.MemberKindOf(member.Kind) == catalog.MemberKindAuto {
 		r.addAutoMember(snapshot, plan, member, needs)
 		return

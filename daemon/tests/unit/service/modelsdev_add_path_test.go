@@ -93,7 +93,6 @@ func TestScheduledDownloadIsTheOnlyFetch(t *testing.T) {
 		t.Fatalf("models.dev downloads = %d, want 1", got)
 	}
 
-	// A read after the download serves the saved copy without another request.
 	if _, _, err := s.Templates(context.Background()); err != nil {
 		t.Fatalf("Templates() error = %v", err)
 	}

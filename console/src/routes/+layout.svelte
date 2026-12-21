@@ -28,23 +28,11 @@
 	let { children }: Props = $props();
 	let authenticated = $state<boolean | null>(null);
 	let sessionUnavailable = $state(false);
-	// scrolled follows the main scroll region, so the top bar can separate
-	// itself from content that moved under it.
 
 	const isSignInPage = $derived(page.url.pathname === '/login');
-	// A callback page is where a browser lands after a provider redirect. That
-	// browser carries no session, and asking for one would send it to the
-	// sign-in, so the page renders on its own with none of the chrome.
 	const isCallbackPage = $derived(page.url.pathname.startsWith('/callback/'));
-	// An error page stands on its own: the rail, the top bar and the palette
-	// are the ways into pages that worked, so a page that did not shows none
-	// of them and asks for the one action that can help.
 	const errored = $derived(page.error !== null);
-	// A workspace page fills the viewport and scrolls its own panes, which
-	// is what a two-pane screen needs.
 	const workspace = $derived(isWorkspaceRoute(page.url.pathname));
-	// Chat keeps the console rail docked and may start it compact when the
-	// saved menu is full. Other pages use the default dock behaviour.
 	navDrawer.setWorkspaceAutoCompact(() => workspace);
 
 	async function checkSession() {
@@ -52,8 +40,6 @@
 		sessionUnavailable = false;
 		try {
 			const state = await api<SessionResponse>('/auth/session');
-			// A daemon that does not answer the field is one from before the
-			// sign-in became optional, and that daemon always asks for it.
 			session.setLoginRequired(state.login_required ?? true);
 			authenticated = state.authenticated;
 			if (state.authenticated || !state.login_required)
@@ -67,9 +53,6 @@
 			await goto('/', { replaceState: true });
 			return;
 		}
-		// An error page is the one surface that has to survive a session that
-		// has ended: a 401 says so and offers the sign-in itself, and the
-		// redirect that would have replaced it would answer neither.
 		if (!authenticated && !isSignInPage && !errored) {
 			const target = page.url.pathname + page.url.search;
 			await goto('/login?return_to=' + encodeURIComponent(target), { replaceState: true });
@@ -77,13 +60,8 @@
 	}
 
 	onMount(() => {
-		// A callback page never had a session to check, and a check that fails
-		// would redirect a provider redirect to the sign-in. It also owns the
-		// viewport, so the dock has nothing to follow.
 		if (isCallbackPage) return;
 		void checkSession();
-		// The shell follows the dock breakpoint so the sidebar can decide between
-		// the docked rail and the overlay drawer.
 		const docked = window.matchMedia('(min-width: 1024px)');
 		const follow = (event: MediaQueryListEvent) => navDrawer.setWide(event.matches);
 		navDrawer.setWide(docked.matches);
@@ -93,8 +71,6 @@
 </script>
 
 {#if isCallbackPage}
-	<!-- A callback page is the browser's own surface: the rail, the top bar and
-	     the palette are the ways into pages this tab never asked for. -->
 	{@render children()}
 {:else if authenticated === null}
 	<div class="flex h-dvh items-center justify-center text-muted-foreground text-sm">
@@ -116,10 +92,6 @@
 {:else if authenticated || !session.loginRequired || errored}
 	<div class="flex h-dvh overflow-hidden bg-canvas">
 		{#if !errored}
-			<!-- A docked rail takes its width from the page, so the content beside it
-			     is pushed rather than covered. Compact keeps an icon column; full
-			     takes the wider column. A page that asked for the overlay leaves
-			     no column. -->
 			<div
 				aria-hidden="true"
 				class={cn(

@@ -85,7 +85,6 @@ func (ts *TokenSource) Token(ctx context.Context) (string, error) {
 	ts.mu.Lock()
 	defer ts.mu.Unlock()
 
-	// 2-minute margin
 	if ts.token != "" && time.Now().Add(2*time.Minute).Before(ts.expiresAt) {
 		return ts.token, nil
 	}
@@ -198,7 +197,6 @@ func parsePrivateKey(pemStr string) (*rsa.PrivateKey, error) {
 		return nil, ErrUndecodablePEM
 	}
 
-	// Try PKCS8 then PKCS1
 	if key, err := x509.ParsePKCS8PrivateKey(block.Bytes); err == nil {
 		if rsaKey, ok := key.(*rsa.PrivateKey); ok {
 			return rsaKey, nil

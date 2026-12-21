@@ -34,7 +34,6 @@ func TestCorruptCRC(t *testing.T) {
 	payload := []byte("test")
 	frame := EncodeFrame(headers, payload)
 
-	// Corrupt prelude CRC
 	corruptPrelude := append([]byte(nil), frame...)
 	corruptPrelude[10] ^= 0xFF
 	decoder := NewDecoder(bytes.NewReader(corruptPrelude))
@@ -42,7 +41,6 @@ func TestCorruptCRC(t *testing.T) {
 		t.Errorf("expected ErrPreludeCRCMismatch, got %v", err)
 	}
 
-	// Corrupt message CRC
 	corruptMsg := append([]byte(nil), frame...)
 	corruptMsg[len(corruptMsg)-1] ^= 0xFF
 	decoder2 := NewDecoder(bytes.NewReader(corruptMsg))

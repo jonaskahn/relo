@@ -85,8 +85,6 @@ const secretModeNone = "none"
 
 func (s *Server) secretMode() string {
 	if s.opts.Secrets == nil {
-		// The status shape names the backend even when there is none, so an
-		// absent store still answers the frozen "none" the console reads.
 		return secretModeNone
 	}
 	return s.opts.Secrets.Mode()

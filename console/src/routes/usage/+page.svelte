@@ -106,7 +106,6 @@
 		UsageRollupRow
 	} from '$lib/types';
 
-	// The tabs the page shows, and the grouping each one reads.
 	const tabLabels: Record<UsageTab, string> = {
 		overview: 'tabOverview',
 		day: 'tabDay',
@@ -116,8 +115,6 @@
 		client: 'tabClient'
 	};
 
-	// TAB_ICONS gives every tab its mark, so the strip reads at a glance
-	// even before the label is read.
 	const TAB_ICONS: Record<UsageTab, IconName> = {
 		overview: 'layout-dashboard',
 		day: 'clock',
@@ -127,8 +124,6 @@
 		client: 'key'
 	};
 
-	// stripTabs feeds the shared tab strip: the same icon and label every
-	// pane is known by, in strip order.
 	const stripTabs = $derived(
 		USAGE_TABS.map((entry) => ({
 			value: entry,
@@ -143,12 +138,7 @@
 	let tab = $state<UsageTab>(startingTab);
 	let filters = $state<UsageFilters>({ ...DEFAULT_USAGE_FILTERS });
 	let groups = $state.raw<UsageRollupRow[]>([]);
-	// daily holds the trend the overview and the day tab draw. In all-time mode
-	// both ask for the recent 30 days, because a bar per day of every year is
-	// not a chart.
 	let daily = $state.raw<UsageRollupRow[]>([]);
-	// planDaily is the same days for the connections a plan covers. It lets a
-	// plan-usage card draw its own line after the API trend removed plan cost.
 	let planDaily = $state.raw<UsageRollupRow[]>([]);
 	let byProvider = $state.raw<UsageRollupRow[]>([]);
 	let byModel = $state.raw<UsageRollupRow[]>([]);
@@ -158,13 +148,8 @@
 	let clients = $state.raw<AccessKey[]>([]);
 	let loading = $state(true);
 	let failure = $state('');
-	// lastLoadedMs is when the numbers on screen were last read. The ledger
-	// aggregates at write time, so every visit, tab and filter change re-asks
-	// the daemon and this caption says how fresh the answer is.
 	let lastLoadedMs = $state(0);
 
-	// The metric choice lives in the shared startup file: the daemon reads it
-	// back and the picker writes it.
 	let chosen = $state<string[]>([]);
 	let available = $state.raw<string[]>([]);
 	let metricsMin = $state(6);
@@ -174,19 +159,10 @@
 	let savingMetrics = $state(false);
 	let metricsFailure = $state('');
 
-	// chartMetric is the series every chart on the page draws, and hoveredKey
-	// names the bar a reader is pointing at, which the readout above the trend
-	// answers with. Both are page state: neither is stored.
 	let chartMetric = $state<ChartMetric>('spend');
-	// spend divides one read's cost between API spend and plan usage, and
-	// planByProvider gives each plan connection the plan usage its own row
-	// reports, which is what a provider row shows instead of a dollar amount
-	// API spend would have left out.
 	let spend = $state<SpendSplit>({ apiSpendMicros: 0, planUsageMicros: 0, nonPaidMicros: 0 });
 	let planByProvider = $state<Record<string, number>>({});
 
-	// The grouped list narrows and orders the rows already read. The address
-	// carries the query and sort, while expansion and Show all stay transient.
 	let listQuery = $state(page.url.searchParams.get('q') ?? '');
 	let listSort = $state<UsageSort>(
 		parseSort(
@@ -198,8 +174,6 @@
 	let expandedKeys = $state<Set<string>>(new Set());
 	let shareMetric = $state<'requests' | 'tokens' | 'spend' | 'errors'>('spend');
 
-	// The account list is the one of the chosen connection, so a filter never
-	// offers an account that belongs to a different one.
 	const accountOptions = $derived(
 		filters.provider
 			? accounts.filter((account) => account.provider_id === filters.provider)
@@ -229,7 +203,6 @@
 	);
 	const insights = $derived(usageInsights(listRows, 'spend'));
 	const shares = $derived(shareSegments(listRows, shareMetric));
-	// The share caption states the figure for the metric not being shared.
 	const shareTotal = $derived(shares.reduce((sum, segment) => sum + segment.value, 0));
 	const listSpendTotal = $derived(listRows.reduce((sum, entry) => sum + entry.spend.weight, 0));
 	const shareOptions = $derived(
@@ -323,8 +296,6 @@
 			accounts = accountList.items ?? [];
 			clients = keyList.items ?? [];
 		} catch {
-			// A filter source that fails leaves the select empty rather than
-			// blocking the totals, which do not depend on it.
 			providers = [];
 			accounts = [];
 			clients = [];
@@ -339,8 +310,6 @@
 			metricsMax = choice.max ?? 10;
 			chosen = chosenMetrics(choice.metrics ?? [], available);
 		} catch {
-			// A metric choice that cannot be read leaves the overview empty
-			// rather than blocking the totals beside it.
 			available = [];
 		}
 	}
@@ -352,8 +321,6 @@
 		const scope = spendScopeOf(filters, providers);
 		const planIds = planProviderIds(providers);
 		const nonPaidIds = nonPaidProviderIds(providers);
-		// One connection's own rows answer its own split, so only a filter that
-		// spans connections needs the plan and non-paid rollups read.
 		const splits = scope === 'all' && nonPaidIds.length > 0;
 		try {
 			const now = Date.now();
@@ -361,15 +328,11 @@
 				'/activity/usage/summary?' + usageQuery(filters, now, false)
 			);
 			summary = totals;
-			// The trend draws the chosen range; the readout is at day grain.
 			const trendFilters = {
 				...filters,
 				groupBy: 'day' as const
 			};
 			const wantsTrend = group === null || group === 'day';
-			// A set of connections wider than one read accepts is read in
-			// chunks, and the rows add up across them. A refused read would
-			// answer nothing, which reports a plan's traffic as API spend.
 			const readProviders = (
 				readFilters: UsageFilters,
 				ids: readonly string[]
@@ -379,11 +342,6 @@
 						api<UsageRead>('/activity/usage?' + usageProvidersQuery(readFilters, now, chunk))
 					)
 				);
-			// The overview and the day tab draw the trend. The top connections
-			// and the top models belong to the overview, which is the one tab
-			// that shows them. A tab that draws no trend keeps the one it has,
-			// because the overview beside it is still mounted and a cleared
-			// series would flash an empty chart behind the tab that is open.
 			const [
 				trend,
 				providerRows,
@@ -438,8 +396,6 @@
 			planDaily = mergeRollups((planTrend ?? []).map((read) => read.items ?? []));
 			planByProvider = {};
 			if (scope === 'plan') {
-				// The filter names one connection a plan covers, so the whole
-				// summary is plan usage and no API spend at all.
 				const planMicros = Number(summary?.cost_micros ?? 0);
 				spend = { apiSpendMicros: 0, planUsageMicros: planMicros, nonPaidMicros: planMicros };
 				planByProvider = { [filters.provider]: planMicros };
@@ -450,7 +406,6 @@
 				byModel = clearRollupSpend(byModel);
 				groups = clearRollupSpend(groups);
 			} else if (scope === 'local') {
-				// A local engine prices nothing that either figure counts.
 				spend = { apiSpendMicros: 0, planUsageMicros: 0, nonPaidMicros: 0 };
 				planDaily = [];
 				summary = clearSummarySpend(summary);
@@ -459,8 +414,6 @@
 				byModel = clearRollupSpend(byModel);
 				groups = clearRollupSpend(groups);
 			} else if (splits) {
-				// Each set is read in as many chunks as the cap allows, so the
-				// rows are the whole set however wide it is.
 				const planRows = mergeRollups((planProviders ?? []).map((read) => read.items ?? []));
 				const nonPaidRows = mergeRollups((nonPaidProviders ?? []).map((read) => read.items ?? []));
 				spend = splitSpend(Number(summary?.cost_micros ?? 0), nonPaidRows, providers);
@@ -479,14 +432,11 @@
 						mergeRollups((nonPaidModels ?? []).map((read) => read.items ?? []))
 					);
 				} else if (group === 'provider') {
-					// The rows themselves keep the plan figure for their spend
-					// cell, so the subtraction only reaches the comparison bars.
 					groups = subtractRollupSpend(groups, nonPaidRows);
 				} else {
 					groups = subtractRollupSpend(groups, nonPaidDayRows);
 				}
 			} else {
-				// Only pay-as-you-go connections, so the summary is API spend.
 				spend = {
 					apiSpendMicros: Number(summary?.cost_micros ?? 0),
 					planUsageMicros: 0,
@@ -517,11 +467,7 @@
 		})();
 	});
 
-	// chooseTab moves the page between the overview and one grouping, and
-	// reads that tab's rows. tabDir names the travel direction of the swap.
 	let tabDir = $state<1 | -1>(1);
-	// tabbed turns the pane travel on after the first swap, so a fresh
-	// visit paints still and only a tab change slides.
 	let tabbed = $state(false);
 	function chooseTab(next: string | undefined) {
 		if (next === undefined || next === tab || !isUsageTab(next)) return;
@@ -589,8 +535,6 @@
 		void load();
 	}
 
-	// The page owns the filter toggle, which opens the fields grid below its
-	// toolbar row. Which way it stood is remembered in this browser.
 	let filtersOpen = $state(false);
 
 	function toggleFilters() {
@@ -666,24 +610,12 @@
 		return { text: spendText(row, providerRow), weight: rowSpendMicros(row, providerRow) };
 	}
 
-	// The retried card is hidden from the overview; the picker and the config
-	// keep offering it, so an operator's stored choice is untouched.
 	const cards = $derived(metricValues(chosen, totals).filter((card) => card.id !== 'retried'));
-	// The trend reads the newest day last, so the bars walk left to right over
-	// whatever range the page is showing. A window wider than the chart holds
-	// shares its columns, so every total stays exact.
 	const trendDays = $derived(bucketDays(daily));
-	// The plan cards need the same day grain after the API trend dropped plan
-	// cost, so they read the plan rollup's own days.
 	const planDays = $derived(bucketDays(planDaily));
-	// The four overview charts all read the trend's own days, so no extra read
-	// is needed to draw them.
 	const mixPoints = $derived(tokenMixSeries(trendDays));
 	const relPoints = $derived(reliabilitySeries(trendDays));
 	const latPoints = $derived(latencySeries(trendDays));
-	// The overview donut ranks connections by the tokens they carried; the
-	// spend share beside it ranks them by cost. Both read the same rollup, so
-	// neither chart needs a read of its own.
 	const spendShares = $derived(
 		rankedShares(byProvider.map((row) => ({ key: row.Key, value: rowSpendMicros(row, true) })))
 	);
@@ -692,8 +624,6 @@
 	);
 	const tokenDonut = $derived(donutSegments(tokenShares));
 	const tokenDonutTotal = $derived(tokenShares.reduce((sum, share) => sum + share.value, 0));
-	// donut lays the spend shares end to end around one turn, and heatWeeks
-	// reads every day the range returned so the calendar keeps real dates.
 	const donut = $derived(donutSegments(spendShares));
 	const donutTotal = $derived(spendShares.reduce((sum, share) => sum + share.value, 0));
 	const heatWeeks = $derived(
@@ -716,7 +646,6 @@
 		}))
 	);
 	const chartMetricLabel = $derived($t('ui.pages.usagePage.chart.' + chartMetric));
-	// The top lists read the same rollups the overview already loaded.
 	const topProviders = $derived(topBy(byProvider, true));
 	const topModels = $derived(topBy(byModel, false));
 	const activeFilters = $derived(activeFilterCount(filters));

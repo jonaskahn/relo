@@ -1,11 +1,6 @@
 import type { Provider } from './types';
 import { connectionQuota, type ConnectionCard } from './provider-quota';
 
-// What the connections overview needs to raise attention: a connection whose
-// accounts are running out, and models the catalog cannot price.
-// A money reading (balance, spend) is a fact, not a limit, so it never raises
-// attention on its own.
-
 /** The share of a quota window at which a connection starts raising attention. A reading below it
  *  is a fact to show, not a limit to warn about. */
 export const ATTENTION_PERCENT = 90;
@@ -14,8 +9,6 @@ export const ATTENTION_PERCENT = 90;
 export interface AttentionItem {
 	providerId: string;
 	label: string;
-	// window is the provider's own name for the period, translated by the
-	// caller through quotaWindowLabelKey.
 	window: string;
 	percent: number;
 	resetAtMs: number;

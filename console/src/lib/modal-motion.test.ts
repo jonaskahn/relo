@@ -24,8 +24,6 @@ describe('modal motion', () => {
 	});
 });
 
-// A step swap is a fade with a short rise, so the operator sees one surface
-// change content rather than watch a panel travel.
 describe('step swap', () => {
 	// stepSwap reads the motion preference off the window, the way the other
 	// transitions in the module do.

@@ -134,8 +134,6 @@ func reportStatusFailure(cmd *cobra.Command, err error, localized ui) error {
 		return err
 	}
 	_, _ = fmt.Fprintln(cmd.OutOrStdout(), localized.text("cli.daemon.status.not_running", nil))
-	// A daemon that is not running is a distinct outcome, so a script can
-	// tell "nothing is up" from "the check itself failed".
 	return fail{code: 3, err: err}
 }
 

@@ -26,7 +26,6 @@ func TestTotalsOf(t *testing.T) {
 	if got.errors != 1 {
 		t.Errorf("errors = %v, want 1", got.errors)
 	}
-	// Tokens are input + output + cache reads + cache writes.
 	if got.tokens != 495 {
 		t.Errorf("tokens = %v, want 495", got.tokens)
 	}

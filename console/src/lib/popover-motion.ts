@@ -1,10 +1,6 @@
 import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 
-// Every popover and menu panel opens the same way: it starts four pixels
-// above its anchor and drops in. On close the config reverses, because a
-// Svelte transition is bidirectional.
-
 /** The open transition every popover and menu panel shares: a four-pixel drop with a fade, which
  *  reverses on close. An operator who asked for reduced motion gets a plain fade. */
 export function popoverMotionConfig(reducedMotion: boolean): TransitionConfig {

@@ -22,9 +22,7 @@
 			await navigator.clipboard.writeText(text);
 			copied = true;
 			setTimeout(() => (copied = false), 2000);
-		} catch {
-			// The text is on screen to select by hand.
-		}
+		} catch {}
 	}
 </script>
 

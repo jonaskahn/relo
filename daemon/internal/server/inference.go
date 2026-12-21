@@ -108,12 +108,8 @@ func (s *Server) handleInference(surface inferenceSurface) http.HandlerFunc {
 			s.serveClaudeLogin(w, r, surface)
 			return
 		}
-		// The agent's own request is read before the codec consumes it, which
-		// is what keeps a body Relo cannot decode readable in the log.
 		limit, tail := s.captureBounds()
 		captured := captureInbound(s.opts.CaptureRedactor, r, limit, tail)
-		// The answer is kept beside the request it answers, so the log holds
-		// both halves of the exchange an operator debugs.
 		answer := newAgentAnswer(w, s.opts.CaptureRedactor, limit, tail)
 		exchange := inboundExchange{writer: answer, request: r, surface: surface, captured: captured}
 		s.relayInbound(exchange)
@@ -143,8 +139,6 @@ func (s *Server) relayInbound(exchange inboundExchange) {
 	}
 	native := inboundNativeBody(inbound)
 	if expanded {
-		// The history the client held is no longer in its own body, so a
-		// same-family attempt has to be rebuilt from the expanded request.
 		native = nil
 	}
 	if surface.name == inference.SurfaceMessages && s.opts.Threads != nil {
@@ -192,8 +186,6 @@ func (s *Server) relay(spec relaySpec) *requestOutcome {
 		requestID: newRequestID(), started: time.Now(), request: request, origin: spec.origin,
 		inbound: spec.captured, native: spec.native,
 	}
-	// A writer that keeps the answer belongs to traffic an agent sent, which
-	// is exactly the traffic whose exchange the log shows.
 	if answer, ok := w.(*agentAnswer); ok {
 		outcome.answer = answer
 	}
@@ -346,8 +338,6 @@ func (d *sendDriver) run() {
 		}
 	}
 	if d.walked == len(d.plan.Candidates) {
-		// Every member answered without serving the request, which is what a
-		// route remembers: the next request starts past the whole route.
 		d.s.opts.Router.MarkGroupFailed(d.plan)
 	}
 	if d.attempts == 0 && d.cooldown != nil {
@@ -403,9 +393,6 @@ func (d *sendDriver) runMember(candidate routing.Candidate, lastCandidate bool, 
 		return action != walkAnswered
 	}
 	d.walked++
-	// One member may spend one attempt per account it can reach, plus the
-	// retries each of them is allowed. A member never spends more than that,
-	// however much of the request's budget is left.
 	allowance := d.s.candidateAllowance(candidate)
 	walk := &memberWalk{maxRetries: d.s.retryAttempts(candidate.ProviderID)}
 	limit := allowance * (1 + walk.maxRetries)
@@ -436,9 +423,6 @@ func (d *sendDriver) blockedMember(candidate routing.Candidate, lastCandidate bo
 		return walkNextMember
 	}
 	if until := d.s.modelCooldown(candidate.ProviderID, candidate.ModelID); !until.IsZero() {
-		// A model that just failed every account of its connection is not
-		// asked again until its wait is over: the request goes to the next
-		// member. The other models of the connection keep being asked.
 		cooling := &routing.CoolingError{
 			Name: candidate.ProviderID, ProviderID: candidate.ProviderID, Until: until,
 			Reason: account.ModelCoolingDown(candidate.ProviderID, candidate.ModelID, until),
@@ -454,22 +438,13 @@ func (d *sendDriver) blockedMember(candidate routing.Candidate, lastCandidate bo
 
 // nolint:funlen
 func (d *sendDriver) stepAttempt(candidate routing.Candidate, lastCandidate bool, allowance int, walk *memberWalk) walkAction {
-	// An attempt is final only when no attempt follows it: the last
-	// send this request may spend. Anything earlier reports its
-	// failure only to the walk, so the next account or member still
-	// gets a chance to serve the request.
 	final := d.attempts == d.budget-1
 	d.attempts++
 	spec := attemptSpec{
 		request: d.r, candidate: candidate, inbound: d.inbound, outcome: d.outcome,
-		proxyExclude: d.proxyExclude,
-		// A rate limit inside a route belongs to the route: the attempt
-		// reports it and the next member answers, never the client.
+		proxyExclude:  d.proxyExclude,
 		holdRateLimit: d.plan.Kind == routing.KindGroup,
-		// A retry stays on its account. A failure this account will be asked
-		// again for is held back from its health until the retries are spent,
-		// while a refusal a retry cannot cure is reported at once.
-		prefer: walk.account,
+		prefer:        walk.account,
 		hold: func(result Result) bool {
 			return retriesSameAccount(result) && walk.retries < walk.maxRetries &&
 				retryCurable(result.Status)
@@ -569,9 +544,6 @@ func (d *sendDriver) handleAttemptFailure(failed failedAttempt, err error) walkA
 		return walkAnswered
 	}
 	if failed.result.ThreadState {
-		// The upstream lost the thread the account opened. Another account
-		// cannot continue it, so the client reads the refusal and starts a
-		// new thread rather than the walk burning every account.
 		d.s.answerFailed(d, d.outcome, failed.result, err)
 		return walkAnswered
 	}
@@ -595,13 +567,7 @@ func (d *sendDriver) handleAttemptFailure(failed failedAttempt, err error) walkA
 	walk.pending, walk.pendingErr, walk.attempted = result, err, true
 	if d.retriesAccount(walk, result) {
 		if !d.s.waitBeforeRetry(d.r.Context(), walk.retries, result.RetryAfter) {
-			// The wait was cut short, so no attempt follows. The failure was
-			// held back from its account while a retry was expected, so it is
-			// reported here rather than lost with the retry that never came.
 			d.s.reportCredential(d.s.recordContext(d.r.Context()), failed.candidate, result.CredentialID, result)
-			// Answer the refusal the request already earned rather than
-			// leaving the handler with an empty success when the caller is
-			// gone.
 			d.s.answerFailed(d, d.outcome, result, err)
 			return walkAnswered
 		}
@@ -762,12 +728,6 @@ func retriesSameAccount(result Result) bool {
 
 func (d *sendDriver) answerUnretryable(failed failedAttempt) walkAction {
 	walk, result := failed.walk, failed.result
-	// An attempt that never reached the upstream has no failure
-	// of its own: when an earlier attempt did, the client reads
-	// that failure instead of the selection error. A retry that
-	// lands back on the account it just cooled would otherwise
-	// answer with the cooldown rather than the refusal that
-	// caused it.
 	if result.Status == 0 && walk.attempted && walk.pending.Status != 0 {
 		d.s.answerFailed(d, d.outcome, walk.pending, walk.pendingErr)
 		return walkAnswered
@@ -895,7 +855,6 @@ func (s *Server) sendBudget(plan routing.Plan) int {
 	}
 	ceiling := maxRequestAttempts
 	if plan.Kind == routing.KindGroup {
-		// Every member gets at least one attempt, however long the route is.
 		ceiling = max(ceiling, len(plan.Candidates))
 	}
 	return min(max(total, 1), ceiling)
@@ -976,8 +935,6 @@ func (s *Server) waitBeforeRetry(ctx context.Context, retry int, retryAfter time
 }
 
 func (s *Server) writeUnwritten(d *sendDriver, upstreamStatus int, cause error) {
-	// Leaving the handler without a write is an empty HTTP 200, which a
-	// streaming client reads as a stream that ended before any event.
 	if errors.Is(cause, errFreeLaneExhausted) {
 		s.writeFreeLaneExhausted(d.w, d.r, d.anthropic, d.limitRetryAfter)
 		return
@@ -1141,8 +1098,6 @@ func (s *Server) answerFailed(d *sendDriver, outcome *requestOutcome, result Res
 }
 
 func sameProviderRetry(result Result) bool {
-	// A model an account may not use is worth another account of the same
-	// connection: the provider still serves the model, just not to this one.
 	if result.ModelAccess {
 		return true
 	}
@@ -1347,8 +1302,6 @@ func (s *Server) estimateRequestTokens(request *inference.Request) int {
 	if request == nil {
 		return 0
 	}
-	// Base64 image payloads are never text a tokenizer can measure, so the
-	// view drops them and each image is charged what a provider bills for one.
 	view, images := inference.TextualView(request)
 	body, err := json.Marshal(struct {
 		Messages []inference.Message `json:"messages"`
@@ -1535,16 +1488,8 @@ func (s *Server) record(ctx context.Context, outcome *requestOutcome, result Res
 	event.Attempts = len(outcome.attempts)
 	event.Retried = len(outcome.attempts) > 1
 	s.publishUsage(event)
-	// The answer is the last half of the exchange to exist, so the log takes it
-	// here; the state rows follow behind the response.
 	s.traceAgentAnswer(outcome)
-	// The rows land behind the response, because a capture as large as the
-	// request must not hold the handler open. A full queue runs the job here
-	// instead of dropping it: the Logs page and the spend totals read these.
 	s.bookkeeping.enqueueOrRun(func() {
-		// The event and its day aggregate commit together: a finalize pass that
-		// runs while a request finishes either recomputes the day from the row or
-		// sees it arrive afterwards, never both.
 		eventID, err := s.opts.Usage.AppendEvent(ctx, event)
 		if err != nil {
 			s.opts.Logger.Error("record usage event", "error", err)
@@ -1586,9 +1531,6 @@ func (s *Server) usageEvent(outcome *requestOutcome, result Result) activity.Req
 		origin = inference.OriginExternal
 	}
 	return activity.RequestEvent{
-		// The column is milliseconds everywhere it is read: the age cutoff,
-		// the since/until filters, and the per-day grouping. Writing seconds
-		// here made a date filter match nothing.
 		RequestID: outcome.requestID, Timestamp: outcome.started.UnixMilli(),
 		Provider: outcome.providerID, Model: outcome.modelID,
 		RequestedModel: outcome.requested, GroupID: outcome.groupID,

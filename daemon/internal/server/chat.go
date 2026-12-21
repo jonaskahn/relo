@@ -124,13 +124,7 @@ func (s *Server) handleIntegrationChat(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) runChatTurn(w http.ResponseWriter, r *http.Request, request chatTesterRequest, surface inferenceSurface, canonical *inference.Request) {
-	// The tester and the data plane share one relay, so a test exercises the
-	// same eligibility, account selection, failover, and usage recording a
-	// client request would.
 	capture := &chatCapture{}
-	// A turn that streams opens its frames before the relay starts, so the
-	// console stops waiting the moment the request is under way. Anything
-	// refused before this point is a plain refusal, because no stream began.
 	stream := request.openStream(w)
 	if stream != nil {
 		capture.onEvent = stream.delta
@@ -226,8 +220,6 @@ func (request chatTesterRequest) decodeThroughSurface(ctx context.Context, surfa
 	if err != nil {
 		return nil, err
 	}
-	// The body carries only the turns; the tester's choice of route or
-	// provider model is what routing resolves.
 	canonical.Model = target
 	canonical.Stream = request.Stream
 	return canonical, nil
@@ -434,8 +426,6 @@ func (s *chatSink) streamed() bool {
 }
 
 func chatAnswer(outcome *requestOutcome, capture *chatCapture, sink *chatSink) chatTesterAnswer {
-	// An attempt reports its answer either as one encoded body or as the frames
-	// of the stream it opened, so both are what tells a reply from a refusal.
 	answered := capture.answered || delivered(outcome, sink)
 	answer := chatTesterAnswer{
 		RequestID:   outcome.requestID,
@@ -489,9 +479,6 @@ func capturedUsage(events []inference.Event) (int, int) {
 }
 
 func sinkFailure(sink *chatSink) (string, string) {
-	// A refusal the management layer writes names its code as a string, and a
-	// relayed upstream failure names the status as a number and the code in
-	// type, so both shapes are read here.
 	var body struct {
 		Error struct {
 			Code    json.RawMessage `json:"code"`

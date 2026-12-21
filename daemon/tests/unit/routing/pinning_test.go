@@ -19,7 +19,6 @@ func TestConversationOfReadsTheHeaderAClientSent(t *testing.T) {
 	if got := routing.ConversationOf(map[string]string{"conversation_id": "two"}); got != "two" {
 		t.Fatalf("ConversationOf() = %q, want the conversation header", got)
 	}
-	// A client may send both; the session header is the one the router reads.
 	both := map[string]string{"session_id": "one", "conversation_id": "two"}
 	if got := routing.ConversationOf(both); got != "one" {
 		t.Fatalf("ConversationOf() = %q, want the session header to win", got)
@@ -49,8 +48,6 @@ func TestPinPrefixNamesTheDecision(t *testing.T) {
 	if again := routing.PinPrefix(routing.Plan{Model: "alias"}); again != bare {
 		t.Fatalf("PinPrefix() = %q then %q for one bare model, want it stable", bare, again)
 	}
-	// A plan naming no route but a different model is a different pin again,
-	// so one conversation's pin cannot bind another's.
 	other := routing.PinPrefix(routing.Plan{Model: "beta"})
 	if other == bare || other == routed {
 		t.Fatalf("PinPrefix() = %q, want a second model to pin apart", other)

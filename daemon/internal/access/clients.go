@@ -129,9 +129,6 @@ var clientProfiles = []ClientProfile{
 		},
 		Verify: "curl -sS {{base_url}}/v1/chat/completions -H \"Authorization: Bearer {{token}}\" -H \"Content-Type: application/json\" -d '{\"model\":\"{{model}}\",\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}'",
 	},
-	// The export clients. Each reads a provider block of its own shape, so the
-	// steps name the file an operator edits, the address this machine serves,
-	// and the model identifier Relo publishes.
 	{
 		ID:       "opencode",
 		Name:     "OpenCode",

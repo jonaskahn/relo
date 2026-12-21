@@ -284,7 +284,6 @@ describe('donutSegments', () => {
 
 describe('heatmapCells', () => {
 	it('folds days into Monday-first week columns', () => {
-		// 2026-09-30 is a Wednesday.
 		const weeks = heatmapCells([
 			{ key: '2026-09-30', value: 4 },
 			{ key: '2026-10-01', value: 8 },
@@ -321,7 +320,6 @@ describe('heatmapCells', () => {
 	});
 
 	it('rejects a date the calendar does not have', () => {
-		// 2026-02-30 parses as a March date, so it is not a day the series names.
 		expect(heatmapCells([{ key: '2026-02-30', value: 3 }])).toEqual([]);
 		expect(heatmapCells([{ key: '2026-13-01', value: 3 }])).toEqual([]);
 	});
@@ -369,11 +367,8 @@ describe('bucketDays', () => {
 		);
 		const buckets = bucketDays(rows, 4);
 		expect(buckets).toHaveLength(4);
-		// 10 days into 4 columns of 3, 3, 3 and 1.
 		expect(buckets.map((bucket) => bucket.Requests)).toEqual([6, 15, 24, 10]);
 		expect(buckets[0].Key).toBe('2026-09-01');
-		// The slowest request survives the fold, and latency still divides the
-		// summed durations by the summed requests.
 		expect(buckets[0].DurationMaxMs).toBe(300);
 		expect(metricValueOf(buckets[0], 'latency')).toBe(1_000);
 	});

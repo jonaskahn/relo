@@ -39,10 +39,6 @@ func NewChatGPTFlow(options ...Option) OAuthFlow {
 		port:         chatGPTPort,
 		path:         chatGPTPath,
 		redirectHost: "localhost",
-		// The authorization extra the Codex client sends for this client
-		// identifier: the simplified consent, and the organization claims on
-		// the id token. They are what the ChatGPT authorization is exercised
-		// with, so Relo asks for the same.
 		authParams: map[string]string{
 			"id_token_add_organizations": "true",
 			"codex_cli_simplified_flow":  "true",

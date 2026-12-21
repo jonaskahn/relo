@@ -17,8 +17,6 @@ import { emptyPrices, modelOf, modelPrices, pricesOf } from './provider-fixtures
 describe('model filters', () => {
 	test('reports whether any filter is narrowing the list', () => {
 		expect(hasActiveFilters(EMPTY_MODEL_FILTERS)).toBe(false);
-		// Whitespace alone is not a search, so a trimmed-away search does not
-		// count as an active filter.
 		expect(hasActiveFilters({ ...EMPTY_MODEL_FILTERS, search: '   ' })).toBe(false);
 		expect(hasActiveFilters({ ...EMPTY_MODEL_FILTERS, search: 'gpt' })).toBe(true);
 		expect(hasActiveFilters({ ...EMPTY_MODEL_FILTERS, category: 'tools' })).toBe(true);
@@ -30,8 +28,6 @@ describe('model filters', () => {
 	test('lists the price columns a row shows', () => {
 		const priced = pricesOf({ input: 1_000_000, output: 2_000_000 });
 		expect(visiblePrices(priced)).toEqual({ input: 1_000_000, output: 2_000_000 });
-		// A model with one rate missing still shows the column, empty, rather
-		// than hiding the comparison the operator came for.
 		expect(visiblePrices({ ...priced, input: null })).toEqual({ input: null, output: 2_000_000 });
 		expect(visiblePrices({ ...priced, output: null })).toEqual({ input: 1_000_000, output: null });
 		expect(visiblePrices(emptyPrices())).toEqual({ input: null, output: null });

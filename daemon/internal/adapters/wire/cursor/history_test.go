@@ -34,8 +34,6 @@ func TestBuildHistoryReplaysTools(t *testing.T) {
 	if err != nil {
 		t.Fatalf("BuildHistory() error = %v", err)
 	}
-	// The caller's system prompt plus the rule steering the model away from
-	// native execution, which the daemon cannot serve in-stream.
 	if len(history.Rules) != 2 {
 		t.Fatalf("rules = %d, want the system prompt and the steering rule", len(history.Rules))
 	}

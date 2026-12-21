@@ -1,10 +1,6 @@
 /** Names one live stream the daemon publishes. */
 export type Channel = 'logs' | 'quota' | 'status';
 
-// The console opens one stream for every channel it may listen to. A browser
-// gives one origin six connections over HTTP/1.1, so a stream per subscriber
-// would spend them all on the live updates and leave the console's reads
-// waiting behind its own event traffic.
 const STREAM = '/api/v1/events/logs,quota,status';
 const LOCK = 'relo-events';
 const BUS = 'relo-events';
@@ -13,12 +9,8 @@ const CHANNELS: Channel[] = ['logs', 'quota', 'status'];
 type Listener = (payload: unknown) => void;
 type Frame = { channel: Channel; data: string };
 
-// One document per page, read once so a test can give each simulated tab its
-// own visibility state without the modules sharing the global.
 const page = typeof document === 'undefined' ? null : document;
 
-// Web Locks and BroadcastChannel are how one tab owns the stream and the rest
-// read its frames. Without both, every tab keeps its own stream.
 const crossTab =
 	typeof navigator !== 'undefined' &&
 	typeof navigator.locks?.request === 'function' &&
@@ -57,7 +49,6 @@ function deliver(channel: Channel, data: string) {
 	try {
 		payload = JSON.parse(data);
 	} catch {
-		// A frame the console cannot read is skipped; the stream stays open.
 		return;
 	}
 	for (const listener of [...(listeners.get(channel) ?? [])]) listener(payload);
@@ -80,8 +71,6 @@ function attach(channel: Channel) {
 function openSource() {
 	if (source || hidden || !hasListeners()) return;
 	source = new EventSource(STREAM);
-	// Every tab reads every channel: the tab holding the lock may not be the
-	// tab whose listener needs a channel, so the stream must carry all three.
 	for (const channel of CHANNELS) attach(channel);
 }
 
@@ -132,9 +121,7 @@ function requestLeadership() {
 				releaseLock = resolve;
 			});
 		})
-		.catch(() => {
-			// Hiding the tab or dropping the last listener aborts a pending request.
-		})
+		.catch(() => {})
 		.finally(() => {
 			if (lockController === controller) lockController = null;
 		});

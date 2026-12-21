@@ -37,7 +37,6 @@ describe('seedFromCapture', () => {
 			{ role: 'user', content: 'What is Relo?' },
 			{ role: 'assistant', content: 'A relay.' }
 		]);
-		// The last user message is prefilled, not sent: a link never spends tokens.
 		expect(seed?.draft).toBe('Say more.');
 		expect(seed?.sourceRequestId).toBe('42');
 		expect(seed?.dropped).toEqual([]);
@@ -61,7 +60,6 @@ describe('seedFromCapture', () => {
 			{ role: 'user', content: 'Hello' },
 			{ role: 'assistant', content: 'Hi' }
 		]);
-		// A body that ends on the answer has nothing to prefill.
 		expect(seed?.draft).toBe('');
 	});
 
@@ -133,7 +131,6 @@ describe('seedFromCapture', () => {
 		expect(seedFromCapture('not json', options)).toBeNull();
 		expect(seedFromCapture('[]', options)).toBeNull();
 		expect(seedFromCapture('{"model":"m"}', options)).toBeNull();
-		// A surface the reader does not know falls back to the body's own shape.
 		expect(
 			seedFromCapture(JSON.stringify({ model: 'm', messages: [] }), {
 				...options,
@@ -142,8 +139,6 @@ describe('seedFromCapture', () => {
 		).toBe('openai-chat');
 	});
 
-	// A dialect's own block shapes are read, and anything else is left to the
-	// dropped list rather than being read as text it is not.
 	it('reads the text of a block content and skips what is not text', () => {
 		const seed = seedFromCapture(
 			JSON.stringify({
@@ -287,8 +282,6 @@ describe('the conversation a seed builds', () => {
 		expect(thread.settings).toEqual(settingsOfSeed(seed));
 	});
 
-	// The tester only replays a turn that came back with an answer, so an
-	// unanswered prompt becomes the draft rather than being dropped.
 	it('keeps an unanswered prompt as the draft', () => {
 		const thread = threadOfSeed(
 			{
@@ -340,8 +333,6 @@ describe('the conversation a seed builds', () => {
 		expect(thread.draft).toBe('');
 	});
 
-	// A body can carry an empty text block, and can open on the assistant's turn.
-	// Neither is an exchange, and neither may break the one that follows.
 	it('skips an empty block and an answer that opens the body', () => {
 		const parsed = seedFromCapture(
 			JSON.stringify({

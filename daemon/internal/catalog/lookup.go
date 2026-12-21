@@ -123,9 +123,6 @@ func (s *Snapshot) ConfiguredSkipReason(model Model) string {
 }
 
 func (s *Snapshot) accountSkipReason(host Provider, model Model) string {
-	// A model one connection lists may still be out of reach for every
-	// account behind it, which is what an account-level entitlement means. A
-	// keyless connection holds no accounts and is never filtered here.
 	if host.Auth != AuthNone && s.accounts != nil && !s.accounts.ServesModel(model.ProviderID, model) {
 		if until := s.accounts.CooldownUntil(model.ProviderID); !until.IsZero() {
 			return coolingDownReason(model.ProviderID, until)
@@ -174,8 +171,6 @@ func (s *Snapshot) Listed() []Model {
 		}
 		for _, model := range s.byProviderM[host.ID] {
 			name := ClientModelID(model.ProviderID, model.ID)
-			// A free-only connection never publishes a model that costs
-			// anything, whatever its switch says.
 			if host.FreeOnly && !model.IsFree {
 				continue
 			}
@@ -204,8 +199,6 @@ func (s *Snapshot) ProviderVisible(host Provider) bool {
 }
 
 func listable(model Model) bool {
-	// A catalog entry that labels a model deprecated describes it; the switch
-	// the operator owns is what decides whether a model is served.
 	if !model.Enabled || !model.Routable {
 		return false
 	}

@@ -316,8 +316,6 @@ func (m *Manager) Preview(ctx context.Context, id string) ([]PlannedFile, error)
 	return planned, nil
 }
 
-// previewCodex reports what the Codex configuration would become.
-
 func (m *Manager) previewCodex(ctx context.Context, agent Agent) PlannedFile {
 	path := m.paths.CodexConfig()
 	existing, err := m.files.ReadFileOrEmpty(path)
@@ -330,8 +328,6 @@ func (m *Manager) previewCodex(ctx context.Context, agent Agent) PlannedFile {
 	}
 	return PlannedFile{Kind: KindCodexConfig, Path: path, Fragment: m.files.CodexBlock(m.paths.BaseURL(agent.Protocol), helperFile)}
 }
-
-// previewClaudeSettings reports what the Claude Code settings would gain.
 
 func (m *Manager) previewClaudeSettings(agent Agent) PlannedFile {
 	path := m.paths.ClaudeSettings()
@@ -436,12 +432,8 @@ func (m *Manager) desktopProfileStale(agent Agent, record Record, models []Model
 	if mode, _ := NormalizeMode(record.Mode); mode == ModeProxy {
 		return false
 	}
-	// The rendered profile decides, because a behavior mapping can change
-	// without the published roster changing.
 	content, err := os.ReadFile(m.files.DesktopProfilePath(m.paths.DesktopLibrary()))
 	if err != nil {
-		// A missing profile is reported as its own reason, not as a model
-		// change; rewriting it stays an explicit Repair.
 		return false
 	}
 	return !m.files.DesktopProfileLists(string(content), m.paths.BaseURL(agent.Protocol), models)
@@ -453,9 +445,6 @@ func (m *Manager) modelsStale(agent Agent, record Record, files []FileRecord) bo
 	case "codex":
 		return !m.files.CodexCatalogLists(m.files.CodexCatalogPath(m.paths.CodexConfig()), models)
 	case "claude-code":
-		// Proxy mode keeps no gateway picker cache, on purpose: the picker is the
-		// vendor's list with Relo's rows added on the wire, so there is no file
-		// to fall behind the published models.
 		if mode, _ := NormalizeMode(record.Mode); mode == ModeProxy {
 			return false
 		}
@@ -463,9 +452,6 @@ func (m *Manager) modelsStale(agent Agent, record Record, files []FileRecord) bo
 	case "claude-desktop":
 		return m.desktopProfileStale(agent, record, models)
 	}
-	// The stored digest is only a hint for the other clients: a fingerprint
-	// written by an older Relo can differ while the file on disk already
-	// carries the models this build publishes. The file decides.
 	if record.ModelsDigest == m.files.ModelsDigest(models) {
 		return false
 	}
@@ -648,8 +634,6 @@ func (m *Manager) RefreshOutdatedFiles(ctx context.Context, id, token string) er
 	if err != nil {
 		return err
 	}
-	// The stored mode is kept: a refresh that stated none would write the
-	// settings file's keys over a client wired through the intercept.
 	if err := m.provisionAgentFiles(ctx, agent, token, EnableOptions{Mode: mode}); err != nil {
 		return err
 	}
@@ -723,9 +707,6 @@ func (m *Manager) blockUntouched(agent Agent, file FileRecord, content string) b
 	if m.contributionDigest(agent.ID, file.Kind, content) == file.Digest {
 		return true
 	}
-	// Records written before blocks were fingerprinted hold the whole file's
-	// digest. They stay valid while the file is unedited; the next write
-	// replaces them. Drop this once no supported upgrade starts below that build.
 	return m.files.Digest(content) == file.Digest
 }
 
@@ -1059,9 +1040,6 @@ func (m *Manager) Restore(ctx context.Context, id string, force bool) (View, err
 		m.recordFailure(ctx, agent, err)
 		return View{}, err
 	}
-	// Proxy mode's environment is Relo's own addition too, so it comes out
-	// before the snapshots do: a snapshot taken before Relo ever wrote holds
-	// no proxy keys, and restoring it would already leave the client clean.
 	if err := m.retireClaudeProxySettings(agent); err != nil {
 		m.recordFailure(ctx, agent, err)
 		return View{}, err
@@ -1081,10 +1059,6 @@ func (m *Manager) Restore(ctx context.Context, id string, force bool) (View, err
 }
 
 func (m *Manager) finishRestore(ctx context.Context, agent Agent, kept []FileRecord, force bool) (View, error) {
-	// Every snapshot is read before anything is written, so a restore that
-	// cannot complete leaves the operator's files as they were rather than
-	// half rewritten. A failure keeps the stored file rows, which is what
-	// makes the action worth retrying.
 	staged, err := stageRestore(agent, kept, force)
 	if err != nil {
 		m.recordFailure(ctx, agent, err)
@@ -1125,9 +1099,6 @@ func (m *Manager) applyStagedRestore(ctx context.Context, agent Agent, staged []
 }
 
 func (m *Manager) stripCatalogFiles(ctx context.Context, agent Agent, files []FileRecord, force bool) ([]FileRecord, []FileRecord, error) {
-	// The snapshot of a catalog file stays a backup. Restore takes the relo
-	// block out of the live file and does not put the snapshot back, so an
-	// edit made after setup survives, and the file is not deleted.
 	kept := make([]FileRecord, 0, len(files))
 	doomed := make([]FileRecord, 0)
 	for _, file := range files {
@@ -1165,8 +1136,6 @@ func (m *Manager) clearRestoredState(ctx context.Context, agent Agent, id string
 		return err
 	}
 	if mode, err := m.Mode(ctx, id); err == nil && mode == ModeProxy && m.proxy != nil && id == ProxyOwner {
-		// A removed integration must not leave a listener behind, nor the
-		// certificate file the client was told to trust.
 		if err := m.proxy.Retire(ProxyOwner); err != nil {
 			return err
 		}
@@ -1204,9 +1173,6 @@ func (m *Manager) recordRestoreWarning(ctx context.Context, id string, warnings 
 	m.appendOp(ctx, id, "restore", strings.Join(warnings, "; "))
 	return m.Inspect(ctx, id)
 }
-
-// writeKeyFile stores the raw client key where the agent's launcher and helper
-// ensureRecord returns one integration's stored row, creating it when the
 
 func (m *Manager) ensureRecord(ctx context.Context, id string) (Record, error) {
 	record, found, err := m.store.Integration(ctx, id)

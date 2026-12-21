@@ -1,10 +1,3 @@
-// Fetches a URL with a few spaced attempts. Kept out of install.mjs so the
-// retry and error rules can be tested without running a download.
-//
-// A permanent client error fails fast: retrying a missing asset only burns
-// three waits before printing the same dead end. Network errors, throttling,
-// and 5xx keep the retries, since GitHub answers a cold CDN edge with an
-// error often enough that a single attempt reads as a broken install.
 const ATTEMPTS = 3;
 
 // failFast reports whether another attempt would hit the same wall. 408

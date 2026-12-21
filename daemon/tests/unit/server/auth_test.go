@@ -20,9 +20,6 @@ import (
 func TestDataPlaneAPIKeyAuth(t *testing.T) {
 	harness := newHarness(t)
 
-	// probe sends one authenticated inference request that stops at the
-	// mock upstream, which is the cheapest way to prove whether a key was
-	// accepted: a key the gate refuses never reaches the provider.
 	probe := func(token string) *httptest.ResponseRecorder {
 		t.Helper()
 		return harness.dataPlane(http.MethodPost, "/v1/chat/completions", token, strings.NewReader(streamingBody()))

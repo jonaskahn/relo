@@ -78,9 +78,6 @@ var agents = []Agent{
 	{ID: ClientOpenAICompat, Client: ClientOpenAICompat, Protocol: inference.ProtocolOpenAI, Label: "OpenAI-compatible",
 		Summary: "Point any OpenAI-compatible client at Relo", EnvKey: EnvKeyName(ClientOpenAICompat)},
 
-	// Every integration publishes its own Relo-named variable, so two never
-	// share a secret. A client Relo writes a file for expands that variable.
-	// Cursor and Grok Build still take a key in their setup steps.
 	{ID: ClientOpenCode, Client: ClientOpenCode, Protocol: inference.ProtocolOpenAI, Label: "OpenCode",
 		Summary: "Point OpenCode at Relo with a custom provider block", ManagesFiles: true, EnvKey: EnvKeyName(ClientOpenCode)},
 	{ID: ClientCline, Client: ClientCline, Protocol: inference.ProtocolOpenAI, Label: "Cline",

@@ -26,8 +26,6 @@
 		title,
 		body,
 		confirmLabel,
-		// cancelLabel names what leaving the dialog does when Cancel is not the
-		// whole word for it, the way discarding an unsaved choice is.
 		cancelLabel = '',
 		tone = 'default',
 		layer = 'base',

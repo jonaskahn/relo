@@ -32,7 +32,6 @@
 
 	let { cards, loading, failed, windowsOf, onretry, onadd, pending }: Props = $props();
 
-	// The one state a card shows, as the pill at its end reads it.
 	const chip: Record<AccountHealthState, { kind: 'pass' | 'warn' | 'fail'; labelKey: string }> = {
 		needs_signin: { kind: 'fail', labelKey: 'ui.pages.dashboard.stateNeedsSignin' },
 		paused: { kind: 'warn', labelKey: 'ui.pages.dashboard.statePaused' },
@@ -78,9 +77,6 @@
 				</Button>
 			</div>
 		{:else}
-			<!-- The board measures itself, not the viewport: it is a full row on a
-			     wide screen and the rail can take a column, so the cards a row
-			     holds follow the room the board has. -->
 			<div class="accounts-grid">
 				{#each shown as card (card.account.id)}
 					{@const state = chip[card.health.state]}
@@ -128,11 +124,6 @@
 </div>
 
 <style>
-	/* The accounts board changes between one, two and three cards per row on its
-	   own width: it is a full row on a wide screen and the rail can take a
-	   column, so its width depends on the rail beside it, which a viewport
-	   breakpoint cannot see. Three cards need room for the quota meter's fixed
-	   label, number and time beside a readable bar. */
 	.accounts-board {
 		container-type: inline-size;
 	}

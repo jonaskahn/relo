@@ -6,23 +6,13 @@ export function isFreeModelRow(model: Pick<Model, 'model_id' | 'is_free'>): bool
 	return model.is_free === true || isFreeModel(model.model_id);
 }
 
-// The filters the model list offers: a search, a category, a status choice,
-// one label, and, on routers that list both, one paid/free choice. Each
-// starts on “all”, so an untouched list shows everything rather than a
-// filtered view an operator did not ask for.
-
 /** The narrowing a model list applies: a search, one category, one status, one label, and — on
  *  routers that list both — one paid or free choice. */
 export interface ModelFilters {
 	search: string;
-	// category is one capability at a time: reasoning, tools, or vision.
-	// Empty means every model regardless of capability.
 	category: '' | ModelCategoryOption;
-	// status is everything, only what is on, or only what is off.
 	status: ModelStatusFilter;
-	// label is one trait at a time: unpriced, overridden, or unavailable.
 	label: ModelLabelFilter;
-	// pricing is paid or free, used only on routers that name both.
 	pricing: ModelPricingFilter;
 }
 
@@ -131,8 +121,6 @@ export function splitsPaidFree(models: Model[]): boolean {
 	return false;
 }
 
-// A free model names “free” as its own token in the id: :free, -free,
-// /free, _free or a space, not a substring of freedom or carefree.
 const FREE_TOKEN = /(?:^|[:/_ -])free(?:$|[:/_ -])/i;
 
 /** Reports whether a model id is one the provider serves at no cost. */

@@ -14,17 +14,11 @@
 	interface Props {
 		value: string;
 		disabled?: boolean;
-		// activity names what is in flight: nothing, the conversation on
-		// screen, or another one. The two in-flight answers differ here — a
-		// stop belongs to the conversation being answered, a disabled send
-		// does not care which one is.
 		activity?: 'idle' | 'this' | 'other';
 		sendable?: boolean;
 		placeholder: string;
-		// targetTitle and targetDetail name the model or route a send calls.
 		targetTitle?: string;
 		targetDetail?: string;
-		// locked is whether this conversation keeps the target it was tested with.
 		locked?: boolean;
 		onsend: () => void;
 		onstop?: () => void;
@@ -47,8 +41,6 @@
 
 	let field = $state<HTMLTextAreaElement | null>(null);
 
-	// The field is one line tall until the text wraps, then follows it up to a
-	// cap. The cap is what keeps a long draft from covering the answer above it.
 	const FIELD_MAX = 200;
 
 	const stopping = $derived(activity === 'this' && onstop !== undefined);
@@ -73,8 +65,6 @@
 		field.style.height = Math.min(field.scrollHeight, FIELD_MAX) + 'px';
 	}
 
-	// The stored draft is the truth: a conversation switch, a sent message and
-	// a suggestion all change the value, and the field follows each one.
 	$effect(() => {
 		void value;
 		grow();

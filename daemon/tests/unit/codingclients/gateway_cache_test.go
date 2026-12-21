@@ -119,7 +119,6 @@ func TestWriteGatewayCacheLeavesAnUpToDateCacheAlone(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read the cache: %v", err)
 	}
-	// A second write would stamp a new fetch time, so equal bytes mean no write.
 	time.Sleep(5 * time.Millisecond)
 	if err := codingclients.WriteGatewayCache(dir, base, models); err != nil {
 		t.Fatalf("WriteGatewayCache() error = %v", err)

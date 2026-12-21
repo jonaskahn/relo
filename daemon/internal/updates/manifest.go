@@ -62,9 +62,6 @@ func parseManifest(body []byte) (manifest, error) {
 
 func (m manifest) find(version string) (manifestRelease, bool) {
 	wanted := strings.TrimPrefix(strings.TrimSpace(version), "v")
-	// Build metadata ("+abc123") is not part of a published tag, so drop it
-	// before matching; otherwise a beta build's /status version never resolves
-	// to its catalog entry and its notes stay empty.
 	if i := strings.IndexByte(wanted, '+'); i >= 0 {
 		wanted = wanted[:i]
 	}
@@ -90,8 +87,6 @@ func downloadsFor(files []manifestFile, goos, goarch string) []Download {
 	}
 	chosen := make([]Download, 0, len(files))
 	covered := make(map[string]bool, len(files))
-	// A universal build fills only the formats the exact architecture left
-	// uncovered, so a Mac is never offered both its own zip and the universal.
 	for _, arch := range []string{goarch, "universal"} {
 		for _, file := range files {
 			if covered[file.Format] || !downloadable(file, platform, arch) {
@@ -129,8 +124,6 @@ func (c *Checker) manifestURL() string {
 	if c != nil && strings.TrimSpace(c.ManifestURL) != "" {
 		return c.ManifestURL
 	}
-	// A checker without a catalog of its own still reads the public one, so
-	// the current version's notes are available without a configured URL.
 	return DefaultManifestURL
 }
 

@@ -64,9 +64,6 @@ func ValidateAppearance(theme, accent string) error {
 	default:
 		return fmt.Errorf("ui.theme: %w", ErrInvalidTheme)
 	}
-	// An accent this build no longer ships is accepted and read back as the
-	// colour it painted, so a config written before the 2026 board starts
-	// and keeps the operator's look.
 	if isAccentValue(accent) {
 		return nil
 	}

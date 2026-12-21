@@ -33,9 +33,7 @@ export function markWhatsNewSeen(storage: StorageLike | undefined, version: stri
 	if (!storage || !version) return;
 	try {
 		storage.setItem(WHATS_NEW_KEY, releaseVersionOf(version));
-	} catch {
-		// Storage denied: this visit still closes the dialog for good.
-	}
+	} catch {}
 }
 
 export { browserStorage };

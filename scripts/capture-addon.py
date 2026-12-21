@@ -20,7 +20,6 @@ CAPTURE_DIR = os.environ.get("CAPTURE_DIR", "debugger/captures")
 SHOW_SECRETS = os.environ.get("CAPTURE_SHOW_SECRETS", "") == "1"
 RUN_ID = os.environ.get("CAPTURE_RUN_ID", "manual")
 
-# Mirrors daemon/internal/adapters/upstream/redact.go plus the console copy.
 _SENSITIVE_NAMES = {
     "authorization",
     "proxyauthorization",

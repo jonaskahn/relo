@@ -350,7 +350,6 @@ func TestDesktopAliasesResolveToTheirModels(t *testing.T) {
 func TestCollidingPublicNamesRefuseToLoad(t *testing.T) {
 	db := testkit.OpenTestDB(t)
 	upstream := testkit.MockUpstream(t, map[string]string{})
-	// `a-b` + `c` and `a` + `b-c` both slug to relo-a-b-c.
 	testkit.CustomProvider(t, db, testkit.Upstream{
 		ID: "a-b", Label: "A B", APIFormat: catalog.FormatOpenAIChat,
 		BaseURL: upstream.URL, Auth: catalog.AuthAPIKey,

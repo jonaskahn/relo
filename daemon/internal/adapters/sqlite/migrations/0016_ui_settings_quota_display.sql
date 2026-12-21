@@ -1,6 +1,3 @@
--- The interface language now lives in config.toml (ui.language), so the
--- table keeps only what the console stores in the database: how a quota
--- chart reads.
 DROP TABLE IF EXISTS ui_settings;
 
 CREATE TABLE ui_settings (

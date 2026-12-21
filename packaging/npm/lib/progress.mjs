@@ -1,23 +1,10 @@
-// Writes the install's progress where the user can watch it, styled as a
-// Game Boy screen: the DMG palette, a title screen that reveals itself, and
-// a menu of steps inside the same frame.
-//
-// npm runs a postinstall in the background by default, so everything the
-// installer prints on stdout is captured and shown only when the script
-// fails. The user's terminal is still there, so the progress goes straight
-// to /dev/tty and stays visible while the daemon binary downloads. Without a
-// terminal to write to -- windows, or a piped install -- the same lines go
-// to the console, where npm shows them under --foreground-scripts.
 import { openSync, writeSync } from 'node:fs';
 
-// The four shades of a Game Boy screen.
 const DARK = [15, 56, 15];
 const MID = [48, 98, 48];
 const LIGHT = [139, 172, 15];
 const BRIGHT = [155, 188, 15];
 
-// The screen is one rectangle: the card, the steps, and the closing border
-// all share this width, so every row ends on the same column.
 const INNER = 76;
 
 let handle = null;
@@ -39,7 +26,6 @@ function terminal() {
 	try {
 		handle = openSync('/dev/tty', 'a');
 	} catch {
-		// No controlling terminal: the console is the only place left.
 		handle = null;
 	}
 	return handle;
@@ -53,7 +39,6 @@ function emit(text) {
 		writeSync(fd, text);
 		return true;
 	} catch {
-		// The terminal went away mid-install; the console still works.
 		return false;
 	}
 }
@@ -369,7 +354,6 @@ export function progress(render, { force = false } = {}) {
 	renderer = render;
 	draw(render(frame), force);
 	if (ticker !== null || terminal() === null) return;
-	// Unreferenced: an animation must never be the reason an install hangs.
 	ticker = setInterval(() => {
 		if (renderer === null) return;
 		frame += 1;

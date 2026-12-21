@@ -64,7 +64,6 @@ func TestParseAndMatch(t *testing.T) {
 		t.Fatalf("expected 2 providers, got %d", len(idx.Providers))
 	}
 
-	// 1. Exact match
 	m, matchType, ok := idx.Match("openai", "gpt-4o")
 	if !ok || matchType != MatchExact || m.ID != "gpt-4o" {
 		t.Fatalf("expected exact match, got %v, %v, %v", ok, matchType, m)
@@ -73,31 +72,26 @@ func TestParseAndMatch(t *testing.T) {
 		t.Errorf("expected input price 2500000, got %v", m.Prices.Input)
 	}
 
-	// 2. Normalized match (with models/ prefix)
 	m, matchType, ok = idx.Match("openai", "models/gpt-4o")
 	if !ok || matchType != MatchNormalized {
 		t.Fatalf("expected normalized match, got %v, %v", ok, matchType)
 	}
 
-	// 3. Region prefix normalized match
 	m, matchType, ok = idx.Match("anthropic", "us.claude-3-5-sonnet-20241022")
 	if !ok || matchType != MatchNormalized {
 		t.Fatalf("expected normalized match for region prefix, got %v, %v", ok, matchType)
 	}
 
-	// 4. Vendor match (from another provider id)
 	m, matchType, ok = idx.Match("openrouter", "anthropic/claude-3-5-sonnet-20241022")
 	if !ok || matchType != MatchVendor {
 		t.Fatalf("expected vendor match, got %v, %v", ok, matchType)
 	}
 
-	// 5. Fallback vendor match
 	m, matchType, ok = idx.Match("custom-gateway", "gpt-4o")
 	if !ok || matchType != MatchVendor {
 		t.Fatalf("expected fallback vendor match, got %v, %v", ok, matchType)
 	}
 
-	// 6. No match
 	_, matchType, ok = idx.Match("openai", "non-existent-model")
 	if ok || matchType != MatchNone {
 		t.Fatalf("expected no match, got %v, %v", ok, matchType)
@@ -226,7 +220,6 @@ func TestDirectory(t *testing.T) {
 	tempDir := t.TempDir()
 	dir := NewDirectory(tempDir, server.URL, server.Client())
 
-	// Fetch online
 	idx, err := dir.Get(context.Background(), ModeOnlineFirst)
 	if err != nil {
 		t.Fatalf("Get() error: %v", err)
@@ -235,13 +228,11 @@ func TestDirectory(t *testing.T) {
 		t.Errorf("expected available and fresh, got %+v", idx.State)
 	}
 
-	// Check cache file created
 	cacheData, err := os.ReadFile(filepath.Join(tempDir, "modelsdev.json"))
 	if err != nil || len(cacheData) == 0 {
 		t.Fatalf("cache file not written: %v", err)
 	}
 
-	// Server down -> fallback to cache
 	server.Close()
 	dirOffline := NewDirectory(tempDir, "http://invalid.local/api.json", &http.Client{})
 	idxOffline, err := dirOffline.Get(context.Background(), ModeOnlineFirst)

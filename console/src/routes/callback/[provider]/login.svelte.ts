@@ -1,6 +1,3 @@
-// The login a callback page watches: the state it renders, and the poll that
-// moves it. The page renders whatever `state` says, so every transition the
-// operator sees is a change of this object rather than a step of the page's own.
 import type { CallbackStatus } from '$lib/types';
 
 /** Where a login can be. A final state is one the poll stops on. */

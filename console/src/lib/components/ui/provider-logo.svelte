@@ -14,17 +14,9 @@
 	const glyph: Record<string, string> = { xs: 'size-3.5', sm: 'size-6', md: 'size-6' };
 
 	const logo = $derived(providerLogoSrc(id));
-	// The small mark keeps both radii it shipped with. A round mark is a circle
-	// and does not also carry the square radii.
 	const radius = $derived(
 		round ? 'rounded-full' : size === 'xs' ? 'rounded-xl rounded-lg' : 'rounded-xl'
 	);
-	// A mark drawn with an <img> cannot inherit the page colour, because
-	// currentColor inside a separate document resolves against that document's
-	// own colour and not the console's. Masking the file with background-color
-	// is what lets one asset serve both themes: the silhouette takes the ink
-	// the tile already uses. A mark whose own inks are part of the drawing is
-	// the exception and stays an image.
 	const mask = $derived(logo && !providerLogoIsColored(id) ? `url(${logo})` : '');
 </script>
 

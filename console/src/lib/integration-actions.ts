@@ -1,8 +1,3 @@
-// The Integrations page drives one agent through the routes the daemon serves.
-// Two of the words differ: an operator "sets up" what the daemon calls enable,
-// and "removes" what it calls disable. The mapping lives here, on its own, so
-// a test can hold every action to a route the daemon actually mounts.
-
 import type { IntegrationView } from './types';
 
 /** Names one thing the page does to an agent, and the two reads the test side of the detail
@@ -24,8 +19,6 @@ export type IntegrationAction =
 	| 'bindings'
 	| 'token';
 
-// integrationEndpoints is the daemon route each page action calls. Every value
-// has to be a route the management API mounts under /integrations/{id}/.
 const integrationEndpoints: Record<IntegrationAction, string> = {
 	setup: 'enable',
 	remove: 'disable',

@@ -116,8 +116,6 @@ func TestUninstallData(t *testing.T) {
 		}
 	})
 
-	// The go test binary inherits the terminal of whoever ran it, so a test that
-	// wants the unattended path has to say so.
 	t.Run("a run with nobody to ask keeps the data", func(t *testing.T) {
 		notAnswering(t)
 		keepingTheProgram(t)

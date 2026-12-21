@@ -86,8 +86,6 @@
 		>
 			<Icon name="dots" size={15} />
 		</Popover.Trigger>
-		<!-- Portaled: the model list scrolls on its own, so a popover opened
-		     from a row near its end would be cut off inside it. -->
 		<Popover.Portal>
 			<PopoverPanel class="z-50 w-44 surface-pop p-2" align="start" sideOffset={6}>
 				<p class="mb-1 px-2 py-1 text-xs font-semibold">{label}</p>

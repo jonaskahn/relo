@@ -202,8 +202,6 @@ func (p *Proxy) send(r *http.Request, body []byte, route plan, to side) (*http.R
 			return nil, err
 		}
 		copyHeaders(outbound.Header, r.Header)
-		// The caller's credential belongs to the vendor, so Relo is asked under
-		// its own key instead.
 		outbound.Header.Del("Authorization")
 		outbound.Header.Del("X-Api-Key")
 		if p.opts.DataPlaneKey != nil {

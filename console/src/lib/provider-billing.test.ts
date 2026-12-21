@@ -19,8 +19,6 @@ describe('isPaidPlanConnection', () => {
 		expect(isPaidPlanConnection({ auth: 'oauth' })).toBe(true);
 	});
 
-	// A curated template is sold as a subscription even though its own kind is a
-	// plain key, so naming only its kind would call it pay-as-you-go.
 	it('counts a curated plan template as a plan', () => {
 		expect(isPaidPlanConnection({ template_id: 'open-design', kind: 'key' })).toBe(true);
 	});
@@ -32,8 +30,6 @@ describe('isPaidPlanConnection', () => {
 		expect(isPaidPlanConnection({ base_url: 'https://token-plan.example.test/v1' })).toBe(true);
 	});
 
-	// Alibaba's Coding Plan is sold under a different identifier family and a
-	// different host from its pay-as-you-go key, so both have to be read.
 	it('finds a coding plan by identifier and by base URL', () => {
 		expect(isPaidPlanConnection({ template_id: 'alibaba-coding-plan-cn' })).toBe(true);
 		expect(isPaidPlanConnection({ modelsdev_provider_id: 'zai-coding-plan' })).toBe(true);

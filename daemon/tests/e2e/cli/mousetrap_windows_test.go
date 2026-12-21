@@ -61,8 +61,6 @@ func startFakeExplorer(t *testing.T) syscall.Handle {
 		t.Fatalf("copy ping.exe: %v", err)
 	}
 	process := exec.Command(fake, "-n", "60", "127.0.0.1")
-	// Explorer has no console; a console here would redirect the child's
-	// output away from the pipe used to verify the version command.
 	process.SysProcAttr = &syscall.SysProcAttr{CreationFlags: windows.DETACHED_PROCESS}
 	if err := process.Start(); err != nil {
 		t.Fatalf("start the stand-in for explorer.exe: %v", err)

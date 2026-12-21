@@ -138,9 +138,6 @@ func TestCacheSuppliesTemplatesPricingAndSearch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Templates() error = %v, want a read to serve the cache without a download", err)
 	}
-	// A read never asks the network, so it cannot know the copy is stale: only
-	// a failed download marks it so, and only the scheduled one or the update
-	// button attempts a download.
 	if !state.Available || state.Origin != catalog.ModelsDevOriginCache {
 		t.Fatalf("state = %+v, want the cache answering", state)
 	}

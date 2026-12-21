@@ -104,9 +104,6 @@ func (c *Codec) encodePayload(req *inference.Request, oauth bool, opts wire.Code
 	}
 	override := nativeOverride{MaxTokens: request.MaxTokens}
 	if opts.ReasoningResolved {
-		// The relay's request already carries the attempt's resolved reasoning,
-		// so the native body is held to it: both controls are rewritten to the
-		// canonical decision, or removed when it decided on none.
 		override.EnforceThinking = true
 		override.Thinking = request.Thinking
 		override.OutputConfig = request.OutputConfig
@@ -141,9 +138,6 @@ func (c *Codec) authorize(request *http.Request, opts wire.CodecOpts, authOAuth,
 		return
 	}
 	if authOAuth {
-		// A sign-in that names its own header carries the grant there rather
-		// than in the bearer slot, which is where a vendor that issues a
-		// non-bearer token expects it.
 		if opts.KeyHeader != "" && opts.KeyHeader != "bearer" {
 			wire.ApplyCredential(request, opts)
 		} else {

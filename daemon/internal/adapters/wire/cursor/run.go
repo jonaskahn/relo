@@ -73,8 +73,6 @@ func (r *Runner) Run(ctx context.Context) ([]inference.Event, error) {
 		if r.Handoff != nil {
 			r.Handoff()
 		}
-		// A handoff is not a failure and does not depend on how the server
-		// ended the run, so its stream is not read again.
 		return turn.conversation.finish(runErr, nil)
 	}
 	return turn.conversation.finish(runErr, turn.conversation.refusal(streamRefusal(turn.reader, turn.response)))
@@ -168,9 +166,6 @@ func (t *turn) converse(ctx context.Context) error {
 	t.watchdog.Stop()
 	_ = t.writer.Close()
 	if t.conversation.externalHandoff {
-		// The handoff answer has to reach the server before the caller's
-		// cancel tears the request down, or the transport resets the stream
-		// and Cursor keeps waiting on an execution Relo already answered.
 		t.conversation.drain(t.reader, time.Second)
 	}
 	return runErr
@@ -255,7 +250,6 @@ func (r *Runner) heartbeat(write func([]byte) error) (stop func()) {
 			}
 		}
 	}()
-	// A ping blocked on a stalled stream ends when Run closes the writer.
 	return func() { close(done) }
 }
 
@@ -311,8 +305,6 @@ func (r *Runner) openStream(ctx context.Context, initial []byte) (*cursor.FrameR
 	if err == nil || ctx.Err() != nil || !errors.Is(err, io.ErrClosedPipe) {
 		return reader, writer, response, err
 	}
-	// A pooled connection can close under the non-rewindable pipe body before
-	// any response arrives; one fresh request is the only way to resend it.
 	return r.openStreamOnce(ctx, initial)
 }
 
@@ -326,9 +318,6 @@ func (r *Runner) openStreamOnce(ctx context.Context, initial []byte) (*cursor.Fr
 		response, err := r.Client.Do(request)
 		done <- streamOutcome{response: response, err: err}
 	}()
-	// The initial frame goes out while the server buffers its response
-	// headers: a handler that reads before writing would otherwise wait
-	// for a body the client only sends after those headers arrive.
 	if _, err := writer.Write(initial); err != nil {
 		_ = writer.Close()
 		return nil, nil, nil, err
@@ -351,8 +340,6 @@ func streamRequest(ctx context.Context, baseURL, token string) (*http.Request, *
 		_ = writer.Close()
 		return nil, nil, err
 	}
-	// A pipe body reports no length, which the transport would read as an
-	// empty body. Unknown length streams the turn until the pipe closes.
 	request.ContentLength = -1
 	headers := cursor.Headers(token, "", newRequestID())
 	headers["Content-Type"] = "application/connect+proto"
@@ -514,8 +501,6 @@ func (c *conversation) handleUpdate(message ServerMessage) error {
 	case updatePartialToolCall:
 		return c.handlePartialUpdate(message)
 	case updateToolDelta:
-		// Structured deltas cover native shell/edit calls only; declared
-		// MCP calls always arrive whole over the exec channel.
 		return nil
 	default:
 		return nil
@@ -884,8 +869,6 @@ func (c *conversation) finishHandoff() ([]inference.Event, error) {
 	if used {
 		c.publishUsage()
 	} else if output > 0 {
-		// A handoff ends the turn before Cursor reports the final counters, so
-		// the token estimate the stream carried is all the turn has.
 		c.publish(inference.Event{Kind: inference.EventUsage, Usage: &inference.UsageReport{OutputTokens: output}})
 	}
 	c.publish(inference.Event{Kind: inference.EventTerminal, Terminal: &inference.TerminalInfo{Reason: inference.EventReasonToolUse}})

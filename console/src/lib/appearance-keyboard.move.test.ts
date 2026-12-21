@@ -2,9 +2,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { moveRadio } from './appearance-keyboard';
 
-// moveRadio drives a delegated radio group: it reads the focused button out of
-// the group, applies the step, flushes, and moves focus. The group is stood in
-// for because what is under test is the selection and focus it commits.
 afterEach(() => {
 	vi.unstubAllGlobals();
 });
@@ -48,8 +45,6 @@ function makeGroup(count: number, focusIndex: number | null = 0): Group {
 	const root = { querySelectorAll: () => nodes } as unknown as HTMLElement;
 	vi.stubGlobal('document', {
 		get activeElement() {
-			// A focus outside the group is reported as an element the group does
-			// not hold, which is what indexOf answers -1 to.
 			return active < 0 ? { role: 'textbox' } : nodes[active];
 		}
 	});
@@ -107,8 +102,6 @@ describe('moveRadio', () => {
 	});
 
 	it('waits for the flush before focus moves', async () => {
-		// The group stays one tab stop only if the new selection is committed
-		// before focus lands on the button that carries it.
 		const order: string[] = [];
 		const group = makeGroup(2);
 
@@ -165,8 +158,6 @@ describe('moveRadio', () => {
 	});
 
 	it('leaves the group alone when a modifier is held', async () => {
-		// Alt and the platform keys belong to the browser and the OS, so a
-		// group must not swallow them.
 		for (const modifier of ['altKey', 'metaKey', 'ctrlKey'] as const) {
 			const group = makeGroup(3);
 			const select = vi.fn();
@@ -183,7 +174,6 @@ describe('moveRadio', () => {
 	});
 
 	it('does nothing when focus is outside the group', async () => {
-		// Focus somewhere else on the page: there is no index to step from.
 		const group = makeGroup(3, null);
 		const select = vi.fn();
 
@@ -198,8 +188,6 @@ describe('moveRadio', () => {
 	});
 
 	it('does nothing when the group has no choices to move through', async () => {
-		// A group whose values have not loaded yet, or a filter that removed
-		// every option: there is no step to take.
 		const group = makeGroup(3);
 		const select = vi.fn();
 
@@ -215,8 +203,6 @@ describe('moveRadio', () => {
 	});
 
 	it('steps by the values rather than by the buttons on screen', async () => {
-		// Fewer values than buttons, which a stale render can leave behind:
-		// the step follows the choices, so it never lands past the last one.
 		const group = makeGroup(3);
 		group.focus(2);
 		const select = vi.fn();

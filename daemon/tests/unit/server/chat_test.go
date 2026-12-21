@@ -208,8 +208,6 @@ func TestChatTesterReachesAStreamOnlyUpstream(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("save the stream-only model facts: %v", err)
 	}
-	// The account arrives with the rebuilt pools, because the pool is what
-	// makes a connection configured.
 	h.secrets[codexSecretRef] = "sk-codex"
 	h.server = h.newServerWithCredentials(h.cfg.Server.Port, defaultEntry(), codexCredential())
 

@@ -1,8 +1,3 @@
--- Capabilities a per-account model roster reported for one credential. These
--- facts are discovered, not operator overrides: account_model_facts keeps the
--- manual context completions an operator owns. NULL means the roster was
--- silent; an empty reasoning_efforts JSON array means it explicitly listed no
--- effort choices.
 CREATE TABLE account_model_capabilities (
     credential_id        TEXT NOT NULL,
     provider_id          TEXT NOT NULL,

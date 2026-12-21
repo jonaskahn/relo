@@ -15,12 +15,6 @@ type PlatformTray interface {
 	Destroy()
 }
 
-// Run blocks the current goroutine, running the platform message loop.
-// On Windows this pumps Win32 messages (GetMessage/DispatchMessage).
-// On macOS this runs the NSApplication run loop.
-// On Linux this runs the D-Bus event loop.
-// Call this from the main goroutine after Show().
-
 // MenuItemUpdater dispatches dynamic menu item updates to the native platform.
 // Implemented by platform tray types that support in-place menu item updates.
 type MenuItemUpdater interface {

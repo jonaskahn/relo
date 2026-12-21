@@ -92,8 +92,6 @@ func TestModelIndexLearnsWhatAnAccountServed(t *testing.T) {
 	if index.CanServe("free", []string{"gpt-5.5-preview"}) {
 		t.Fatal("CanServe() = true after a refusal, want false")
 	}
-	// An empty name is not a model, and remembering one would only make the
-	// index grow.
 	index.LearnUnavailable("free", "")
 	index.LearnUnavailable("", "gpt-5-pro")
 	index.Forget("free")

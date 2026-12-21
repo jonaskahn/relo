@@ -13,10 +13,6 @@
 	} from '$lib/format';
 	import type { UsageLogRow } from '$lib/types';
 
-	// RequestRow is one request inside the log panel. Wide screens read it as a
-	// hairline row; a phone reads the same fields as a card. Status pairs its
-	// icon with the code, never colour alone.
-
 	interface Props {
 		row: UsageLogRow;
 		maxTokens?: number;

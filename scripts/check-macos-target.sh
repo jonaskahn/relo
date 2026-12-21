@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Fails when the built app claims a newer macOS than the floor, or is not
-# validly signed. Every Mach-O in the bundle may require the floor or older,
-# never newer, and Info.plist must state the floor itself.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -17,7 +14,6 @@ fi
 
 for bin in "$app/Contents/MacOS/Relo" "$app/Contents/MacOS/ReloLauncher" \
   "$app/Contents/Frameworks/Sparkle.framework/Versions/B/Sparkle"; do
-  # One minos line per architecture slice.
   for minos in $(vtool -show-build "$bin" | awk '$1 == "minos" { print $2 }'); do
     newest="$(printf '%s\n%s\n' "$minos" "$floor" | sort -V | tail -n 1)"
     if [ "$newest" != "$floor" ]; then

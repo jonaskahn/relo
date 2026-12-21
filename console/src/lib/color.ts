@@ -1,6 +1,3 @@
-// The colour maths behind the radar and the accent it writes: coordinates for
-// picking, a hex for saving, and the ink that stays legible on the result.
-
 /** A colour the radar writes, as the daemon stores it: #rrggbb. */
 export type HexColour = `#${string}`;
 

@@ -181,8 +181,6 @@ func TestRestartCodexDaemonReportsAMissingLauncher(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("a Windows Signal(0) cannot prove a pid is alive")
 	}
-	// A home and shell this machine keeps nothing in, so the resolver cannot
-	// reach the real launcher the operator has installed.
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("SHELL", "/bin/false")

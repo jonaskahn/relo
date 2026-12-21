@@ -1,7 +1,3 @@
-// What the catalog pages show and in what order: the providers Relo can route
-// to, the models they serve, and the groups an operator defined. The pages
-// render the result; nothing here touches the DOM.
-
 import type { Group, GroupMember, Model, Provider } from './types';
 
 /** Names every ordering an operator may choose for a group. */

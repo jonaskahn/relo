@@ -5,9 +5,6 @@ import { locale } from 'svelte-i18n';
 
 import { initI18n, setLanguage } from './index';
 
-// These cover the two entry points the console starts and switches language
-// through. Both write the document language, which screen readers and the
-// browser's own text handling read, so the document element is stood in for.
 afterEach(() => {
 	vi.unstubAllGlobals();
 	locale.set('en');
@@ -62,8 +59,6 @@ describe('initI18n', () => {
 		stubDocument();
 		await initI18n('en');
 
-		// A message the console draws on every page, read through the store the
-		// components bind to.
 		const { t } = await import('svelte-i18n');
 		expect(get(t)('ui.common.requestFailed', { values: { status: 500 } })).toContain('500');
 	});

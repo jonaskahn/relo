@@ -85,8 +85,6 @@ func TestRoutes(t *testing.T) {
 	harness := newHarness(t)
 
 	t.Run("each protocol decodes only its own shape", func(t *testing.T) {
-		// An empty body is refused by the codec of the surface that answers
-		// it, which is what proves the shape is mounted on that port at all.
 		for _, probe := range []struct{ protocol, path string }{
 			{inference.ProtocolOpenAI, "/v1/responses"},
 			{inference.ProtocolAnthropic, "/v1/messages"},
@@ -112,8 +110,6 @@ func TestRoutes(t *testing.T) {
 	})
 
 	t.Run("the management listener names the port each surface moved to", func(t *testing.T) {
-		// The refusal names the configured port, so this server is built with
-		// the standard addresses and never started.
 		standardCfg := config.DefaultConfig()
 		standardCfg.Admin.Login = true
 		harness.server = harness.newServerWithConfig(&standardCfg, defaultEntry())

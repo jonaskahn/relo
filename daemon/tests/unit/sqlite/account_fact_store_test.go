@@ -63,8 +63,6 @@ func TestAccountFactStore(t *testing.T) {
 		if len(stored) != 3 {
 			t.Fatalf("ListProvider() = %+v, want both accounts of the connection", stored)
 		}
-		// Listing by connection is how a shared model publishes the smallest
-		// window any of its accounts asked for, so every account is named.
 		credentials := map[string]bool{}
 		for _, fact := range stored {
 			credentials[fact.CredentialID] = true
@@ -118,16 +116,12 @@ func TestAccountFactStore(t *testing.T) {
 		if err != nil || len(stored) != 0 {
 			t.Fatalf("List() = %+v, %v, want nothing left for the account", stored, err)
 		}
-		// Another account's overrides are untouched, which is what keeps one
-		// account's window from silently becoming another's.
 		if kept, err := store.List(ctx, "cred-1"); err != nil || len(kept) != 2 {
 			t.Fatalf("List(cred-1) = %+v, %v, want the other account untouched", kept, err)
 		}
 	})
 
 	t.Run("clearing a window removes the override rather than storing nothing", func(t *testing.T) {
-		// A nil window is not a statement of "no override"; it is the way the
-		// account feature says the operator took the override back.
 		if err := store.Save(ctx, account.ContextFact{
 			CredentialID: "cred-1", ProviderID: "openai", ModelID: "gpt-5-mini",
 			UpdatedAtMs: 1_700_000_200_000,

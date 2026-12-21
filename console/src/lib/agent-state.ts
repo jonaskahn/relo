@@ -1,9 +1,3 @@
-// What one agent card and one detail modal say about an agent. These are the
-// readings every surface on the page shares: the tone behind a status pill, the
-// copy key behind a warning, and the order the two sections hold. Keeping them
-// pure means the card, the modal and the tests read one implementation of "what
-// is true here", and none of them re-decides it from a raw field.
-
 import { CLIENT_OPTIONS } from './client-setup';
 import { needsRepair, refusalCode, type SetupRefusal } from './integration-actions';
 import type { AgentReason, IntegrationView } from './types';
@@ -35,8 +29,6 @@ export function stateCode(agent: IntegrationView): StateCode {
 				return 'cannotEdit';
 		}
 	}
-	// A client still holding the catalog it started with is the one warning that
-	// outranks a healthy wiring: the files match, the models do not.
 	if (agent.enabled && agent.restart_needed) return 'needsRestart';
 	switch (agent.state) {
 		case 'on':
@@ -70,8 +62,6 @@ export function refusalOf(agent: IntegrationView): SetupRefusal {
 	return agent.enabled ? '' : refusalCode(agent.preview);
 }
 
-// REASON_CODES names every reason the daemon reports, so the console reads one
-// list rather than a branch per code it happens to remember.
 export const REASON_CODES = [
 	'models_changed',
 	'file_changed',
@@ -96,8 +86,6 @@ export function stateKey(agent: IntegrationView): string {
 	return 'ui.pages.integrationsPage.state.' + stateCode(agent);
 }
 
-// REFUSAL_DETAILS is the sentence behind each refusal code, keyed by the code the
-// daemon reports.
 const REFUSAL_DETAILS: Record<string, string> = {
 	not_installed: 'notInstalledDetail',
 	relative_path: 'relativePath',
@@ -181,8 +169,6 @@ export function reasonLines(agent: IntegrationView): ReasonLine[] {
 	return (agent.reasons ?? []).flatMap((reason) => reasonLinesFor(reason.code, reason));
 }
 
-// TESTED_IDS names the clients Relo has verified wiring for. The pill marks that
-// coverage, not whether this machine has set the client up.
 const TESTED_IDS = new Set([
 	'opencode',
 	'claude-code',

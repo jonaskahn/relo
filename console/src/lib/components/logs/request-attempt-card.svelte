@@ -5,10 +5,6 @@
 	import { formatDuration } from '$lib/format';
 	import type { UsageAttemptRow, UsageCapture } from '$lib/types';
 
-	// RequestAttemptCard is one try at one account: what Relo sent it, what it
-	// answered, and how the try ended. Either half of the exchange may be
-	// missing, which the card says rather than drawing nothing.
-
 	interface Props {
 		requestId: number;
 		attempt: UsageAttemptRow;

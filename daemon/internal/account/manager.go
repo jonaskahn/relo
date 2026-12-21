@@ -429,9 +429,6 @@ func (m *Manager) changeStatus(ctx context.Context, providerID, id, status strin
 		return err
 	}
 	pooled := m.GetPool(providerID)
-	// The status is kept as it was asked for: an account that needs a new
-	// sign-in is not the same thing as one an operator paused, and a console
-	// reads the difference.
 	return pooled.SetStatus(id, status)
 }
 

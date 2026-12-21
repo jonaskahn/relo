@@ -56,9 +56,6 @@ func TestAFailedCertificateInstallLeavesTheStepsToDoItByHand(t *testing.T) {
 				view.Manual.CertPath == "" || view.Manual.SHA256 == "" || view.Manual.DocsURL == "" {
 				t.Fatalf("manual = %+v, want the steps for the user's own store", view.Manual)
 			}
-			// The read after a refusal is side-effect free and keeps the steps:
-			// the picker reports itself off, but the operator is not left without
-			// a way to finish the job.
 			after := picker.View(context.Background())
 			if after.Reason != appintegration.PickerOff || after.Manual == nil ||
 				after.Manual.Install != view.Manual.Install {
@@ -102,7 +99,6 @@ func TestInstallingTheCertificateByHandIsWhatTheRetryNeeds(t *testing.T) {
 		t.Fatalf("error = %v, want the unavailable install refused", err)
 	}
 	t.Cleanup(func() { _, _ = picker.Disable(context.Background()) })
-	// The operator ran the instructions; the OS now holds the trust.
 	rig.trust.userTrustErr = nil
 	rig.trust.state = ostrust.Trusted
 	view, err := picker.Enable(context.Background())
@@ -112,7 +108,6 @@ func TestInstallingTheCertificateByHandIsWhatTheRetryNeeds(t *testing.T) {
 	if !view.Enabled || !view.Armed || view.Reason != appintegration.PickerRestartRequired {
 		t.Fatalf("view = %+v, want the picker on with a restart asked for", view)
 	}
-	// The failed attempt asked once and got nowhere; the retry must not ask at all.
 	if rig.trust.asked("trust") != 1 {
 		t.Fatalf("trust asked %d times, want the failed attempt's one ask", rig.trust.asked("trust"))
 	}

@@ -50,8 +50,6 @@ func SplitFrames(buffered []byte) (payloads [][]byte, end []byte, rest []byte, e
 		case flags&0x01 != 0:
 			return nil, nil, buffered, ErrFrameCompress
 		case flags&frameEnd != 0:
-			// A clean end sends an empty payload, which must stay non-nil:
-			// it is how the reader tells an end frame from no end frame.
 			return payloads, append([]byte{}, payload...), rest, nil
 		case flags != frameData:
 			return nil, nil, buffered, ErrFrameTruncated

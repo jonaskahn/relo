@@ -176,10 +176,6 @@ func (c tokenClient) decode(request *http.Request) (tokenResponse, error) {
 	if parseErr != nil {
 		return tokenResponse{}, parseErr
 	}
-	// A refusal arrives on a 2xx status from providers that answer the token
-	// endpoint with GitHub's shape, where the error member is the whole
-	// answer. Reading it as a token response would hand a poll an answer it
-	// cannot use, so the error member decides first.
 	if response.Error.Code != "" {
 		return response, responseError{
 			Status:      status,

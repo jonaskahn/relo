@@ -1,8 +1,5 @@
 import { parseContextInput } from './context-window';
 
-// The clone dialog's rules, kept pure so the dialog and the tests read one
-// implementation.
-
 /** Names a clone the way an operator would: <id>-copy, then -copy-2, and so on until the id is
  *  free. */
 export function suggestedCloneId(baseId: string, taken: Iterable<string>): string {

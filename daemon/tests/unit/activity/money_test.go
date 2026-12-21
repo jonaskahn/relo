@@ -20,8 +20,6 @@ func TestFormatMicros(t *testing.T) {
 		{999_999, "$0.999999"},
 		{1_000_000, "$1.000000"},
 		{4_250_000, "$4.250000"},
-		// A negative spend is a credit, and it reads with its own sign rather
-		// than as an amount the wrong way round.
 		{-1, "-$0.000001"},
 		{-2_000_000, "-$2.000000"},
 	} {

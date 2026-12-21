@@ -2,12 +2,6 @@
 
 package desktop
 
-// The tray is a menu bar presence alone, so the process takes AppKit's
-// accessory activation policy: the regular policy would put a Dock icon on
-// screen with no window behind it. The systray fork registers the selector
-// but never calls it, which is why this goes through the Objective-C runtime
-// directly.
-
 import (
 	"log/slog"
 	"runtime"

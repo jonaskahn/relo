@@ -50,8 +50,6 @@ func (c *Codec) EncodeRequest(req *inference.Request, opts wire.CodecOpts) (*htt
 		return nil, wire.ErrMissingCredential
 	}
 	payload := newPayload(req, opts)
-	// The ChatGPT Codex backend has no max-output ceiling parameter, so the
-	// choice is left out rather than sent and refused.
 	if opts.RefusesMaxOutputTokens {
 		payload.MaxOutputTokens = 0
 	}

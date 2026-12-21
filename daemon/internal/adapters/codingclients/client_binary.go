@@ -68,9 +68,6 @@ func binaryFromShell(ctx context.Context, name string) string {
 	defer cancel()
 	command := exec.CommandContext(shellCtx, shell, "-lic", "command -v "+name)
 	command.Env = append(os.Environ(), "HOME="+os.Getenv("HOME"))
-	// A login shell inherits no binary directory from this daemon beyond
-	// what its rc files set up: the command answers with an absolute path,
-	// and LookPath was already consulted for what the daemon PATH holds.
 	output, err := command.Output()
 	if err != nil {
 		return ""

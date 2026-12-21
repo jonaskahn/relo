@@ -72,10 +72,6 @@
 
 	const strategies = ['least-loaded', 'manual-order', 'round-robin', 'random'] as const;
 
-	// The form holds a draft of the connection, seeded from the connection
-	// itself. A re-fetch hands the pane a new row, and the key the pane mounts
-	// this tab under throws that draft away with it — which is what tells the
-	// form a re-fetch landed and what was being typed should be discarded.
 	let draft = $state(untrack(() => connectionDraft(provider)));
 	let globalSettings = $state<Settings | null>(null);
 	let saving = $state(false);

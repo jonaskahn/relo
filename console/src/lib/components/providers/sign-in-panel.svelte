@@ -17,61 +17,37 @@
 		oncancel?: () => void;
 	}
 
-	let {
-		methods,
-		label: initialLabel = '',
-		// lockLabel keeps the name this panel was opened with. A sign-in for an
-		// account that already exists is not a place to rename it.
-		lockLabel = false,
-		ondone,
-		oncancel
-	}: Props = $props();
+	let { methods, label: initialLabel = '', lockLabel = false, ondone, oncancel }: Props = $props();
 
-	// The form opens from the methods and the label it was given, and holds
-	// the operator's own edits from then on.
 	let flow = $state(untrack(() => methods[0]?.flow ?? ''));
 	let accountLabel = $state(untrack(() => initialLabel));
 	let operation = $state<OAuthOperation | null>(null);
 	let working = $state(false);
 	let failed = $state('');
 	let copied = $state(false);
-	// portBusy is the sign-in port another process holds. A provider that
-	// pinned its redirect address has no port to fall back to, so the panel
-	// offers the choice to end that process before a sign-in starts.
 	let portBusy = $state<OAuthPortStatus | null>(null);
 	let confirmKill = $state(false);
 	let killing = $state(false);
-	// blocked says whether the browser refused to open the sign-in window. A
-	// refused popup leaves the operator here, so the panel says so rather than
-	// waiting on a login they have not started.
 	let blocked = $state(false);
 
 	const running = $derived(operation?.state === 'running');
-	// The conflict text names the process the operator would end, read from
-	// the daemon rather than guessed in the browser.
 	const portConflictText = $derived(
 		$t('ui.pages.providersPage.add.signInPortBusy', {
 			values: { process: portBusy?.process ?? String(portBusy?.pid ?? '') }
 		})
 	);
 
-	// A fixed port another process holds clears on its own when that process
-	// exits, so the panel asks again while the conflict is showing.
 	$effect(() => {
 		if (!portBusy) return;
 		const timer = setInterval(() => void checkPort(), 2000);
 		return () => clearInterval(timer);
 	});
 
-	// The panel opens on the flow it was given, so the port is asked then,
-	// and again when the operator picks another way in.
 	$effect(() => {
 		if (running) return;
 		void checkPort();
 	});
 
-	// The login finishes in a browser or on another device, so the panel
-	// follows the operation rather than waiting on one request.
 	$effect(() => {
 		if (!running) return;
 		const timer = setInterval(() => void poll(), 2000);
@@ -135,8 +111,6 @@
 			);
 			portBusy = status.busy ? status : null;
 		} catch {
-			// A probe that fails is not a conflict; the sign-in reports its own
-			// port error when it runs, so this stays silent.
 			portBusy = null;
 		}
 	}
@@ -230,9 +204,6 @@
 						<Icon name="external-link" size={14} />
 						{$t('ui.pages.providersPage.add.openLink')}
 					</Button>
-					<!-- The address stays on screen: it is the way through when the
-					     browser refuses to open the window, and the way to reach the
-					     sign-in on a device the popup cannot reach. -->
 					<a
 						class="min-w-0 break-all font-mono text-xs underline"
 						href={operation.url}

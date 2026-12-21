@@ -140,8 +140,6 @@ func TestFailedStartedStreamReportsAFailureToClose(t *testing.T) {
 	}
 	exchange := cursorExchange(codec, true)
 	exchange.Final = true
-	// The partial answer takes two writes and arrives; the failure frame that
-	// follows is the one the client refuses.
 	client := &flakyClient{budget: 2}
 	result, err := newExecutor(t).Execute(context.Background(), exchange, client)
 	if !errors.Is(err, upstream.ErrRelayFailed) {

@@ -28,13 +28,9 @@
 		confirmLabel,
 		tone = 'default',
 		busy = false,
-		// error is a refused action: it stays in the dialog with its reason rather
-		// than becoming a toast behind a scrim.
 		error = '',
 		icon = 'alert-triangle',
 		onconfirm,
-		// onClose runs when the operator dismisses the confirmation, so the page
-		// stops reading a question that is no longer asked.
 		onClose = () => {}
 	}: Props = $props();
 </script>

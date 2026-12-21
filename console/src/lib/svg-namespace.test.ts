@@ -2,10 +2,6 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// Svelte reads the namespace of a snippet from the element the snippet starts
-// with. Four tags live in HTML as well as in a drawing, and a snippet that
-// starts with one of them is drawn as HTML: the shapes and the text of a map
-// never appear, and nothing in the server-rendered markup says so.
 const SHARED_TAGS = ['a', 'script', 'style', 'title'];
 
 function files(dir: string): string[] {

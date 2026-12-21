@@ -17,9 +17,6 @@
 
 	const sections = NAV_SECTIONS;
 
-	// The rail is docked beside the page; the drawer is the overlay the top bar
-	// opens. Only the drawer is modal, moves focus, and closes on Escape.
-	// Compact is the icon column. The overlay always opens at full width.
 	const pinned = $derived(navDrawer.pinned);
 	const overlay = $derived(navDrawer.overlay);
 	const compact = $derived(navDrawer.compact);
@@ -30,20 +27,11 @@
 
 	const isActive = (href: string): boolean => isNavLinkActive(href, page.url.pathname);
 
-	// The drawer is a touch surface: it follows the finger while a swipe
-	// drags it left and closes past a third of its width, the way the sheets
-	// on the same screen dismiss.
 	let dragX = $state(0);
 	let dragging = $state(false);
-	// releaseX is where the finger left the drawer on a drag-dismiss, so the
-	// outro continues from there instead of snapping back to fully open. It is
-	// cleared on every open, so a button or Escape close always leaves from 0.
 	let releaseX = $state(0);
 	let panel = $state<HTMLElement | null>(null);
 
-	// The drawer is a transient surface, so a navigation that did not come from a
-	// link inside it — a redirect, a command-palette jump — must not leave it
-	// hanging open over the new page. A docked rail stays where it is.
 	afterNavigate(() => {
 		navDrawer.close();
 		void agentAttention.refresh();
@@ -62,10 +50,6 @@
 		};
 	});
 
-	// Opening moves focus into the drawer so a keyboard lands on the menu
-	// rather than behind the scrim; closing hands it back to the button that
-	// opened it. The first run is left alone: on load the drawer was never
-	// open, and pulling focus would take it from the page for no reason.
 	let wasOpen = false;
 	$effect(() => {
 		if (overlay) {
@@ -123,9 +107,6 @@
 	></button>
 {/if}
 
-<!-- The overlay is a dialog, not a landmark: it is transient and modal, so
-	     the panel carries the role. A docked rail is neither, and the nav inside
-	     it stays the landmark that names the console. -->
 {#snippet panelBody()}
 	<div
 		class={cn(
@@ -271,7 +252,6 @@
 				window.open('https://ko-fi.com/jonaskahn/goal?g=5', '_blank', 'noopener,noreferrer')}
 		/>
 		{#if !compact}
-			<!-- Spacer keeps Manage daemon at the far end. -->
 			<div class="flex-1" aria-hidden="true"></div>
 		{/if}
 		<IconAction
@@ -298,9 +278,6 @@
 		{@render panelBody()}
 	</div>
 {:else if overlay}
-	<!-- The drawer owns its entrance: a Svelte slide owns the transform, so
-		     no CSS transition class may share it. The rail above keeps its CSS
-		     width morph and never animates on mount. -->
 	<div
 		bind:this={panel}
 		id="nav-drawer"

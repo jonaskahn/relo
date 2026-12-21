@@ -250,9 +250,6 @@ func TestExecuteFailures(t *testing.T) {
 	})
 
 	t.Run("a malformed upstream frame is reported to the client", func(t *testing.T) {
-		// The codec every family offers can reject a frame it cannot read. The
-		// relay reports that failure in the stream, so the client sees a stated
-		// error instead of a stream that simply stopped.
 		origin := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			w.Header().Set("Content-Type", "text/event-stream")
 			_, _ = w.Write([]byte("data: {not json\n\n"))
@@ -489,8 +486,6 @@ func TestExecuteClientAbortIsNotAnUpstreamFault(t *testing.T) {
 		if result.Retryable || result.ClassSwitch {
 			t.Fatalf("result = %+v, want no retry and no switch", result)
 		}
-		// The partial frame went out before the hangup, so the answer is
-		// marked written even though its caller is gone.
 		if !result.Wrote {
 			t.Fatalf("result = %+v, want the partial answer marked written", result)
 		}
@@ -589,9 +584,7 @@ func completeExchange(baseURL string) upstream.Exchange {
 		Surface:         inference.SurfaceChatCompletions,
 		RequestID:       "req-test",
 		CredentialLabel: "default",
-		// The failure has to reach the client, which only happens once no
-		// further attempt follows.
-		Final: true,
+		Final:           true,
 	}
 }
 
@@ -625,8 +618,6 @@ func TestExecuteKeepsReadingWhileTheProviderSends(t *testing.T) {
 
 	recorder := httptest.NewRecorder()
 	exchange := streamExchange(origin.URL)
-	// The answer takes about 120ms, twice the call wait, while no single gap
-	// comes close to it.
 	exchange.CallWait = 60 * time.Millisecond
 	result, err := newExecutor(t).Execute(context.Background(), exchange, recorder)
 	if err != nil {
@@ -781,8 +772,6 @@ func TestExecuteSwitchesAnUnlistedStatusOnTheConnectionsTerms(t *testing.T) {
 			t.Cleanup(origin.Close)
 
 			exchange := completeExchange(origin.URL)
-			// Nothing follows this attempt, so the relay keeps its choice of
-			// what the client sees.
 			exchange.Final = false
 			exchange.Policy = tc.policy
 			recorder := httptest.NewRecorder()

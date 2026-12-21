@@ -32,23 +32,11 @@
 	import type { TransitionConfig } from 'svelte/transition';
 	import type { UsageLogRow } from '$lib/types';
 
-	// The page answers as three sections: the request log agents write to,
-	// the daemon's own log, and the boot transcripts. The address names the
-	// section, so a section link survives a reload. Each section loads its
-	// own rows; the page holds the toolbar row they share and the detail the
-	// request log opens.
 	let section = $state<LogSection>('agent');
-	// sectionOrder fixes the strip order the pane swap travels along, and
-	// sectionDir names the direction of the current swap for the transition.
 	const sectionOrder: LogSection[] = ['agent', 'daemon', 'startup'];
 	let sectionDir = $state<1 | -1>(1);
-	// sectionSwapped turns the pane travel on after the first swap, so a
-	// fresh visit paints still and only a section change slides.
 	let sectionSwapped = $state(false);
 
-	// The toolbar stays mounted above the panes: the section switch, the
-	// open section's controls, and the live or refresh control. The daemon's
-	// filters live here while its fields render in the pane.
 	let agentLive = $state(true);
 	let daemonFiltersOpen = $state(false);
 	let daemonLive = $state(true);
@@ -57,8 +45,6 @@
 	let startupLoading = $state(true);
 	let startupRef = $state<{ refresh: () => void } | null>(null);
 
-	// The request log narrows by status from the toolbar. Provider, origin
-	// and key stay unset: the search box covers them over the loaded rows.
 	let agentStatus = $state<'any' | 'ok' | 'error'>('any');
 	let agentQuery = $state('');
 	const daemonActiveFilters = $derived(
@@ -71,8 +57,6 @@
 	let openedDeepLink = false;
 	let deepLinkAttempted = false;
 
-	// The agent section reads its first page after mount, so the page waits one
-	// tick for the rows it reports and then opens the deep-linked request.
 	$effect(() => {
 		const rows = agentRows;
 		if (rows.length === 0) return;
@@ -100,8 +84,6 @@
 		return tabPaneOut(node, { direction: sectionDir, reducedMotion: prefersReducedMotion() });
 	}
 
-	// The section switch names the view the operator is looking at, with the
-	// same marks the usage tabs use for their panes.
 	const sectionOptions: { value: LogSection; label: string; icon: IconName }[] = $derived([
 		{
 			value: 'agent',
@@ -127,7 +109,6 @@
 
 	onMount(() => {
 		section = parseLogSection(page.url.searchParams.get('section'));
-		// A deep link names a request, which lives on the agent section.
 		if (deepLink) section = 'agent';
 		daemonFiltersOpen = readPanelOpen(browserStorage(), FILTER_PANEL_KEYS.logsDaemon);
 	});

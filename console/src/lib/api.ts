@@ -3,9 +3,6 @@ import { locale, t } from 'svelte-i18n';
 
 const base = '/api/v1';
 
-// A request that never answers would hold one of the six browser connections
-// the console shares with its live streams, so every request that does not
-// bring its own signal gives up on its own.
 const requestTimeoutMs = 15_000;
 
 const writeMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -18,8 +15,6 @@ export function mutationAffectsAgentCatalog(path: string, method: string): boole
 	if (!writeMethods.has(method.toUpperCase())) return false;
 	return (
 		path === '/catalog/refresh' ||
-		// A new model directory or proxy changes what agents see at the next
-		// refresh, so the shell re-reads the catalog warning.
 		path === '/settings/providers' ||
 		path.startsWith('/routes/') ||
 		path.startsWith('/models/') ||
@@ -102,8 +97,6 @@ export async function api(path: string, init: RequestInit = {}): Promise<unknown
 	});
 	if (response.status === 204) {
 		notifyAgentCatalogChanged(path, method);
-		// A write the daemon acknowledges answers with nothing, which is what a
-		// caller awaiting a void result asked for.
 		return undefined;
 	}
 	const payload = await response.json().catch(() => null);

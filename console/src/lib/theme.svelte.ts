@@ -1,7 +1,3 @@
-// The console's settable state: theme, accent, card layout, and the menu's
-// full/compact mode. Layout persists in localStorage; appearance comes
-// from the shared daemon config and is injected into the shell before paint.
-
 import { isHexColour, onAccent, type HexColour } from './color';
 
 /** The accents the appearance picker offers, in the order it lists them. */
@@ -126,15 +122,10 @@ export function loadSettings(): ConsoleSettings {
 	const defaults = structuredClone(DEFAULT_SETTINGS);
 	if (typeof window !== 'undefined' && window.__reloAppearance) {
 		const injected = window.__reloAppearance.theme;
-		// The daemon's own pre-paint script reads a theme it does not know as
-		// light, so the console follows it rather than the OS: the two must not
-		// paint the same page differently.
 		defaults.theme = isThemeChoice(injected) ? injected : 'light';
 		const accent = storedAccent(window.__reloAppearance.accent);
 		if (accent) {
 			defaults.accent = accent;
-			// The daemon only answers with a colour when it is the one the radar picked,
-			// so it is also what the 20th slot should show.
 			if (isHexColour(accent)) defaults.customAccent = accent;
 		}
 	}
@@ -153,9 +144,7 @@ export function loadSettings(): ConsoleSettings {
 		if ('theme' in stored || 'accent' in stored) {
 			try {
 				localStorage.setItem(STORAGE_KEY, JSON.stringify(storedLayout(stored)));
-			} catch {
-				// A blocked storage write does not prevent reading the layout.
-			}
+			} catch {}
 		}
 		return mergeSettings(defaults, stored);
 	} catch {
@@ -193,9 +182,6 @@ function mergeSettings(base: ConsoleSettings, patch: object): ConsoleSettings {
 		}
 	}
 	if ('sidebar' in patch) {
-		// mode is read on its own: a stored blob from before full and compact
-		// existed carries the old beside/over choice, or a visible flag, and
-		// neither of those is a shape the console applies any more.
 		const sidebar: unknown = patch.sidebar;
 		if (typeof sidebar === 'object' && sidebar !== null) {
 			const mode = 'mode' in sidebar && typeof sidebar.mode === 'string' ? sidebar.mode : undefined;
@@ -238,8 +224,6 @@ export function applyTheme(theme: ThemeChoice): void {
 		root.dataset.theme = dark ? 'dark' : 'light';
 	};
 
-	// The shell has already painted its saved theme. Mark the first sync as
-	// ready without animating it, even if the shell and client briefly differ.
 	if (!('themeReady' in root.dataset)) {
 		apply();
 		root.dataset.themeReady = '';

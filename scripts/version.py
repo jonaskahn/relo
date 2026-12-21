@@ -19,9 +19,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Each declaration is the file, a regex that finds the declaration, and the
-# style used to rewrite it. A file that is absent is skipped, so a tree
-# without the npm package still checks everything else.
 DECLARATIONS = [
     ("Makefile", r"^VERSION \?= (.+)$", "makefile"),
     ("daemon/internal/cli/root.go", r'^\tversion = "(.+)"$', "go"),
@@ -101,8 +98,6 @@ def next_version(version, kind):
     if kind == "patch":
         return f"{major}.{minor}.{patch + 1}"
     if kind == "pre":
-        # Open the next patch as a prerelease, or advance one already open:
-        # 1.2.3 to 1.2.4-rc.1, then 1.2.4-rc.1 to 1.2.4-rc.2.
         base = f"{major}.{minor}.{patch}" if prerelease else f"{major}.{minor}.{patch + 1}"
         number = re.search(r"(\d+)$", prerelease or "")
         return f"{base}-rc.{int(number.group(1)) + 1 if number else 1}"

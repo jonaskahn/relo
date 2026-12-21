@@ -63,12 +63,6 @@
 </Button>
 
 <style>
-	/* The equalizer pumps while the tail listens: four rounded bars scale from
-	   their centres on a staggered loop, which reads as a music wave rather
-	   than a beat. The loop starts and ends on the same pose, so it restarts
-	   with no visible seam. Transform only, never layout; the global
-	   reduced-motion rule stills it, with the local guard below as the
-	   backstop. */
 	.live-eq {
 		display: inline-flex;
 		flex-shrink: 0;

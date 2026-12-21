@@ -81,7 +81,6 @@ test('the relo image also matches the platform-named release binaries', () => {
 });
 
 test('a truncated command name falls back to the command line', () => {
-	// Linux truncates comm to fifteen characters.
 	assert.equal(isReloProcess({ comm: 'relo-linux-arm6', args: '/opt/relo/relo-linux-arm64 daemon run' }), true);
 	assert.equal(isReloProcess({ comm: 'python3', args: '/usr/bin/python3 /opt/relo/relo-linux-amd64' }), false);
 	assert.equal(isReloProcess({ comm: 'relo-linux-amd6', args: '' }), false);

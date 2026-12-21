@@ -74,7 +74,6 @@ func TestTokenSource(t *testing.T) {
 		t.Fatalf("unexpected token: %s", token)
 	}
 
-	// Verify cached
 	tokenCached, err := ts.Token(context.Background())
 	if err != nil {
 		t.Fatalf("Token() cached failed: %v", err)

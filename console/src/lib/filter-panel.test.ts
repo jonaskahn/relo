@@ -10,7 +10,6 @@ function memoryStorage(seed: Record<string, string> = {}): StorageLike {
 	};
 }
 
-// deniedStorage is a browser that refuses every read and write.
 const deniedStorage: StorageLike = {
 	getItem() {
 		throw new Error('denied');

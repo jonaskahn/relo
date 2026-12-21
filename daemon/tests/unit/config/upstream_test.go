@@ -140,15 +140,12 @@ func TestUpstreamTimeoutRoundTripThroughTheStartupFile(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			// The rest of the file is the operator's, not ours to rewrite.
 			for _, text := range []string{"port = 12345", "language = \"de\"", "level = \"debug\"", "# keep this comment"} {
 				if strings.Contains(original, text) && !strings.Contains(string(data), text) {
 					t.Fatalf("lost %q in %s", text, data)
 				}
 			}
 
-			// Writing over the stored value replaces it rather than adding a
-			// second key the file would then read as invalid.
 			if err := config.UpdateUpstreamTimeout(path, 600); err != nil {
 				t.Fatal(err)
 			}

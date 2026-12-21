@@ -428,7 +428,6 @@ func assertZenFreeLaneDeclarations(t *testing.T, body map[string]any) {
 }
 
 func (g *zenGateway) zenRefusal(r *http.Request, body map[string]any) string {
-	// Tool-free fixtures test forwarding only; gate tests opt in explicitly.
 	if len(zenItems(body["tools"])) > 0 && !zenToolsSatisfyLane(body) {
 		return "the free lane requires the client to declare its file tools"
 	}
@@ -619,8 +618,6 @@ func TestZenFreeReachesEachModelOnItsOwnEndpoint(t *testing.T) {
 // rather than failing on the wire the model does not answer on.
 func TestZenFreeRefreshGivesAnExistingConnectionItsProtocols(t *testing.T) {
 	gateway := newZenGateway(t, zenServeByWire)
-	// The models are stored the way a connection that predates the protocol
-	// mapping stored them: named, with no wire of their own.
 	daemon := startZenFreeDaemon(t, gateway.URL(),
 		zenFreeModel{ID: "space-bunny-free"},
 		zenFreeModel{ID: "muse-spark-1.3-contributor-free"},
@@ -893,8 +890,6 @@ func TestZenFreeReplaysCodexPatchHistory(t *testing.T) {
 				t.Fatalf("status = %d, body = %s", response.StatusCode, body)
 			}
 			messages := zenItems(gateway.last.body["messages"])
-			// An environment system message precedes the replayed call,
-			// its result, and the user turn follow at indices 1, 2, 3.
 			if len(messages) != 4 {
 				t.Fatalf("messages = %v, want the forged prompt plus call, result, and user turn", messages)
 			}

@@ -16,8 +16,6 @@
 
 	let { value, format, duration = 400 }: Props = $props();
 
-	// The initial read is one-time on purpose: later values arrive through the
-	// effect below, which is what counts from the old figure to the new one.
 	const shown = new Tween(
 		untrack(() => value),
 		{
@@ -26,7 +24,6 @@
 		}
 	);
 
-	// A reduced-motion visitor gets the new figure at once, with no count.
 	$effect(() => {
 		void shown.set(value, { duration: reducedMotion() ? 0 : duration });
 	});

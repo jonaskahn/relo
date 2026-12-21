@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Builds the Relo-Setup .deb and .rpm packages for every architecture: the
-# daemon plus the tray, installed as /usr/bin/relo with its launcher and
-# icons. The same binary is a release asset that build-all writes and npm
-# installs.
-#
-# ARCH names one architecture ("amd64 arm64" builds both). VERSION is the
-# release version without a leading v.
-#
-# Requires nfpm on PATH:
-#   go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.46.0
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,7 +11,6 @@ case "$version" in
 esac
 
 if ! command -v nfpm >/dev/null 2>&1; then
-  # `go install` writes to GOPATH/bin, which is not always on PATH.
   gopath_bin="$(go env GOPATH)/bin"
   if [ -x "$gopath_bin/nfpm" ]; then
     PATH="$gopath_bin:$PATH"
@@ -34,9 +23,6 @@ fi
 
 mkdir -p "$root/dist"
 
-# A binary already built for this exact version is reused; the version in the
-# cache path means a version change always misses. Wipe dist/ (make
-# package-clean) or dist/.pkgcache to force a rebuild.
 cache="$root/dist/.pkgcache"
 mkdir -p "$cache"
 
@@ -54,8 +40,6 @@ for arch in $arches; do
   fi
 
   for format in deb rpm; do
-    # The target is an exact path, so the artifact carries the product name
-    # and architecture instead of nfpm's own naming.
     ARCH="$arch" VERSION="$version" BINARY="$binary" \
       nfpm package --config packaging/linux/nfpm.yaml --packager "$format" \
       --target "dist/Relo-Setup-$version-$arch.$format"

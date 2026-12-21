@@ -190,15 +190,12 @@ func TestProbeProviderKeepsTheProvidersOwnRoster(t *testing.T) {
 		t.Fatalf("counts = %+v, want the two ids the provider listed", result.Counts)
 	}
 
-	// A catalog model the provider does not list is not a model of this
-	// connection, however well the catalog describes it.
 	for _, id := range []string{"catalog-1", "beta-1"} {
 		if _, found := modelByID(result, id); found {
 			t.Fatalf("roster carries %s, want the provider's own list to decide", id)
 		}
 	}
 
-	// The listed id keeps the provider name and still gets the catalog rate.
 	live, found := modelByID(result, "live-1")
 	if !found || live.Name != "Live One" {
 		t.Fatalf("live row = %+v, want the provider name", live)
@@ -207,8 +204,6 @@ func TestProbeProviderKeepsTheProvidersOwnRoster(t *testing.T) {
 		t.Fatalf("live catalog price = %v, want the catalog rate", live.Prices.ModelsDev.Input)
 	}
 
-	// A catalog entry that calls a listed model deprecated describes it; the
-	// provider listing it is what keeps the connection serving it.
 	if retired, found := modelByID(result, "retired-1"); !found || !retired.Enabled {
 		t.Fatalf("retired row = %+v, want the provider's own list to keep it on", retired)
 	}
@@ -288,15 +283,11 @@ func TestProbeProviderReadsTheCodexRoster(t *testing.T) {
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Fatalf("roster = %v, want the account's own offers alone: %v", got, want)
 	}
-	// The vendor's hidden and api-unsupported rows are not offers this account
-	// may pick, so neither reaches the roster.
 	for _, id := range []string{"gpt-reserve", "chat-only"} {
 		if _, found := modelByID(result, id); found {
 			t.Fatalf("roster carries %s, want the vendor's hidden rows left out", id)
 		}
 	}
-	// The vendor publishes the roster and the context window, and models.dev
-	// still supplies the rate the review step shows.
 	live, found := modelByID(result, "gpt-5.5")
 	if !found || live.ContextWindow == nil || *live.ContextWindow != 272000 {
 		t.Fatalf("gpt-5.5 = %+v, want the vendor's context window", live)
@@ -304,8 +295,6 @@ func TestProbeProviderReadsTheCodexRoster(t *testing.T) {
 	if live.Prices.ModelsDev.Input == nil || *live.Prices.ModelsDev.Input != 1_250_000 {
 		t.Fatalf("gpt-5.5 catalog rate = %v, want models.dev to price it", live.Prices.ModelsDev.Input)
 	}
-	// The checklist reports the listing that actually ran, which is what a
-	// sign-in connection has instead of a key to test.
 	if checkStatus(result, "listing") != "pass" {
 		t.Fatalf("listing check = %q, want the vendor roster read", checkStatus(result, "listing"))
 	}
@@ -393,8 +382,6 @@ func TestProbeProviderKeepsASignInToWhatItLists(t *testing.T) {
 func TestProbeProviderTakesTheChosenFormatHeader(t *testing.T) {
 	h := newHarness(t)
 	listing := listingServer(t, http.StatusOK, `{"data":[{"id":"claude-fable-5-1","name":"Claude Fable 5.1"}]}`)
-	// A curated template needs no catalog, and an empty one would fail the
-	// download this harness performs at startup.
 	manager := probeService(t, h, catalogServer(t, catalogFixture()).URL)
 
 	result, err := manager.ProbeProvider(context.Background(), probeJSON(t,

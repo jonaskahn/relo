@@ -1,12 +1,4 @@
 #!/usr/bin/env bash
-# Stores release secrets with gh. Every value travels through stdin, never the
-# argument list, so a secret never appears in ps output or shell history. Names
-# are auto-detected from .github/workflows (secrets.X / vars.X, minus automatic
-# tokens like GITHUB_TOKEN); every name is always prompted, empty input skips
-# (so existing values are kept unless overwritten). Pass NAMEs to override detection ("FOO" = secret,
-# "VAR:FOO" / "vars.FOO" = variable); --list prints the names without asking.
-# Keys that exist locally (Sparkle keypair, Developer ID .p12, Team ID) can be generated at runtime; the script
-# asks before reading them, and generated files stay under /Volumes/WS/Secret.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -27,7 +19,7 @@ list_only=0
 only_names=""
 for arg in "$@"; do
   case "$arg" in
-    --all) ;; # accepted for compatibility; every name is always prompted now
+    --all) ;;
     --list) list_only=1 ;;
     -h|--help)
       echo "usage: update-secrets.sh [--all] [--list] [NAME...]" >&2
@@ -38,11 +30,8 @@ for arg in "$@"; do
     *) only_names="$only_names $arg" ;;
   esac
 done
-# NAMEs override auto-detection: "FOO" = secret, "VAR:FOO" = variable.
 only_names="$(printf '%s' "$only_names" | xargs 2>/dev/null || printf '%s' "$only_names")"
 
-# Auto-detect every secrets.NAME / vars.NAME referenced by workflows, minus
-# automatic tokens (e.g. GITHUB_TOKEN) that never need `gh secret set`.
 detect_names() {
   grep -rhoE '(secrets|vars)\.[A-Za-z0-9_]+' "$root/.github/workflows" 2>/dev/null \
     | sort -u | grep -v 'GITHUB_TOKEN' || true
@@ -62,7 +51,6 @@ fi
 existing="$(gh secret list 2>/dev/null | awk '{print $1}')"
 existing_vars="$(gh variable list 2>/dev/null | awk '{print $1}')"
 
-# already_set prints " (already set)" when the name exists, else "".
 already_set() {
   printf '%s\n' "$existing" | grep -qxF "$1" && printf ' (already set)' || true
 }
@@ -71,8 +59,6 @@ already_set_var() {
   printf '%s\n' "$existing_vars" | grep -qxF "$1" && printf ' (already set)' || true
 }
 
-# read_tty reads one line into the named variable from the terminal, so prompts
-# still work when stdin is piped. Falls back to stdin with no tty attached.
 read_tty() {
   if [ -r /dev/tty ]; then
     IFS= read -rs "$1" < /dev/tty
@@ -134,8 +120,6 @@ generate_sparkle() {
   echo "wrote $secret_dir/sparkle-public.key and sparkle-private.key"
 }
 
-# export_p12 exports the Developer ID identity as .p12, base64-encodes it for
-# the CI secret, and derives the Team ID from the certificate itself.
 export_p12() {
   local password p12 b64 team
   password="$(openssl rand -base64 24)"
@@ -191,8 +175,6 @@ prompt_detected() {
       VAR:*) kind=var; name="${entry#VAR:}" ;;
       *) kind=secret; name="$entry" ;;
     esac
-    # Sparkle / Apple signing have runtime generators above; the generic
-    # loop only handles the rest so each name is asked for exactly once.
     case "$name" in
       SPARKLE_PRIVATE_ED_KEY|SPARKLE_PUBLIC_ED_KEY|APPLE_SIGN_P12_BASE64|APPLE_SIGN_P12_PASSWORD|APPLE_TEAM_ID) continue ;;
     esac

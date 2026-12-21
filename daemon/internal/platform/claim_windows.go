@@ -15,7 +15,6 @@ func lockClaim(file *os.File) error {
 }
 
 func unlockClaim(file *os.File) error {
-	// LockFileEx dereferences the overlapped offset, so it must never be nil.
 	overlapped := new(windows.Overlapped)
 	if err := windows.UnlockFileEx(windows.Handle(file.Fd()), 0, 1, 0, overlapped); err != nil {
 		return fmt.Errorf("unlock the daemon claim: %w", err)
@@ -35,7 +34,6 @@ func tryLockClaim(file *os.File) (bool, error) {
 }
 
 func lockClaimFlags(file *os.File, flags uint32) error {
-	// LockFileEx dereferences the overlapped offset, so it must never be nil.
 	overlapped := new(windows.Overlapped)
 	if err := windows.LockFileEx(windows.Handle(file.Fd()), flags, 0, 1, 0, overlapped); err != nil {
 		return err

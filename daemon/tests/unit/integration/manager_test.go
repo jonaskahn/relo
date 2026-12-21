@@ -267,7 +267,6 @@ func TestRestorePutsTheOperatorsFileBack(t *testing.T) {
 	if _, err := h.manager.Enable(context.Background(), "codex", "rlo_ak_test"); err != nil {
 		t.Fatalf("Enable() error = %v", err)
 	}
-	// An operator edits the file while the integration is on.
 	edited := readFile(t, configPath) + "\n[projects.\"/tmp\"]\ntrust_level = \"trusted\"\n"
 	if err := os.WriteFile(configPath, []byte(edited), 0o644); err != nil {
 		t.Fatalf("edit the codex config: %v", err)
@@ -824,9 +823,6 @@ func TestEnableReportsTheConfigurationItCannotWrite(t *testing.T) {
 	if err := os.WriteFile(target.Path, []byte("{}\n"), 0o444); err != nil {
 		t.Fatalf("seed the opencode config: %v", err)
 	}
-	// Neither the neighbouring temporary file nor the in-place fallback can be
-	// created once the directory refuses writes, which is the refusal being
-	// tested. Both are undone so the temporary directory can be removed.
 	t.Cleanup(func() {
 		_ = os.Chmod(target.Path, 0o600)
 		_ = os.Chmod(target.Dir, 0o700)

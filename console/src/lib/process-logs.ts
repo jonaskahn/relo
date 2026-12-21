@@ -43,11 +43,7 @@ export function parseLogSection(value: string | null): LogSection {
 export interface RequestFilters {
 	provider: string;
 	status: 'any' | 'ok' | 'error';
-	// origin separates the traffic the console started from the traffic a
-	// client sent through the data plane.
 	origin: 'any' | 'internal' | 'external';
-	// key names an access key and client names the coding client a key was
-	// issued for, which is what tells an operator which agent made a request.
 	key: string;
 	client: string;
 }
@@ -81,8 +77,6 @@ export function buildRequestQuery(filters: RequestFilters, cursor = ''): string 
 	params.set('limit', '50');
 	if (cursor) params.set('cursor', cursor);
 	if (filters.provider) params.set('provider', filters.provider);
-	// OK and Error name whole classes, so a 429 is an error and a 204 is
-	// an answer rather than two codes nothing happens to match.
 	if (filters.status === 'ok') params.set('status', '2xx');
 	if (filters.status === 'error') params.set('status', '4xx,5xx');
 	if (filters.origin !== 'any') params.set('origin', filters.origin);

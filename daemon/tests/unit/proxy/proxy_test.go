@@ -100,9 +100,6 @@ func TestProxyRoutesAClaimedModelAndRelaysTheRest(t *testing.T) {
 	}))
 	defer dataPlane.Close()
 
-	// The vendor stands in for the real host: the pair relays to it verbatim,
-	// so a plain listener proves the relay without a second certificate to
-	// trust in the test itself.
 	vendor := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, _ := io.ReadAll(r.Body)
 		vendorModel, vendorAuth = string(body), r.Header.Get("Authorization")

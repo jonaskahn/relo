@@ -49,7 +49,6 @@
 	let closeButton = $state<HTMLButtonElement | null>(null);
 	let targetGroup = $state<HTMLDivElement | null>(null);
 
-	// A format test may follow a route; a direct test always names a model.
 	const usesRoute = $derived(settings.mode === 'format' && settings.target === 'route');
 	const enabledModels = $derived(models.filter((model) => model.enabled));
 
@@ -61,8 +60,6 @@
 		{ value: 'model', label: $t('ui.pages.chatPage.targetModel') },
 		{ value: 'route', label: $t('ui.pages.chatPage.targetRoute') }
 	]);
-	// The reply the tester asks for: frame by frame, which is what a client that
-	// streams reads, or as one body, which is what it reads otherwise.
 	const streamOptions = $derived([
 		{ value: 'stream', label: $t('ui.pages.chatPage.streamOn') },
 		{ value: 'complete', label: $t('ui.pages.chatPage.streamOff') }

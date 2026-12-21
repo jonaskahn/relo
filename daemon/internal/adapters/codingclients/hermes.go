@@ -70,8 +70,6 @@ func hermesPointsAt(existing, baseURL string, models []ModelRef) bool {
 		return false
 	}
 	entry := hermesEntry(address, models, "")
-	// A file that had no providers map keeps that map inside the fence. A file
-	// that already had one keeps only the relo entry inside it.
 	wrapped := "providers:\n" + hermesEntry(address, models, "  ")
 	return yamlEqual(got, entry) || yamlEqual(got, wrapped)
 }

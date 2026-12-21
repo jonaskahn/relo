@@ -33,10 +33,6 @@
 	}
 </script>
 
-<!-- What the page says once the wind has taken the result away: one mark, the
-     account if there is one, and either the fact that it worked or the one
-     thing left to do. The tab closes itself a moment later either way, so
-     nothing here is an invitation to stay. -->
 <div in:enjoyMotion class="flex flex-col items-center gap-3 text-center">
 	<Icon name={ok ? 'celebrate' : 'refresh'} size={28} class={ok ? 'text-ok' : 'text-danger'} />
 	<h1 class="text-base font-semibold text-ink">{$t('ui.callback.enjoyTitle')}</h1>

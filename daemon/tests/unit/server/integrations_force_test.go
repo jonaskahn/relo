@@ -14,8 +14,6 @@ import (
 func TestDisableOffersAForcedRemovalWhenASnapshotIsGone(t *testing.T) {
 	h := newHarness(t)
 	paths := h.integrationPaths()
-	// Relo only snapshots a file the operator already had, so the config is
-	// seeded before the enable for the snapshot this test loses to exist.
 	if err := os.MkdirAll(filepath.Dir(paths.CodexConfig()), 0o755); err != nil {
 		t.Fatalf("create the codex directory: %v", err)
 	}

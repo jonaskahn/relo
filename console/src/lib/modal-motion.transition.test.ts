@@ -2,17 +2,12 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 
 import { drawerEnter, drawerLeave, modalMotion, trackModalOrigin } from './modal-motion';
 
-// The transition reads the viewport, the motion preference, and the pressed
-// point, so the browser globals it asks for are stood in for. What is under
-// test is the config each of those three produces.
 let reducedMotion = false;
 let innerWidth = 1280;
 let activeElement: { rect: DOMRect | null } | null = null;
 
 class FakeHTMLElement {}
 
-// The source narrows the focused element with `instanceof HTMLElement`, so the
-// stand-in installs that class and the element is a real instance of it.
 const listeners = new Map<string, Array<(event: Event) => void>>();
 
 function fire(name: string, props: Record<string, unknown>) {
@@ -132,8 +127,6 @@ describe('modalMotion transition', () => {
 		const stop = trackModalOrigin();
 		fire('pointerdown', { clientX: 200, clientY: 100 });
 
-		// The element the transition runs on is 800x600 at the origin, so a
-		// press at (200, 100) is 200,100 inside it.
 		const element = node();
 		modalMotion(element);
 		stop();
@@ -143,8 +136,6 @@ describe('modalMotion transition', () => {
 
 	test('centres a modal opened from the keyboard', () => {
 		const stop = trackModalOrigin();
-		// A pointer is remembered first, then a keystroke clears it, because a
-		// keyboard shortcut has no position to grow from.
 		fire('pointerdown', { clientX: 200, clientY: 100 });
 		fire('keydown', {});
 
@@ -159,8 +150,6 @@ describe('modalMotion transition', () => {
 		const stop = trackModalOrigin();
 		fire('pointerdown', { clientX: 200, clientY: 100 });
 
-		// Past the two seconds an origin is worth keeping for, the modal falls
-		// back to its centre rather than growing from an old press.
 		const realNow = Date.now;
 		Date.now = () => realNow() + 5_000;
 		const element = node();
@@ -173,8 +162,6 @@ describe('modalMotion transition', () => {
 
 	test('grows from the focused element when a click carries no coordinates', () => {
 		const stop = trackModalOrigin();
-		// A keyboard-activated control reports detail 0, and its centre is
-		// where the modal grows from.
 		stubActiveElement(rect(40, 20, 100, 20));
 		fire('click', { detail: 0 });
 
@@ -188,8 +175,6 @@ describe('modalMotion transition', () => {
 	test('ignores a click that carries a pointer position', () => {
 		const stop = trackModalOrigin();
 		stubActiveElement(rect(40, 20, 100, 20));
-		// A real mouse click has a detail count, and so has no position to
-		// remember from the focused element.
 		fire('click', { detail: 1 });
 
 		const element = node();
@@ -203,7 +188,6 @@ describe('modalMotion transition', () => {
 		const stop = trackModalOrigin();
 		fire('pointerdown', { clientX: 200, clientY: 100 });
 
-		// A modal measured before it has laid out has no origin to grow from.
 		const element = node(rect(0, 0, 0, 0));
 		modalMotion(element);
 		stop();
@@ -219,7 +203,6 @@ describe('trackModalOrigin', () => {
 
 		expect(listeners.get('pointerdown')).toHaveLength(1);
 
-		// Releasing one leaves the other tracked, so the listeners stay.
 		first();
 		expect(listeners.get('pointerdown')).toHaveLength(1);
 

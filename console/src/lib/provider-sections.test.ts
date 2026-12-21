@@ -191,7 +191,6 @@ describe('provider sections', () => {
 				})
 			)
 		).toBe('http://127.0.0.1:11434');
-		// A local row with a format choice names the address that choice listens on.
 		expect(
 			templateHintValue(
 				templateOf({
@@ -211,7 +210,6 @@ describe('provider sections', () => {
 				})
 			)
 		).toBe('http://127.0.0.1:11434/v1');
-		// Only a local row shows an address as its hint value.
 		expect(templateHintValue(templateOf({ id: 'openai' }))).toBe('');
 	});
 

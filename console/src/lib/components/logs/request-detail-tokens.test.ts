@@ -8,11 +8,6 @@ import type { Model, UsageLogRow } from '$lib/types';
 
 import RequestDetailTokens from './request-detail-tokens.svelte';
 
-// The token table is what one request cost and what it was billed at. The rates
-// come from the model as the console reads it now, so what is under test is
-// that a row states the rate and the cost it computes, and that a request with
-// no model behind it says so rather than showing a number it cannot stand by.
-
 beforeAll(() => {
 	addMessages('en', en);
 	init({ fallbackLocale: 'en', initialLocale: 'en' });
@@ -61,8 +56,6 @@ describe('the token table', () => {
 	});
 
 	it('bills the plain input, leaving the cached tokens to their own rows', () => {
-		// 1000 input tokens less 200 read and 100 written is 700 at the input
-		// rate, which is what the row states rather than the 1000 the log holds.
 		const html = markup(row(), modelOf());
 		expect(html).toContain('>700<');
 		expect(html).toContain('>500<');
@@ -78,15 +71,11 @@ describe('the token table', () => {
 	it('says the rates are unavailable rather than implying a price', () => {
 		const html = markup(row(), null);
 		expect(html).toContain('Rates unavailable');
-		// Every rate cell reads as a dash, so the table never states a price the
-		// console does not know.
 		expect(html.match(/>—<\/td>/g)).toHaveLength(4);
 	});
 
 	it('states the rate and the cost a known model bills each category at', () => {
 		const html = markup(row(), modelOf());
-		// The fixture prices input at 1.25 per million and output at 10, which is
-		// what the row states beside the tokens it uses.
 		expect(html).toContain('$1.25');
 		expect(html).toContain('$10.00');
 	});

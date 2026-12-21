@@ -14,8 +14,6 @@ import {
 } from './integration-actions';
 import type { IntegrationView } from './types';
 
-// The routes the management API mounts for one agent, read from the daemon's
-// own route table rather than from the mapping under test.
 const daemonRoutes = [
 	'enable',
 	'disable',
@@ -141,8 +139,6 @@ describe('the OpenCode set-up generations', () => {
 
 describe('the Desktop picker path', () => {
 	test('starts with a slash, so the request lands under the API prefix', () => {
-		// A path without it was sent as `/api/v1integrations/...` and answered by the
-		// console's page fallback, so the picker never loaded.
 		expect(DESKTOP_PICKER_PATH.startsWith('/')).toBe(true);
 		expect(DESKTOP_PICKER_PATH).toBe('/integrations/claude-desktop/picker');
 	});

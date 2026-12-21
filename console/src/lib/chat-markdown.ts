@@ -1,12 +1,3 @@
-// A reply arrives as text, and the console reads the part of Markdown a model
-// actually writes: headings, lists, tables, quotes, fenced code, and the
-// inline marks that travel inside them. Parsing happens here, apart from the
-// component, so the rules a reply is read by can be checked directly.
-//
-// The parser builds a tree and the component renders that tree with snippets,
-// so nothing a model wrote is ever handed to {@html}: an <img> tag in a reply
-// stays the text it is.
-
 /** One inline mark of a reply, split by kind so the component renders each with its own snippet
  *  and never hands a model's text to {@html}. */
 export type Inline =
@@ -37,8 +28,6 @@ const QUOTE = /^\s{0,3}>\s?(.*)$/;
 const DIVIDER = /^\s{0,3}(?:-{3,}|\*{3,}|_{3,})\s*$/;
 const BULLET = /^(\s*)[-*+]\s+(.*)$/;
 const NUMBERED = /^(\s*)(\d{1,9})[.)]\s+(.*)$/;
-// The row under a table header is what makes it a table: dashes with optional
-// colons, which is also where the alignment of each column is read.
 const TABLE_DELIMITER = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
 /** Reads a whole reply into blocks. */
@@ -176,8 +165,6 @@ function readList(lines: string[], start: number): [Block, number] {
 	while (index < lines.length) {
 		const line = lines[index];
 		if (line.trim() === '') {
-			// A blank line belongs to the list only when indented content follows
-			// it, which is how a list ends without swallowing the next paragraph.
 			const next = lines[index + 1];
 			if (next === undefined || next.trim() === '' || indentOf(next) <= base) break;
 			body.push('');
@@ -196,8 +183,6 @@ function readList(lines: string[], start: number): [Block, number] {
 	for (const line of body) {
 		const marker = line.trim() === '' ? null : (BULLET.exec(line) ?? NUMBERED.exec(line));
 		if (marker !== null && indentOf(line) === base) {
-			// A bullet match carries two groups and a numbered one carries three,
-			// so the item's own text is the last of them.
 			const text = marker[marker.length - 1];
 			current = [text];
 			items.push(parseMarkdown(text));
@@ -206,8 +191,6 @@ function readList(lines: string[], start: number): [Block, number] {
 		if (current === null) continue;
 		const stripped = stripIndent(line, base);
 		current.push(stripped);
-		// The item is parsed again as it grows, so a nested list under it lands
-		// inside the same item rather than beside it.
 		items[items.length - 1] = parseMarkdown(current.join('\n'));
 	}
 
@@ -357,8 +340,6 @@ export function parseInline(source: string): Inline[] {
 						nodes.push({
 							kind: 'link',
 							href,
-							// An image has only its description to read, so the link
-							// it becomes is labelled with that instead of showing one.
 							children: image ? [{ kind: 'text', text: plainText(text) }] : parseInline(text)
 						});
 						index = end + 1;

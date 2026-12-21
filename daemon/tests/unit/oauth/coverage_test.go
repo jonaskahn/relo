@@ -551,7 +551,6 @@ func TestCallbackPortForReadsTheRegistry(t *testing.T) {
 	if got, want := registry.CallbackPortFor(oauth.FlowClaude), oauth.NewAnthropicFlow().CallbackPort(); got != want {
 		t.Fatalf("CallbackPortFor(claude) = %d, want the flow's own %d", got, want)
 	}
-	// A device flow binds no listener of its own, so it reports zero.
 	if got := registry.CallbackPortFor(oauth.FlowQwen); got != 0 {
 		t.Fatalf("CallbackPortFor(qwen) = %d, want zero", got)
 	}

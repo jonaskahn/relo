@@ -60,8 +60,6 @@ describe('row details', () => {
 
 		expect(details.override).toEqual(details.modelsdev);
 		expect(Object.values(details.override).every((value) => value === null)).toBe(true);
-		// No source badges: the row states the resolved value, never which
-		// layer it came from.
 		expect(details.effective_source).toEqual({});
 	});
 });
@@ -108,13 +106,9 @@ describe('effective model details', () => {
 			...base,
 			override: { ...base.override, family: 'override-family' },
 			provider: { ...base.provider, category: 'chat' },
-			// The API says the override decided, but carries no family, which a
-			// stale read does. The panel still has to show something.
 			effective_source: { family: 'override', category: 'modelsdev' }
 		};
 		expect(effectiveDetailValue(model, details, 'family')).toBe('override-family');
-		// Named a source whose layer is silent, the value falls through to the row
-		// rather than reading as blank.
 		expect(effectiveDetailValue(model, details, 'category')).toBe('chat');
 	});
 

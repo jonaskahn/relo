@@ -271,8 +271,6 @@ func appendDesktopRow(rows []desktopModel, seen map[string]int, model ModelRef) 
 	name := desktopRowName(model)
 	million := model.ContextWindow != nil && *model.ContextWindow >= desktopSupports1M
 	if index, found := seen[name]; found {
-		// A stripped 1M name collapses onto its base row, so the pair is
-		// offered as one entry that supports the larger window.
 		if million {
 			rows[index].Supports1m = true
 		}

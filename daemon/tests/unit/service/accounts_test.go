@@ -55,7 +55,6 @@ func TestAddAccountRefreshesOneProviderAtATime(t *testing.T) {
 		t.Fatalf("refreshed %q, want the provider the account belongs to", provider)
 	}
 
-	// The second write lands while the first rebuild is still working.
 	if _, err := service.AddAccount(ctx, appaccount.NewAccount{
 		ProviderID: "openai", Label: "two", SecretValue: "sk-second-secret-value",
 	}); err != nil {
@@ -171,8 +170,6 @@ func TestAddAccountRefusesDuplicates(t *testing.T) {
 		})
 	}
 
-	// refuse asserts that one credential is refused as a duplicate of another
-	// and that nothing of it was written.
 	refuse := func(t *testing.T, providerID, secret, storedLabel string) {
 		t.Helper()
 		secrets := len(harness.secrets)

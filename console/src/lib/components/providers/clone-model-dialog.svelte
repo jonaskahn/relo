@@ -33,8 +33,6 @@
 		oncloned
 	}: Props = $props();
 
-	// The dialog is mounted for the one row it copies, so it starts from that
-	// row: a second clone never inherits the first attempt.
 	let newId = $state(untrack(() => suggestedCloneId(source.model_id, existingIds)));
 	let upstreamId = $state(untrack(() => source.upstream_model_id || source.model_id));
 	let name = $state(untrack(() => source.name || source.model_id));

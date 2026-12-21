@@ -43,10 +43,6 @@ func TestFastestOrdersByMeasuredLatency(t *testing.T) {
 		t.Fatalf("Plan() = %v, want the fastest measured member first", got)
 	}
 
-	// A second reading does not replace the first: it moves the member toward
-	// the new answer, so one slow reply cannot move it back to the front. The
-	// blend weighs the new reading at three in ten, which is enough to lose the
-	// front to a member that has only ever answered once.
 	router.Record(alpha, 2*time.Second)
 	moved, err := router.Plan(ctx, routing.Request{Model: "alias"})
 	if err != nil {
@@ -56,8 +52,6 @@ func TestFastestOrdersByMeasuredLatency(t *testing.T) {
 		t.Fatalf("Plan() = %v, want the blended latency to hand the front to beta", got)
 	}
 
-	// A reading of zero is not a measurement, so it is refused rather than
-	// recorded as an instant answer.
 	router.Record(alpha, 0)
 	router.Record(alpha, -time.Second)
 	unchanged, err := router.Plan(ctx, routing.Request{Model: "alias"})
@@ -122,8 +116,6 @@ func TestCheapestOrdersByCatalogRate(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("SaveGroup() error = %v", err)
 	}
-	// alpha is priced on both halves, beta on output alone, gamma on input
-	// alone, and delta carries no price the catalog knows at all.
 	priceModel(t, db, "alpha", sqlite.PriceRow{Input: rate(3), Output: rate(4)})
 	priceModel(t, db, "beta", sqlite.PriceRow{Output: rate(1)})
 	priceModel(t, db, "gamma", sqlite.PriceRow{Input: rate(2)})
@@ -163,8 +155,6 @@ func priceModel(t *testing.T, db *sqlite.DB, modelID string, prices sqlite.Price
 func TestWeightedDrawsItsOrderFromTheWeights(t *testing.T) {
 	ctx := context.Background()
 	router, _ := newRouter(t, catalog.StrategyWeighted)
-	// A member may be stored with no weight at all, which draws the same as a
-	// weight of one rather than dropping out of the rotation.
 	leads := map[string]int{}
 	for attempt := 0; attempt < 400; attempt++ {
 		plan, err := router.Plan(ctx, routing.Request{Model: "alias"})

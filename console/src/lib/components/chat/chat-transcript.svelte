@@ -92,8 +92,6 @@
 			);
 		}
 		if (turn.result.durationMs !== undefined) parts.push(formatDuration(turn.result.durationMs));
-		// The status is what tells a refused turn apart from a dropped one, so
-		// it is shown where a failure is already being read.
 		if (turn.result.status === 'failed' && turn.result.httpStatus !== undefined) {
 			parts.push('HTTP ' + turn.result.httpStatus);
 		}

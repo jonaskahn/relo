@@ -1,8 +1,3 @@
-// Finds another Relo command on PATH. The binary is one product now: a daemon
-// with its tray icon, built the same way for the npm package and the
-// installers. Two installs would still fight over the name, the home
-// directory, and the ports, so the install refuses when a command this
-// package did not install answers PATH.
 import { accessSync, constants, existsSync, realpathSync } from 'node:fs';
 import { basename, delimiter, dirname, join, resolve, sep } from 'node:path';
 import { homedir } from 'node:os';
@@ -22,7 +17,6 @@ export function candidates({ pathValue = '', nodePlatform = 'linux', name = 'rel
 				accessSync(candidate, constants.X_OK);
 				found.push(candidate);
 			} catch {
-				// Not there, or not executable: keep looking.
 			}
 		}
 	}

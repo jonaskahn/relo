@@ -19,12 +19,6 @@ import {
 } from './chat-threads';
 import type { ChatTesterAnswer, ChatTesterRequest } from './types';
 
-// The turn being sent is the page's slowest piece of work: it opens a stream,
-// shows each frame as it arrives, and writes the answer back into the
-// conversation that asked for it. Holding it here keeps the page's own state
-// to the draft and the panes, and lets the streaming rules be read without a
-// component around them.
-
 /** What the sender needs from the page it drives: the conversations it writes into, and the two
  *  side effects that writing carries. */
 export interface ChatSendHost {
@@ -56,9 +50,6 @@ export class ChatSender {
 		this.#host = host;
 	}
 
-	// growTurn shows the text a streamed reply has written so far. History is
-	// not written on every delta: the debounce behind it carries the latest
-	// one to storage once the text settles.
 	#grow(threadId: string, turnId: string, text: string): void {
 		const host = this.#require();
 		const target = host.store().threads.find((entry) => entry.id === threadId);
@@ -73,8 +64,6 @@ export class ChatSender {
 		);
 	}
 
-	// The debounce writes history a moment after the last delta, so a reply
-	// still being written is not saved a token at a time.
 	#queuePersist(): void {
 		if (this.#saveTimer) clearTimeout(this.#saveTimer);
 		this.#saveTimer = setTimeout(() => {
@@ -83,9 +72,6 @@ export class ChatSender {
 		}, 400);
 	}
 
-	// settleTurn writes the answer into the conversation that asked for it. A
-	// conversation deleted while its request ran is simply gone, so the answer
-	// is dropped rather than recreated.
 	#settle(threadId: string, turnId: string, result: ChatTurnResult): void {
 		const host = this.#require();
 		const target = host.store().threads.find((entry) => entry.id === threadId);
@@ -100,8 +86,6 @@ export class ChatSender {
 		host.persist();
 	}
 
-	// shownText reads the text a turn has already shown, which is what its
-	// failure or its stop keeps.
 	#shown(threadId: string, turnId: string): string {
 		const target = this.#require()
 			.store()
@@ -119,9 +103,6 @@ export class ChatSender {
 		return failedResult(text, error instanceof ApiError ? error.code : '');
 	}
 
-	// refusal reads the refusal the daemon answers a turn with before any
-	// stream opens, so a malformed request reads the way every other refused
-	// request does.
 	async #refusal(response: Response): Promise<ApiError> {
 		const payload = await response.json().catch(() => null);
 		const code = typeof payload?.error?.code === 'string' ? payload.error.code : 'error';
@@ -132,9 +113,6 @@ export class ChatSender {
 		return new ApiError(response.status, code, message);
 	}
 
-	// streamAnswer runs one turn frame by frame: every delta the daemon
-	// forwards is shown as it arrives, and the frame that closes the stream is
-	// what settles the turn.
 	async #stream(
 		threadId: string,
 		turnId: string,
@@ -161,8 +139,6 @@ export class ChatSender {
 			closed = true;
 			this.#settle(threadId, turnId, resultOf(frame.answer));
 		});
-		// A stream that ended without the frame that closes a turn leaves the
-		// turn saying so, rather than showing half an answer as a whole one.
 		if (!closed) throw new Error(get(t)('ui.pages.chatPage.streamEnded'));
 	}
 
@@ -214,8 +190,6 @@ export class ChatSender {
 				this.#settle(next.id, turn.id, resultOf(answer));
 			}
 		} catch (error) {
-			// A reply that had already streamed keeps the text it showed, so a
-			// failure or a stop leaves the reader what they read.
 			this.#settle(next.id, turn.id, this.#failure(error, this.#shown(next.id, turn.id)));
 		} finally {
 			this.sending = false;

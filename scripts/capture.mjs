@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-// Capture agent HTTP traffic via mitmproxy, saving full headers and body to files.
-//
-// Usage:
-//   node scripts/capture.mjs setup [--port 18080] [--trust]
-//   node scripts/capture.mjs run [--port 18080] [--show-secrets] [--local name] -- <client> [args]
-//   node scripts/capture.mjs teardown [--purge]
-//
-// Regular proxy mode sets HTTPS_PROXY/HTTP_PROXY plus CA env vars on the child
-// only, with NO_PROXY cleared so localhost (Relo) is captured too. --local
-// uses mitmproxy local-capture mode for clients that ignore proxy env vars.
-// Secrets are masked by default; --show-secrets saves raw values for debugging.
 import {spawn, spawnSync} from "node:child_process";
 import {chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {homedir} from "node:os";

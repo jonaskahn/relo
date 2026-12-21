@@ -477,8 +477,6 @@ func stampRefreshProvider(ctx context.Context, tx *sql.Tx, providerID string, at
 }
 
 func clearProviderFacts(ctx context.Context, tx *sql.Tx, providerID string) error {
-	// The provider layer is rewritten from scratch so a model that lost its
-	// provider values does not keep stale ones. The override layer is untouched.
 	if _, err := tx.ExecContext(ctx,
 		"DELETE FROM model_facts WHERE provider_id = ? AND layer = 'provider'", providerID); err != nil {
 		return fmt.Errorf("clear the provider fact layer: %w", err)

@@ -1,8 +1,3 @@
-// Upstream settings describe how long the relay waits for provider bytes, how
-// many times it retries one account before moving on, and how long a refused
-// connection or route member stays out of rotation. The daemon stores them
-// globally in the startup file, and a connection may override the first two.
-
 /** The call waits an operator may pick, in seconds: the longest a provider call may stay silent
  *  between bytes. The shipped default is 300. */
 export const CALL_WAIT_PRESETS = [180, 300, 600, 900, 1800];

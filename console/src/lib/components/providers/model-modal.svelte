@@ -39,9 +39,6 @@
 		model: Model | null;
 		providerLabel?: string;
 		allModels?: Model[];
-		// startEditing opens the form instead of the read view, once the detail
-		// layers have arrived: the form must never open on a list row, which
-		// carries no override layer to compare against.
 		startEditing?: boolean;
 		onchanged: (updated: Model) => void;
 		onopenprovider?: (providerId: string) => void;
@@ -61,8 +58,6 @@
 		ondelete
 	}: Props = $props();
 
-	// detailTimeoutMs bounds one detail read, which is what turns a request
-	// nothing answers into a failure an operator can retry.
 	const detailTimeoutMs = 10_000;
 
 	let view = $state<'read' | 'edit'>('read');
@@ -70,8 +65,6 @@
 	let loading = $state(false);
 	let failed = $state('');
 	let reading: { controller: AbortController } | null = null;
-	// loadedKey names the model the modal has read, so a list refresh that
-	// hands the modal the same model again never resets the open form.
 	let loadedKey = $state('');
 
 	let draft = $state(editDraft());
@@ -93,12 +86,8 @@
 	const dirty = $derived(
 		model !== null && JSON.stringify(draft.body()) !== JSON.stringify(draft.initial)
 	);
-	// The form needs the override layer the read view loads; a list row does
-	// not carry one, so Edit stays disabled until the detail read answers.
 	const editable = $derived(detail !== null || (shown?.details ?? null) !== null);
 
-	// overrideEntries is what the operator pinned on this model: the one
-	// section that tells an override apart from the provider's own values.
 	const overrideEntries = $derived.by((): { id: string; label: string; value: string }[] => {
 		if (shown === null) return [];
 		const entries: { id: string; label: string; value: string }[] = [];
@@ -173,10 +162,6 @@
 		return entries;
 	});
 
-	// A new model resets the modal to its read view and reads the detail
-	// layers, so a second visit never shows what the last one left behind.
-	// The key is the model's identity, not the object: an update that reaches
-	// the modal through the list must not reset an open form.
 	$effect(() => {
 		if (!open) {
 			loadedKey = '';
@@ -239,7 +224,6 @@
 		}
 	}
 
-	// The fields shown with the layer each value came from.
 	const fields: { key: keyof DetailLayer; labelKey: string }[] = [
 		{ key: 'name', labelKey: 'ui.pages.providersPage.models.detailName' },
 		{ key: 'family', labelKey: 'ui.pages.providersPage.models.detailFamily' },
@@ -253,7 +237,6 @@
 		{ key: 'status', labelKey: 'ui.pages.providersPage.models.detailStatus' },
 		{ key: 'release_date', labelKey: 'ui.pages.providersPage.models.detailRelease' }
 	];
-	// The overview tiles read the numbers; the capability row reads the flags.
 	const overviewFields = fields.filter((field) =>
 		['category', 'context_window', 'max_input', 'max_output'].includes(field.key)
 	);

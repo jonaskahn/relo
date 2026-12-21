@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Copies the shared brand assets into the app trees that serve them. The
-# console build only sees files under console/static, so the vector mark
-# is mirrored there instead of being maintained twice.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"

@@ -182,8 +182,6 @@ func TestRetentionPreviewNeverMutates(t *testing.T) {
 	if report.RowsDeleted != 15 {
 		t.Fatalf("RowsDeleted = %d, want the five days older than the budget", report.RowsDeleted)
 	}
-	// The cutoff falls on a UTC day boundary, so the closed days the archive
-	// holds cover exactly the rows a deletion removes.
 	wantCutoff := time.Date(2026, 9, 1, 0, 0, 0, 0, time.UTC).Add(-4 * 24 * time.Hour).UnixMilli()
 	if report.AgeCutoffMs != wantCutoff {
 		t.Fatalf("AgeCutoffMs = %d, want the start of %d", report.AgeCutoffMs, wantCutoff)
@@ -202,8 +200,6 @@ func TestRetentionDeletesOldestFirst(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Enforce() error = %v", err)
 	}
-	// The floor keeps the three newest days out of the count rule's reach:
-	// only the rows before it are eligible, so nine of their twenty-one go.
 	if report.RowsDeleted != 9 {
 		t.Fatalf("RowsDeleted = %d, want 9", report.RowsDeleted)
 	}
@@ -214,7 +210,6 @@ func TestRetentionDeletesOldestFirst(t *testing.T) {
 	if len(stamps) != 21 {
 		t.Fatalf("read %d timestamps, want 21", len(stamps))
 	}
-	// The three oldest days were the ones the count rule removed.
 	oldestKept := fixedNow.Add(-6 * 24 * time.Hour).UnixMilli()
 	if stamps[0] != oldestKept {
 		t.Fatalf("oldest remaining timestamp = %d, want %d", stamps[0], oldestKept)
@@ -233,8 +228,6 @@ func TestRetentionAgeRule(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Enforce() error = %v", err)
 	}
-	// A budget of three days keeps today and the two days before it, so the
-	// day before those is the one that goes.
 	if report.RowsDeleted != 2 {
 		t.Fatalf("RowsDeleted = %d, want the day outside the budget", report.RowsDeleted)
 	}
@@ -244,8 +237,6 @@ func TestRetentionAgeRule(t *testing.T) {
 	if report.AgeCutoffMs != time.Date(2026, 8, 30, 0, 0, 0, 0, time.UTC).UnixMilli() {
 		t.Fatalf("AgeCutoffMs = %d, want the start of 2026-08-30", report.AgeCutoffMs)
 	}
-	// The deleted day stays readable: every closed day was aggregated before
-	// its rows were removed.
 	days := finalizedDays(t, db)
 	for _, day := range []string{"2026-08-29", "2026-08-30", "2026-08-31"} {
 		if !days[day] {
@@ -270,8 +261,6 @@ func TestRetentionKeepsTheFloorAcrossRules(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Enforce() error = %v", err)
 	}
-	// Four rows sit before the floor and every one of them is eligible; the
-	// six inside it stay even under a one-byte budget.
 	if report.RowsDeleted != 4 {
 		t.Fatalf("RowsDeleted = %d, want the four rows before the floor", report.RowsDeleted)
 	}
@@ -381,7 +370,6 @@ func TestRetentionRunCallsTheTickHook(t *testing.T) {
 func TestLateMidnightRequestCountsOnce(t *testing.T) {
 	db := testkit.OpenTestDB(t)
 	ctx := context.Background()
-	// The pass runs thirty seconds after midnight.
 	midnight := time.Date(2026, 9, 1, 0, 0, 30, 0, time.UTC)
 	retention := newRetention(t, db, withDrain(true), func(options *sqlite.RetentionOptions) {
 		options.Now = func() time.Time { return midnight }
@@ -472,9 +460,6 @@ func TestTwoHandlesCloseEachDayOnce(t *testing.T) {
 	close(start)
 	wg.Wait()
 
-	// Every seeded request is archived exactly once, and only the rows
-	// outside the budget are gone. Closed days total nine; today's live
-	// aggregate adds the other three without doubling any of them.
 	var live int64
 	if err := first.SQL().QueryRowContext(ctx, "SELECT COALESCE(SUM(requests), 0) FROM usage_daily").Scan(&live); err != nil {
 		t.Fatalf("read the live aggregate: %v", err)
@@ -527,8 +512,6 @@ func archivedRequests(t *testing.T, db *sqlite.DB) int64 {
 func TestRetentionByteBudget(t *testing.T) {
 	db := testkit.OpenTestDB(t)
 	retention := newRetention(t, db)
-	// Twenty days leave seventeen eligible above the three-day floor, enough
-	// for the byte rule to reach half the database.
 	seedDays(t, db, 20, 400)
 	live, err := retention.LiveBytes(context.Background())
 	if err != nil {
@@ -582,9 +565,6 @@ func TestRetentionVacuum(t *testing.T) {
 		db := testkit.OpenTestDB(t)
 		retention := newRetention(t, db, withDrain(true))
 		seedDays(t, db, 4, 300)
-		// The seeded size is the reference a compaction must beat. Comparing
-		// against the size right after the trim would move with any schema
-		// the build adds, which is not what this guards.
 		seeded, err := retention.LiveBytes(ctx)
 		if err != nil {
 			t.Fatalf("LiveBytes() error = %v", err)
@@ -616,15 +596,12 @@ func TestMaintenanceReclaimsLeftoverSpace(t *testing.T) {
 	if err := busy.SaveConfig(ctx, sqlite.RetentionConfig{MaxEvents: 100}); err != nil {
 		t.Fatalf("SaveConfig() error = %v", err)
 	}
-	// The first tick deletes the surplus; its compaction waits for a quiet
-	// data plane, which this store never sees.
 	busy.MaintainOnce(ctx)
 	before, err := busy.LiveBytes(ctx)
 	if err != nil {
 		t.Fatalf("LiveBytes() error = %v", err)
 	}
 
-	// The next tick has nothing to delete and still returns the free pages.
 	quiet := newRetention(t, db, withDrain(true))
 	quiet.MaintainOnce(ctx)
 	after, err := quiet.LiveBytes(ctx)

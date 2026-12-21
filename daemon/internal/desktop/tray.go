@@ -221,9 +221,6 @@ func (a *app) run(ctx context.Context) error {
 	defer stopPolling()
 	a.opts.Control.OnStateChange(a.refresh)
 	a.tray.Show()
-	// The Dock presence is the operator's: a tray app is an accessory, and
-	// leaving the regular policy on would put an icon in the Dock with no
-	// window to reach.
 	applyAccessoryPresence(a.logger)
 	a.trayApp.RemoveAppMenuRoles("orderFrontStandardAboutPanel:", "orderFrontPreferencesPanel:")
 	a.reconcileAutostart()
@@ -259,13 +256,10 @@ func (a *app) buildTray() *systray.SystemTray {
 
 	tray.SetTooltip(a.text("tray.tooltip", nil)).SetMenu(menu).SetAppName("Relo")
 	if runtime.GOOS == "darwin" {
-		// The menu bar wants a monochrome template image; the system tints
-		// it to match the bar in either appearance.
 		tray.SetTemplateIcon(TemplateIcon())
 	} else {
 		tray.SetIcon(Icon())
 	}
-	// A left click opens the dashboard; the menu stays on right click.
 	tray.OnClick(a.openDashboard)
 	return tray
 }
@@ -302,14 +296,11 @@ func (a *app) addPreferenceItems(menu *systray.Menu) {
 func (a *app) addUpdateItem(menu *systray.Menu) {
 	a.itemUpdate = menu.Add(a.text("tray.menu.version", map[string]any{"Version": displayOr(a.opts.Version, dash)}), a.openUpdate)
 	a.itemUpdate.SetDisabled(true)
-	// The version stays out of the menu until there is something to say;
-	// refreshUpdate shows the row when a newer release exists.
 	a.itemUpdate.SetVisible(false)
 	menu.AddSeparator()
 }
 
 func (a *app) addQuitItems(menu *systray.Menu) {
-	// Quitting ends the proxy along with the icon.
 	a.itemQuit = menu.Add(a.text("tray.menu.quit", nil), func() {
 		a.beginQuit()
 		go a.stopThenLeave()
@@ -334,8 +325,6 @@ func (a *app) refresh() {
 	busy := control.Busy()
 	localized := a.translator()
 	a.itemStatus.SetLabel(statusLine(state, addr, lastErr, localized))
-	// A restart is never queued behind another: the force item exists to
-	// escape a run that is already stuck.
 	a.itemRestart.SetDisabled(busy)
 	if state != a.lastState {
 		a.lastState = state

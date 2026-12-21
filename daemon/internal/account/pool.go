@@ -195,10 +195,6 @@ func (p *Pool) withRetryFallback(servable []PoolEntry, exclude []string) []PoolE
 	if len(candidates) > 0 {
 		return candidates
 	}
-	// Every account that could serve the model is one this request has
-	// already tried. Answering with one of them again is worse than a
-	// fresh account and better than a local failure that would replace
-	// the provider's own answer.
 	return servable
 }
 
@@ -213,8 +209,6 @@ func (p *Pool) acquire(candidates []PoolEntry, ctx Selection) (PoolEntry, error)
 			continue
 		}
 		if pin {
-			// Using the pin renews it, so an active conversation never loses
-			// its account to the pin's age; a strategy choice creates one.
 			p.pins.Pin(ctx.ConversationID, chosen.ID)
 		}
 		return chosen, nil

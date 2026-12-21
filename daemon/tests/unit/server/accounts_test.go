@@ -27,8 +27,6 @@ func TestAccountAPIRefusesDuplicate(t *testing.T) {
 	if code := errorCode(t, again); code != "conflict" {
 		t.Fatalf("error code = %q, want conflict", code)
 	}
-	// The refusal names the account the provider already holds, so a console
-	// can say which one the key would have repeated.
 	if !strings.Contains(again.Body.String(), "work") {
 		t.Fatalf("refusal = %s, want it to name the stored account", again.Body.String())
 	}

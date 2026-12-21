@@ -27,8 +27,6 @@ func TestQuotaProberSeparatesTheDeepSeekAccountFromTheAPIKey(t *testing.T) {
 		}
 	})
 
-	// A per-credential refresh reaches the same prober the background worker
-	// holds, so it also has to answer with the account prober.
 	t.Run("the account resolves to its own prober", func(t *testing.T) {
 		prober, found := namedQuotaProber(deepSeekAccountTemplate, deepSeekAccountBase, clock.New())
 		if !found {
@@ -106,8 +104,6 @@ func TestHostQuotaProber(t *testing.T) {
 			if !found {
 				t.Fatal("hostQuotaProber() found no prober")
 			}
-			// The concrete type is what makes two lanes distinguishable when
-			// they share a host or an endpoint.
 			if got, want := fmt.Sprintf("%T", prober), fmt.Sprintf("%T", tt.want); got != want {
 				t.Fatalf("hostQuotaProber() = %s, want %s", got, want)
 			}

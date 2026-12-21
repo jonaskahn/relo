@@ -5,12 +5,6 @@
 	import { formatCountdown, type AccountAttention } from '$lib/dashboard';
 	import { quotaWindowLabelKey } from '$lib/provider-quota';
 
-	// AttentionBand is the line of accounts that need an operator, read before the
-	// figures below: a sign-in that expired, a window that is full, a window that is
-	// nearly full. Tone is carried by a 6px dot and the words themselves, never by a
-	// filled pill. The accounts run in one scrolling row, so the band stays a single
-	// line however many accounts need an operator.
-
 	interface Props {
 		items: AccountAttention[];
 		onopen: (providerId: string) => void;

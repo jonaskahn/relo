@@ -111,8 +111,6 @@ func TestBlockDigestFollowsOnlyReloBlock(t *testing.T) {
 			if got := digestOf(t, testCase.kind, testCase.unrelated(merged)); got != want {
 				t.Fatalf("digest moved after an edit outside the block:\n%s", testCase.unrelated(merged))
 			}
-			// Some blocks carry only the address and no models, so the entry moves
-			// on both.
 			other, err := testCase.merge(testCase.existing, "http://127.0.0.1:20201", moved)
 			if err != nil {
 				t.Fatalf("merge (moved entry) error = %v", err)

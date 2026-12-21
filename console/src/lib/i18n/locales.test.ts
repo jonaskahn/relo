@@ -108,8 +108,6 @@ describe('console catalogs', () => {
 		}
 	});
 
-	// A plural message with broken ICU syntax would only surface in the UI,
-	// so every count a surface can show renders here first.
 	it('renders every plural message for zero, one, and many', () => {
 		let plurals = 0;
 		for (const [tag, catalog] of Object.entries(catalogs)) {
@@ -128,9 +126,6 @@ describe('console catalogs', () => {
 		expect(plurals).toBeGreaterThan(0);
 	});
 
-	// Every message carries the same placeholders as the English it mirrors.
-	// A renamed or dropped variable renders as literal text in the interface,
-	// so the drift is checked here rather than noticed in production.
 	it('keeps every placeholder the English message declares', () => {
 		const pattern = /\{[a-zA-Z][a-zA-Z0-9_]*\}|#[a-zA-Z]/g;
 		const reference = new Map(keysOf(en).map((key) => [key, valueOf(en, key)]));
@@ -143,10 +138,6 @@ describe('console catalogs', () => {
 		}
 	});
 
-	// Russian, Ukrainian, Polish, Czech, and Romanian need more plural
-	// categories than one/other. Declaring only those two renders "3 аккаунтов"
-	// where the language requires "3 аккаунта", so the categories each language
-	// actually uses are asserted against the CLDR set.
 	it('declares every plural category its language uses', () => {
 		const required: Record<string, string[]> = {
 			fr: ['one', 'many', 'other'],
@@ -178,8 +169,6 @@ describe('console catalogs', () => {
 		}
 	});
 
-	// Three dots are not an ellipsis, and a translated catalog that drifts to
-	// them looks like it came from a different product than the one beside it.
 	it('uses the typographic ellipsis, never three dots', () => {
 		for (const [tag, catalog] of Object.entries(catalogs)) {
 			for (const key of keysOf(catalog)) {
@@ -188,9 +177,6 @@ describe('console catalogs', () => {
 		}
 	});
 
-	// German software addressed as "Sie" in a handful of strings while the rest
-	// of the same file says "du" is the single most common register defect, so
-	// the formal address is banned outright.
 	it('keeps German informal and free of formal address', () => {
 		const german: unknown = catalogs.de;
 		for (const key of keysOf(german)) {
@@ -372,8 +358,6 @@ const NATIVE_HOMOGRAPH_ALLOWLIST: Record<string, readonly string[]> = {
 	]
 };
 
-// Product and wire-protocol names read as names in every language. Translating
-// them makes a format label look like a different format, so they stay exact.
 const PROTOCOL_VALUES = new Map<string, string>([
 	['ui.pages.chatPage.formatChat', 'OpenAI Chat Completions'],
 	['ui.pages.chatPage.formatResponses', 'OpenAI Responses'],
@@ -384,8 +368,6 @@ const PROTOCOL_VALUES = new Map<string, string>([
 	['ui.filter.wire.googleGemini', 'Google Gemini']
 ]);
 
-// These read as machine translation, not as a technical term a native speaker
-// would choose. Each one also names the native replacement expected instead.
 const TRANSLATION_REGRESSIONS: Record<string, Record<string, string>> = {
 	nl: {
 		'ui.pages.providersPage.context.presets': 'Voorinstellingen',

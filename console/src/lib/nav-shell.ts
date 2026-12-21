@@ -1,8 +1,3 @@
-// The console shows its navigation as a rail docked beside the page on a wide
-// screen, or as a drawer opened over the page. These are the decisions that
-// choose between the two, kept out of the components so they can be checked
-// directly. Full and compact are both docked; the rail is not hidden.
-
 /** The surface the top bar button controls at one size. */
 export type NavSurface = 'rail' | 'drawer';
 

@@ -1,14 +1,3 @@
--- The Codex sign-in connection publishes its model roster in a dialect of
--- its own, which the providers CHECK did not admit, so the row could never be
--- written and the console reported a provider its own template offered as
--- missing. SQLite cannot alter a CHECK, so the table is rebuilt with the one
--- value added.
---
--- DROP TABLE on a parent fires the children's ON DELETE actions, which would
--- take every model, credential, and route member with it. The children are
--- therefore copied aside, emptied, and put back once the new table holds the
--- same ids; model_group_members is cleared first because its foreign key to
--- models is RESTRICT rather than CASCADE.
 PRAGMA defer_foreign_keys = ON;
 
 CREATE TABLE providers_new (

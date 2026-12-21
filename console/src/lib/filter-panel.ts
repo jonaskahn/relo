@@ -1,8 +1,3 @@
-// A page's filter panel opens and closes on its own, and which way it stood is
-// remembered in the browser, so a visit lands on the layout the operator last
-// chose. Nothing here is daemon state: two browsers on one machine keep their
-// own choice.
-
 /** The slice of localStorage this module uses, so a test can hand it a fake that throws the way
  *  a browser with storage denied does. */
 export interface StorageLike {
@@ -46,9 +41,7 @@ export function writePanelOpen(storage: StorageLike | undefined, key: string, op
 	if (!storage) return;
 	try {
 		storage.setItem(key, open ? 'open' : 'closed');
-	} catch {
-		// A browser that refuses storage keeps the panel working for this visit.
-	}
+	} catch {}
 }
 
 /** Names the fields grid one toggle controls, so a split toolbar can wire its own toggle to a

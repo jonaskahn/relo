@@ -238,8 +238,6 @@ describe('the marks inside a line', () => {
 	});
 
 	it('keeps the closing bracket that belongs to the address', () => {
-		// The bracket count is what tells a sentence's full stop from the end
-		// of a path, so a link wrapped in them keeps both.
 		const nodes = parseInline('see (https://example.com/a_(b))');
 		expect(nodes.some((node) => node.kind === 'link')).toBe(true);
 	});

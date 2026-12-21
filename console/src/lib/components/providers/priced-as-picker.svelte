@@ -19,8 +19,6 @@
 	let working = $state(false);
 	let failed = $state('');
 
-	// statusKey names how the model is priced today, which is the one line
-	// that tells an operator whether they chose the match.
 	const statusKey = $derived.by(() => {
 		if (model.match === 'manual' && model.modelsdev_ref !== '') {
 			return 'ui.pages.providersPage.models.pricedAsManual';

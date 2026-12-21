@@ -57,14 +57,9 @@ func OpenCodeFreeHeaders(lane string, id InboundIdentity) map[string]string {
 		"x-opencode-request":    request,
 		"Accept":                "*/*",
 	}
-	// The project travels only when known: inbound, or operator-configured.
-	// A generated rotating id fills the gap upstream of this function, keeping
-	// the fallback independent of any existing repository identifier.
 	if project := strings.TrimSpace(id.Project); project != "" {
 		headers["x-opencode-project"] = project
 	}
-	// Forks share the parent's affinity: both spellings travel when the
-	// client named its parent, the way the native client sends them.
 	if parent := strings.TrimSpace(id.ParentSessionID); parent != "" {
 		headers["x-opencode-parent-session-id"] = parent
 		headers["x-parent-session-id"] = parent
@@ -414,11 +409,7 @@ func openCodeFreeRequest(req *inference.Request, format catalog.APIFormat, cutTo
 		return nil, nil
 	}
 	copied := *req
-	// A foreign client's identity is what the gateway refuses, so it is
-	// replaced before the environment instruction is appended. Only the
-	// task and the client's own rules travel.
 	copied.Messages = withFreeLaneIdentity(copied.Messages)
-	// Only the environment instruction is required; preserve the client's task.
 	if !HasOpenCodeSystemPrompt(req) {
 		copied.Messages = withOpenCodeSystemPrompt(copied.Messages, copied.WorkingDirectory)
 	}
@@ -428,8 +419,6 @@ func openCodeFreeRequest(req *inference.Request, format catalog.APIFormat, cutTo
 	if cutTools {
 		copied.Tools = cutFreeTools(copied.Tools, copied.ToolChoice, seed)
 	}
-	// The schemas are cleaned on the copy the attempt sends, so a lane tool
-	// added above is cleaned as well as one a client sent.
 	for index := range copied.Tools {
 		copied.Tools[index].Parameters = dropRejectedKeywords(copied.Tools[index].Parameters)
 	}

@@ -34,8 +34,6 @@ func TestClaudeProberReadsTheSessionAndWeeklyWindows(t *testing.T) {
 	if windows[1].Window != activity.WindowSevenDays || windows[2].Window != "Sonnet" || windows[3].Window != "Fable" {
 		t.Fatalf("windows = %+v, want weekly, Sonnet, then Fable", windows)
 	}
-	// A limit scoped to one model is a pool of the weekly allowance: a full
-	// one is that model spent, not the account.
 	if !windows[3].Pool {
 		t.Fatalf("scoped window = %+v, want the pool marked", windows[3])
 	}

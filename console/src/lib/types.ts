@@ -1,5 +1,3 @@
-// The management API's response shapes, bound exactly as the Go handlers
-// serialize them.
 import type { Accent, ThemeChoice } from './theme.svelte';
 
 /** The daemon's answer to one status read: what it is running and what it serves. */
@@ -12,8 +10,6 @@ export interface StatusResponse {
 	readonly schema_version: number;
 	readonly client_keys: number;
 	readonly active_client_keys: number;
-	// The address of every protocol a client can point at, one entry per port
-	// the daemon serves.
 	readonly data_plane: DataPlaneAddress[];
 	readonly language: string;
 }
@@ -61,8 +57,6 @@ export interface ProviderCounts {
 	readonly free_models: number;
 	readonly accounts: number;
 	readonly active_accounts: number;
-	// paused_accounts and reauth_accounts are what tell a console why a
-	// provider with accounts is still not routing through any of them.
 	readonly paused_accounts: number;
 	readonly reauth_accounts: number;
 }
@@ -77,9 +71,6 @@ export interface Provider {
 	readonly id: string;
 	readonly template_id: string;
 	readonly label: string;
-	// kind is the section the provider is listed under: signin, key, cloud or
-	// local. available_formats and variable_defs describe the shapes it may be
-	// switched to and what its base URL still needs.
 	readonly kind: 'signin' | 'key' | 'cloud' | 'local' | string;
 	readonly available_formats: TemplateFormatOption[] | null;
 	readonly variable_defs: TemplateVariable[] | null;
@@ -90,8 +81,6 @@ export interface Provider {
 	readonly key_header: string;
 	readonly models_source: string;
 	readonly models_format: string;
-	// models_per_account is true when each account publishes a roster of its
-	// own, which is what makes an account-level model list worth reading.
 	readonly models_per_account?: boolean;
 	readonly modelsdev_provider_id: string;
 	readonly base_url: string;
@@ -105,25 +94,14 @@ export interface Provider {
 	readonly needs_setup: string[];
 	readonly routable: boolean;
 	readonly unroutable_reason: string;
-	// serving_accounts and active_accounts report how many accounts behind the
-	// connection could take a request now and how many of them can serve this
-	// model, which is what tells a model that lists from one that routes.
 	readonly serving_accounts?: number;
 	readonly active_accounts?: number;
 	readonly enabled: boolean;
 	readonly use_proxy: boolean;
-	// timeout_seconds is this connection's own call wait in seconds; null
-	// inherits the global value. retry_attempts is how many times it retries
-	// one account; null inherits the global count.
 	readonly timeout_seconds: number | null;
 	readonly retry_attempts: number | null;
-	// switch_on_4xx and switch_on_5xx report whether this connection moves a
-	// request to another of its accounts after a status the relay does not
-	// always retry. The daemon resolves the default, so both are plain.
 	readonly switch_on_4xx: boolean;
 	readonly switch_on_5xx: boolean;
-	// allow_overrides applies this connection's manual capability values over
-	// the account, provider, and models.dev layers.
 	readonly allow_overrides: boolean;
 	readonly rank: number;
 	readonly pool_strategy: string;
@@ -182,10 +160,7 @@ export interface ProviderTemplate {
 	readonly headers?: Record<string, string>;
 	readonly unsupported_reason?: string;
 	readonly login_methods?: LoginMethod[];
-	// modelsdev_models is how many models the template models.dev entry
-	// lists, which the add list shows as a size hint.
 	readonly modelsdev_models?: number;
-	// free_models counts the conversational models that cost nothing.
 	readonly free_models?: number;
 }
 
@@ -234,9 +209,6 @@ export interface ProbeModel {
 export interface ProbeResult {
 	readonly probe_id: string;
 	readonly expires_at_ms: number;
-	// target_provider_id names the provider a probe prepared a credential
-	// for. It is set instead of a roster when the key is added to a provider
-	// that already exists.
 	readonly target_provider_id?: string;
 	readonly checks: ProbeCheck[];
 	readonly counts: {
@@ -387,9 +359,6 @@ export interface ModelOverride {
 export interface Model {
 	readonly provider_id: string;
 	readonly model_id: string;
-	// upstream_model_id is the identifier Relo sends to the provider, which a
-	// clone points at a model the provider has not listed yet. cloned_from
-	// names the model a clone was copied from, empty on every other row.
 	readonly upstream_model_id: string;
 	readonly cloned_from: string;
 	readonly source: 'listing' | 'modelsdev' | 'manual' | string;
@@ -404,21 +373,12 @@ export interface Model {
 	readonly context_window: number | null;
 	readonly max_input: number | null;
 	readonly max_output: number | null;
-	// context_layers is the context window each layer states, which is what
-	// lets the picker offer to fall back to the provider or models.dev value.
 	readonly context_layers: ContextLayers;
-	// context_source names the layer the effective context window came from.
 	readonly context_source: string;
-	// max_output_layers is the max output each layer states, and
-	// max_output_source names the layer the effective value came from.
 	readonly max_output_layers: ContextLayers;
 	readonly max_output_source: string;
 	readonly capabilities: Capabilities;
-	// allow_overrides reports whether this model's manual capability values
-	// are currently allowed to win.
 	readonly allow_overrides: boolean;
-	// capability_override is the operator's own tools, reasoning, and vision.
-	// A null field is one they have not set, so the row can mark a forced value.
 	readonly capability_override: Capabilities;
 	readonly capability_states?: ModelCapabilityStates;
 	readonly status: string;
@@ -427,16 +387,11 @@ export interface Model {
 	readonly available: boolean | null;
 	readonly routable: boolean;
 	readonly unroutable_reason: string;
-	// serving_accounts and active_accounts report how many accounts behind the
-	// connection could take a request now and how many of them can serve this
-	// model, which is what tells a model that lists from one that routes.
 	readonly serving_accounts?: number;
 	readonly active_accounts?: number;
 	readonly is_free?: boolean;
 	readonly prices: ModelPrices;
 	readonly group_refs: string[] | null;
-	// overridden reports whether an operator changed anything about this
-	// model, or picked the model it is priced as.
 	readonly overridden: boolean;
 	readonly details?: ModelDetails;
 	readonly listed_at_ms?: number;
@@ -447,18 +402,11 @@ export interface Model {
 export interface GroupMember {
 	readonly provider_id: string;
 	readonly model_id: string;
-	// kind names how the member resolves: one connection's own model, or a
-	// bare identifier the router follows across every connection serving it.
-	// A member stored before routes could name a bare id has no kind, and is
-	// read as one connection's model.
 	readonly kind?: 'model' | 'auto' | string;
 	readonly weight: number;
 	readonly enabled: boolean;
 	readonly eligible: boolean;
 	readonly reason?: string;
-	// serving_accounts and active_accounts are what tells a member that lists
-	// from one that routes: the accounts that could take a request now, and
-	// how many of them can serve the model.
 	readonly serving_accounts?: number;
 	readonly active_accounts?: number;
 }
@@ -470,28 +418,14 @@ export interface Group {
 	readonly strategy: 'priority' | 'round-robin' | 'weighted' | 'cheapest' | 'fastest' | string;
 	readonly enabled: boolean;
 	readonly listed: boolean;
-	// switch_on_4xx and switch_on_5xx report whether this route moves a request
-	// to its next member after a status the relay does not always retry.
 	readonly switch_on_4xx: boolean;
 	readonly switch_on_5xx: boolean;
-	// client_id is the name an agent asks for: the route's identifier under
-	// the namespace Relo publishes, computed by the daemon so the console
-	// never reimplements the slug rule.
 	readonly client_id?: string;
 	readonly shadows_model: boolean;
 	readonly members: GroupMember[] | null;
-	// context_window and max_output are the budget the group can promise
-	// whichever member answers: the smallest the enabled members state.
 	readonly context_window?: number | null;
 	readonly max_output?: number | null;
-	// capability_warnings names each capability the group cannot promise to a
-	// client reading the published model list: reasoning_off, vision_off, or
-	// tools_mixed.
 	readonly capability_warnings?: string[] | null;
-	// supports_tools, supports_reasoning and supports_vision are what the group
-	// can promise whichever member answers. True when a member states the
-	// capability and none deny it, false when any member denies it, and null
-	// when none state it.
 	readonly supports_tools?: boolean | null;
 	readonly supports_reasoning?: boolean | null;
 	readonly supports_vision?: boolean | null;
@@ -529,12 +463,8 @@ export interface Account {
 	readonly priority: number;
 	readonly order_position?: number | null;
 	readonly secret_mask?: string;
-	// limit_state is the credential breaker's live state: ready, limited
-	// while a backoff runs, or probing on the half-open trial.
 	readonly limit_state?: 'ready' | 'limited' | 'probing' | string;
 	readonly limited_until_ms?: number;
-	// models_known is true once this account's own model list has been read,
-	// and models_count is how many models it holds.
 	readonly models_known?: boolean;
 	readonly models_count?: number;
 }
@@ -585,37 +515,15 @@ export interface IntegrationView {
 	readonly key?: IntegrationKey;
 	readonly files: IntegrationFile[];
 	readonly preview?: IntegrationPlan[];
-	// steps are what an operator does by hand for a client Relo does not
-	// configure itself, already filled in with this machine's address, the
-	// hint of the key the integration owns, and a model Relo publishes.
 	readonly steps?: string[];
 	readonly updated_at_ms?: number;
-	// models_stale is true when Relo's published model list changed after
-	// setup, so the card offers Repair even when the client's own files
-	// still match.
 	readonly models_stale?: boolean;
-	// restart_needed is true when Codex's app-server started before Relo
-	// last wrote the catalog, so the picker still holds the old list.
 	readonly restart_needed?: boolean;
-	// reasons say why Relo thinks this agent needs the operator, with the
-	// concrete detail behind each: which file changed, or how many models
-	// moved. The field is absent on a healthy agent.
 	readonly reasons?: readonly AgentReason[];
-	// env_key is the variable the client's own file reads, when that file
-	// names a reference rather than the secret.
 	readonly env_key?: string;
-	// context_1m is the Codex card's 1M button. Highlighted means setup
-	// writes the 1M window. Other agents omit it.
 	readonly context_1m?: boolean;
-	// openCodeVersions names which generations hold Relo's provider in the
-	// OpenCode file: v1, v2, or v1+v2. Other agents omit it.
 	readonly openCodeVersions?: string;
-	// mode is how this integration points its client at Relo: env writes the
-	// client's own settings, proxy leaves it talking to the vendor through
-	// Relo's intercept. Only Claude Code offers proxy.
 	readonly mode?: 'env' | 'proxy' | string;
-	// proxy_state is how the client's settings stand against proxy mode. It is
-	// absent for an integration wired in settings mode.
 	readonly proxy_state?: 'absent' | 'applied' | 'stale' | 'foreign' | 'unreadable' | string;
 }
 
@@ -665,8 +573,6 @@ export interface IntegrationPlan {
 export interface IntegrationResult {
 	readonly integration: IntegrationView;
 	readonly token?: string;
-	// warnings name work the action finished beside work it could not finish,
-	// so a completed write is never hidden by a client that refused to reload.
 	readonly warnings?: readonly { readonly code: string; readonly detail?: string }[];
 }
 
@@ -675,8 +581,6 @@ export interface IntegrationVerifyCheck {
 	readonly name: 'key' | 'env' | 'settings' | 'config' | string;
 	readonly ok: boolean;
 	readonly detail?: string;
-	// fixed is true when verify wrote the check's subject back itself: a
-	// missing settings file or env block, never a changed file.
 	readonly fixed?: boolean;
 }
 
@@ -687,10 +591,7 @@ export interface IntegrationVerify {
 	readonly status: number;
 	readonly models: number;
 	readonly message: string;
-	// config is true when verify also confirmed the provider block in the
-	// agent's own file.
 	readonly config?: boolean;
-	// checks are the wiring behind the key, one entry per check verify ran.
 	readonly checks?: IntegrationVerifyCheck[];
 }
 
@@ -698,12 +599,7 @@ export interface IntegrationVerify {
 export interface IntegrationModel {
 	readonly id: string;
 	readonly name?: string;
-	// context_window is the window the data plane advertises for this model,
-	// absent when the listing stated none.
 	readonly context_window?: number | null;
-	// provider_id and source_model_id are the connection and the provider's own
-	// identifier the listing reported beside the public name, so a surface
-	// attributes an entry without decoding the name it was published under.
 	readonly provider_id?: string;
 	readonly source_model_id?: string;
 }
@@ -853,8 +749,6 @@ export interface IntegrationChat {
 	readonly text: string;
 	readonly error?: string;
 	readonly duration_ms: number;
-	// warnings are what Relo doubted about the model it sent to, which the
-	// tester shows beside the answer.
 	readonly warnings?: string[];
 }
 
@@ -869,8 +763,6 @@ export interface ChatTesterRequest {
 	readonly format?: string;
 	readonly system?: string;
 	readonly max_tokens?: number;
-	// stream asks the daemon to answer frame by frame, which is what lets the
-	// console show a reply as it is written.
 	readonly stream?: boolean;
 	readonly messages: ChatTesterMessage[];
 }
@@ -904,8 +796,6 @@ export interface AccessKey {
 	readonly name: string;
 	readonly kind: string;
 	readonly client?: string;
-	// owner names the integration this key belongs to, and is empty on a key
-	// an operator minted for themselves.
 	readonly owner?: string;
 	readonly token_hint: string;
 	readonly generation: number;
@@ -944,11 +834,7 @@ export interface UsageLogRow {
 	readonly RouteReason: string;
 	readonly ClientKeyID: string;
 	readonly ClientKeyName: string;
-	// ClientApp names the coding client the inbound key was issued for, so a reader
-	// knows which agent made the request even after the key is gone.
 	readonly ClientApp: string;
-	// Origin names where a request came from: internal traffic the console's
-	// chat tester ran, or external traffic a client sent.
 	readonly Origin: string;
 	readonly Attempts: number;
 	readonly Retried: boolean;
@@ -1056,8 +942,6 @@ export type QuotaDisplay = 'used' | 'remaining';
 /** The whole management configuration the console edits. */
 export interface Settings {
 	readonly retention: RetentionSettings;
-	// threads is how long a continued Claude thread stays rebuildable. The
-	// Claude detail card reads and writes it where the mode is chosen.
 	readonly threads: { readonly days: number };
 	readonly language: string;
 	readonly appearance: { theme: ThemeChoice; accent: Accent; quota_display: QuotaDisplay };
@@ -1208,9 +1092,6 @@ export interface PricesReport {
 	readonly providers: number;
 	readonly models_matched: number;
 	readonly prices_changed: number;
-	// models_unmatched is how many models the downloaded catalog does not
-	// describe. They keep the facts already saved, so the count is what says
-	// that some of what a page shows is older than the fetch.
 	readonly models_unmatched: number;
 	readonly modelsdev: ModelsDevState;
 }

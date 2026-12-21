@@ -27,11 +27,6 @@
 	import { cardLayoutCard } from '$lib/theme.svelte';
 	import type { Group, Provider } from '$lib/types';
 
-	// GroupCard is one group as a card: what it can promise, the name an agent
-	// asks for, what it counts as, and the connections whose logos stand for
-	// its members. Clicking anywhere on the card opens the preview; the copy,
-	// preview, edit and remove controls keep their own jobs.
-
 	interface Props {
 		group: Group;
 		providers: Provider[];
@@ -106,8 +101,6 @@
 				tip: ''
 			});
 		}
-		// vision_off and reasoning_off already read on the capability line
-		// above, so the badge row only repeats what that line cannot say.
 		for (const warning of (group.capability_warnings ?? []).filter(
 			(warning) => warning !== 'reasoning_off' && warning !== 'vision_off'
 		)) {
@@ -154,9 +147,6 @@
 			{/if}
 		</button>
 
-		<!-- The identity band: the group name and the rule it orders by,
-		     then the name an agent actually asks for, which is the value
-		     worth copying. -->
 		<div class="flex min-w-0 flex-col gap-1">
 			<span class="mono-data truncate text-xs text-muted-foreground">
 				{group.id} · {$t('ui.pages.groupsPage.strategyName.' + group.strategy)}

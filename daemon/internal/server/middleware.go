@@ -37,10 +37,6 @@ func (r *statusRecorder) Flush() {
 }
 
 func logRequest(logger *slog.Logger, r *http.Request, status int, duration time.Duration) {
-	// The path is logged, and never the query string. A callback redirect
-	// carries its authorization grant and the state that guards it in the
-	// query, and a line written on the way past is the wrong place for
-	// either, so no path of this server is ever logged with one.
 	logger.Log(r.Context(), levelFor(status), "http request",
 		"method", r.Method,
 		"path", r.URL.Path,

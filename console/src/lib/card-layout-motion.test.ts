@@ -10,10 +10,6 @@ import {
 	reducedMotion
 } from './card-layout-motion';
 
-// The morph reads the viewport boxes of the cards and hands each one a Web
-// Animation, so the browser globals it asks for are stood in for. What is
-// under test is the shape of the capture, the transform, and the playback.
-
 type Attrs = Record<string, string>;
 
 interface FakeElement {

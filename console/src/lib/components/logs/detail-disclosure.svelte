@@ -3,11 +3,6 @@
 
 	import Icon from '$lib/components/ui/icon.svelte';
 
-	// DetailDisclosure is the one disclosure row a request detail is built
-	// from: a chevron that turns with the row, the section name, and the body
-	// underneath. The summary keeps its own hit area so the body can hold
-	// buttons without opening the row.
-
 	interface Props {
 		open?: boolean;
 		title: string;

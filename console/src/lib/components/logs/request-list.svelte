@@ -10,10 +10,6 @@
 	import { groupRequestsByHour } from '$lib/process-logs';
 	import type { UsageLogRow } from '$lib/types';
 
-	// RequestList is one bordered panel of requests: a shared header, hour
-	// bands, and one hairline row per request. The panel is the border; the
-	// rows inside it do not each grow their own.
-
 	interface Props {
 		logs: UsageLogRow[];
 		maxTokens?: number;
@@ -48,14 +44,7 @@
 		});
 	}
 
-	// The rows on screen when the list first paints are the baseline. Only a
-	// request newer than every one of them is a newcomer: it rises in and
-	// swells a little as it settles. Older pages and filter reloads stay
-	// still. Reduced motion skips all of it.
 	let baseline = $state(Number.POSITIVE_INFINITY);
-	// shownMax is the newest request let onto the list. A burst of newcomers
-	// is released oldest first, one per STAGGER_MS, so each animates on its
-	// own instead of all at once.
 	let shownMax = $state(Number.POSITIVE_INFINITY);
 	const STAGGER_MS = 300;
 	const SWELL_MS = 1200;
@@ -79,7 +68,6 @@
 		const next = Math.min(...waiting);
 		const timer = setTimeout(() => {
 			shownMax = next;
-			// Fresh only while it plays: a later remount must not swell again.
 			fresh = new Set(fresh).add(next);
 			setTimeout(() => {
 				const rest = new Set(fresh);
@@ -155,7 +143,6 @@
 </div>
 
 <style>
-	/* A newcomer swells a little, then settles to its size. */
 	.row-fresh {
 		animation: row-swell 1200ms cubic-bezier(0.2, 0.8, 0.2, 1);
 	}

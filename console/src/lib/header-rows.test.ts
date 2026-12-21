@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { headerRecord, headerRows, type HeaderRow } from './header-rows';
 
-// The rows are what an operator types into, so what is under test is that the
-// record a request sends follows the rows as they are edited and removed.
-
 function rows(): HeaderRow[] {
 	let next = 0;
 	return headerRows({ 'x-one': '1', 'x-two': '2', 'x-three': '3' }, () => next++);

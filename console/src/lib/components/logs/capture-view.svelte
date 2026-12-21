@@ -22,8 +22,6 @@
 		'/api/v1/activity/requests/' + requestId + '/captures/' + capture.id + '/body'
 	);
 
-	// phase names where the body read stands; it is not called state, which
-	// is the rune that builds one.
 	let phase = $state<'idle' | 'loading' | 'ready' | 'error'>('idle');
 	let body = $state('');
 	let binary = $state(false);
@@ -32,20 +30,12 @@
 	let copyTimer: ReturnType<typeof setTimeout> | undefined;
 	let open = $state(false);
 
-	// A capture stored before the daemon masked credentials, or by an older
-	// daemon, still holds the key a client presented: the console masks the
-	// values again before it draws them.
 	const headers = $derived(
 		Object.entries(redactHeaders(capture.headers ?? {})).sort((a, b) => a[0].localeCompare(b[0]))
 	);
-	// A response is named by the status it came back with and a request by the
-	// method it was sent with; the label beside them says which half of the
-	// exchange the message is.
 	const response = $derived(
 		capture.kind === 'agent_response' || capture.kind === 'provider_response'
 	);
-	// A request is what an operator replays, so it carries a copy that
-	// becomes the cURL of the exchange; a response has nothing to replay.
 	const request = $derived(!response);
 	const label = $derived(
 		capture.kind === 'agent_request'
@@ -155,9 +145,7 @@
 			link.download = captureName();
 			link.click();
 			URL.revokeObjectURL(url);
-		} catch {
-			// A refused download needs no message: the browser reported it.
-		}
+		} catch {}
 	}
 
 	function captureName(): string {

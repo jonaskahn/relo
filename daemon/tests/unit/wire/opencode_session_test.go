@@ -73,16 +73,12 @@ func TestOpenCodeFreeHeadersMatchTheSignedOutCLI(t *testing.T) {
 	if first["Authorization"] != "Bearer public" {
 		t.Fatalf("headers = %#v", first)
 	}
-	// The project travels only when known: nothing hardcoded, and nothing
-	// invented for a caller that named none.
 	if _, ok := first["x-opencode-project"]; ok {
 		t.Fatalf("headers = %#v, want no project for an unknown caller", first)
 	}
 	if !openCodeSession.MatchString(first["x-opencode-session"]) || !openCodeRequest.MatchString(first["x-opencode-request"]) {
 		t.Fatalf("headers = %#v", first)
 	}
-	// The client names its conversation on every session header it sends, so
-	// the aliases have to agree with the session the lane is bound to.
 	for _, alias := range []string{"x-opencode-session-id", "x-session-affinity", "x-session-id"} {
 		if first[alias] != first["x-opencode-session"] {
 			t.Fatalf("%s = %q, want the session %q", alias, first[alias], first["x-opencode-session"])

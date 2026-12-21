@@ -660,8 +660,6 @@ func assistLabels(model string, turn assistTurn) map[string]string {
 		"used_claude_conservative": "false",
 		"used_non_gemini_model":    boolLabel(claudeOnAntigravity(model)),
 	}
-	// The first turn has no execution to name back, so the label is left off
-	// rather than filled with an id the endpoint never issued.
 	if execution := executionFor(turn.session); execution != "" {
 		labels["last_execution_id"] = execution
 	}

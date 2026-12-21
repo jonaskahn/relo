@@ -159,8 +159,6 @@ func TestDeepSeekAccountRefresh(t *testing.T) {
 		}
 	})
 
-	// The grant has no rotation endpoint, so a refusal has to ask for a new
-	// import rather than a silent retry of the same rejected token.
 	t.Run("a refused grant asks for a new import", func(t *testing.T) {
 		server := profileServer(t, http.StatusUnauthorized, `{}`, nil)
 		flow := oauth.NewDeepSeekAccountFlow(oauth.WithEndpoints(oauth.Endpoints{UserURL: server.URL}))
@@ -170,8 +168,6 @@ func TestDeepSeekAccountRefresh(t *testing.T) {
 		}
 	})
 
-	// A refused grant is what the relay turns into needs_reauth, so it has to
-	// be reported as a rejected refresh rather than a transport failure.
 	t.Run("a refusal settles the credential", func(t *testing.T) {
 		server := profileServer(t, http.StatusForbidden, `{}`, nil)
 		flow := oauth.NewDeepSeekAccountFlow(oauth.WithEndpoints(oauth.Endpoints{UserURL: server.URL}))
@@ -226,8 +222,6 @@ func TestDeepSeekAccountFailures(t *testing.T) {
 	})
 
 	t.Run("a store that cannot be read is named", func(t *testing.T) {
-		// A directory cannot be read as a file, which is the read failure that
-		// is not the harness-never-wrote-it case.
 		flow := oauth.NewDeepSeekAccountFlow(oauth.WithCredentialsPath(t.TempDir()))
 		_, err := flow.Login(context.Background(), oauth.LoginOpts{NoBrowser: true})
 		if err == nil || errors.Is(err, oauth.ErrDeepSeekHarnessMissing) {
@@ -285,8 +279,6 @@ func TestDeepSeekAccountFailures(t *testing.T) {
 		}
 	})
 
-	// The envelope has two codes, and either one being non-zero is the
-	// platform refusing the grant rather than answering with a profile.
 	t.Run("a non-zero envelope code is a refusal", func(t *testing.T) {
 		for _, body := range []string{
 			`{"code":1,"data":{"biz_code":0,"biz_data":{"id":"acct-77"}}}`,

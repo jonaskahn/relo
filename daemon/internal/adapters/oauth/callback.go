@@ -256,8 +256,6 @@ func (s *CallbackServer) forward(w http.ResponseWriter, r *http.Request) {
 	if ticket != "" {
 		target = s.broker.TicketURL(s.provider, ticket)
 	}
-	// err is the reason no code was handed over. The page the browser is
-	// sent to reports it from the login itself, so nothing here has to.
 	_ = err
 	http.Redirect(w, r, target, http.StatusSeeOther)
 }

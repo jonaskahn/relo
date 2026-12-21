@@ -10,8 +10,6 @@
 
 	let { blocks }: Props = $props();
 
-	// A heading inside a reply sits under the answer's own heading, so the
-	// levels start at h4 and step down to h6 as the marks deepen.
 	const HEADING_CLASS = [
 		'text-lg font-semibold tracking-tight',
 		'text-lg font-semibold tracking-tight',
@@ -33,8 +31,6 @@
 </script>
 
 {#snippet inlineNodes(nodes: Inline[])}
-	<!-- The parser numbers nothing, so a node is its own identity: the tree it returned is the
-	     same tree for the life of the render, and a new reply replaces it whole. -->
 	{#each nodes as node (node)}
 		{#if node.kind === 'text'}{node.text}
 		{:else if node.kind === 'break'}<br />
@@ -59,7 +55,6 @@
 {/snippet}
 
 {#snippet blockNodes(list: Block[])}
-	<!-- No id on a block either: see the note on the inline tree above. -->
 	{#each list as node (node)}
 		{#if node.kind === 'paragraph'}
 			<p>{@render inlineNodes(node.children)}</p>

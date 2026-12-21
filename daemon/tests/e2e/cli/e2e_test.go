@@ -72,8 +72,6 @@ func TestBinaryCommands(t *testing.T) {
 		lifecycleHome := newHome(t)
 		lifecycleEnv := commandEnv(lifecycleHome)
 		port := freePort(t)
-		// Whatever the assertions do, the daemon this test starts does not
-		// outlive it.
 		t.Cleanup(func() { _, _, _ = runBinary(t, binary, lifecycleEnv, "daemon", "stop") })
 
 		stdout, stderr, err := runBinary(t, binary, lifecycleEnv, "daemon", "start", "--port", fmt.Sprint(port))

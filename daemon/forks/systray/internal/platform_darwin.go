@@ -25,75 +25,64 @@ const menuItemCallbackBaseID = 1000
 var darwinSels struct {
 	once sync.Once
 
-	// NSObject
 	alloc   darwin.SEL
 	init    darwin.SEL
 	release darwin.SEL
 
-	// NSApplication
 	sharedApplication       darwin.SEL
 	setActivationPolicy     darwin.SEL
 	run                     darwin.SEL
 	stop                    darwin.SEL
 	finishLaunching         darwin.SEL
 	setApplicationIconImage darwin.SEL
-	nextEventMatchingMask   darwin.SEL // nextEventMatchingMask:untilDate:inMode:dequeue:
+	nextEventMatchingMask   darwin.SEL
 	sendEvent               darwin.SEL
 
-	// NSStatusBar
 	systemStatusBar   darwin.SEL
-	statusItemWithLen darwin.SEL // statusItemWithLength:
-	removeStatusItem  darwin.SEL // removeStatusItem:
+	statusItemWithLen darwin.SEL
+	removeStatusItem  darwin.SEL
 
-	// NSStatusItem
 	button              darwin.SEL
-	setMenu             darwin.SEL // setMenu:
-	popUpStatusItemMenu darwin.SEL // popUpStatusItemMenu:
+	setMenu             darwin.SEL
+	popUpStatusItemMenu darwin.SEL
 
-	// NSStatusBarButton (NSButton subclass)
-	setImage       darwin.SEL // setImage:
-	setToolTip     darwin.SEL // setToolTip:
-	setTarget      darwin.SEL // setTarget:
-	setAction      darwin.SEL // setAction:
-	sendActionOn   darwin.SEL // sendActionOn:
-	processInfo    darwin.SEL // processInfo
-	setProcessName darwin.SEL // setProcessName:
-	mainMenu       darwin.SEL // mainMenu
-	submenu        darwin.SEL // submenu
-	itemAtIndex    darwin.SEL // itemAtIndex:
-	numberOfItems  darwin.SEL // numberOfItems
-	action         darwin.SEL // action
-	removeItem     darwin.SEL // removeItem:
+	setImage       darwin.SEL
+	setToolTip     darwin.SEL
+	setTarget      darwin.SEL
+	setAction      darwin.SEL
+	sendActionOn   darwin.SEL
+	processInfo    darwin.SEL
+	setProcessName darwin.SEL
+	mainMenu       darwin.SEL
+	submenu        darwin.SEL
+	itemAtIndex    darwin.SEL
+	numberOfItems  darwin.SEL
+	action         darwin.SEL
+	removeItem     darwin.SEL
 
-	// NSImage
-	initWithData darwin.SEL // initWithData:
-	setSize      darwin.SEL // setSize:
-	setTemplate  darwin.SEL // setTemplate:
+	initWithData darwin.SEL
+	setSize      darwin.SEL
+	setTemplate  darwin.SEL
 
-	// NSMenu
 	initWithTitle               darwin.SEL
-	addItem                     darwin.SEL // addItem:
+	addItem                     darwin.SEL
 	separatorItem               darwin.SEL
-	setSubmenu                  darwin.SEL // setSubmenu:
-	initWithTitleActionKeyEquiv darwin.SEL // initWithTitle:action:keyEquivalent:
-	setState                    darwin.SEL // setState:
-	setEnabled                  darwin.SEL // setEnabled:
-	setHidden                   darwin.SEL // setHidden:
+	setSubmenu                  darwin.SEL
+	initWithTitleActionKeyEquiv darwin.SEL
+	setState                    darwin.SEL
+	setEnabled                  darwin.SEL
+	setHidden                   darwin.SEL
 
-	// NSObject main-thread dispatch
-	performSelectorOnMainThread darwin.SEL // performSelectorOnMainThread:withObject:waitUntilDone:
+	performSelectorOnMainThread darwin.SEL
 
-	// NSDate
 	distantPast   darwin.SEL
 	distantFuture darwin.SEL
 
-	// NSUserNotificationCenter
 	defaultUserNotificationCenter darwin.SEL
-	deliverNotification           darwin.SEL // deliverNotification:
+	deliverNotification           darwin.SEL
 
-	// NSUserNotification
-	setTitle           darwin.SEL // setTitle:
-	setInformativeText darwin.SEL // setInformativeText:
+	setTitle           darwin.SEL
+	setInformativeText darwin.SEL
 }
 
 // Classes used by the darwin tray implementation.
@@ -114,12 +103,10 @@ var darwinClasses struct {
 
 func initDarwinSels() {
 	darwinSels.once.Do(func() {
-		// NSObject
 		darwinSels.alloc = darwin.RegisterSelector("alloc")
 		darwinSels.init = darwin.RegisterSelector("init")
 		darwinSels.release = darwin.RegisterSelector("release")
 
-		// NSApplication
 		darwinSels.sharedApplication = darwin.RegisterSelector("sharedApplication")
 		darwinSels.setActivationPolicy = darwin.RegisterSelector("setActivationPolicy:")
 		darwinSels.run = darwin.RegisterSelector("run")
@@ -130,17 +117,14 @@ func initDarwinSels() {
 			"nextEventMatchingMask:untilDate:inMode:dequeue:")
 		darwinSels.sendEvent = darwin.RegisterSelector("sendEvent:")
 
-		// NSStatusBar
 		darwinSels.systemStatusBar = darwin.RegisterSelector("systemStatusBar")
 		darwinSels.statusItemWithLen = darwin.RegisterSelector("statusItemWithLength:")
 		darwinSels.removeStatusItem = darwin.RegisterSelector("removeStatusItem:")
 
-		// NSStatusItem
 		darwinSels.button = darwin.RegisterSelector("button")
 		darwinSels.setMenu = darwin.RegisterSelector("setMenu:")
 		darwinSels.popUpStatusItemMenu = darwin.RegisterSelector("popUpStatusItemMenu:")
 
-		// NSStatusBarButton (NSButton)
 		darwinSels.setImage = darwin.RegisterSelector("setImage:")
 		darwinSels.setToolTip = darwin.RegisterSelector("setToolTip:")
 		darwinSels.setTarget = darwin.RegisterSelector("setTarget:")
@@ -155,12 +139,10 @@ func initDarwinSels() {
 		darwinSels.action = darwin.RegisterSelector("action")
 		darwinSels.removeItem = darwin.RegisterSelector("removeItem:")
 
-		// NSImage
 		darwinSels.initWithData = darwin.RegisterSelector("initWithData:")
 		darwinSels.setSize = darwin.RegisterSelector("setSize:")
 		darwinSels.setTemplate = darwin.RegisterSelector("setTemplate:")
 
-		// NSMenu
 		darwinSels.initWithTitle = darwin.RegisterSelector("initWithTitle:")
 		darwinSels.addItem = darwin.RegisterSelector("addItem:")
 		darwinSels.separatorItem = darwin.RegisterSelector("separatorItem")
@@ -173,16 +155,13 @@ func initDarwinSels() {
 		darwinSels.performSelectorOnMainThread = darwin.RegisterSelector(
 			"performSelectorOnMainThread:withObject:waitUntilDone:")
 
-		// NSDate
 		darwinSels.distantPast = darwin.RegisterSelector("distantPast")
 		darwinSels.distantFuture = darwin.RegisterSelector("distantFuture")
 
-		// NSUserNotificationCenter
 		darwinSels.defaultUserNotificationCenter = darwin.RegisterSelector(
 			"defaultUserNotificationCenter")
 		darwinSels.deliverNotification = darwin.RegisterSelector("deliverNotification:")
 
-		// NSUserNotification
 		darwinSels.setTitle = darwin.RegisterSelector("setTitle:")
 		darwinSels.setInformativeText = darwin.RegisterSelector("setInformativeText:")
 	})
@@ -205,19 +184,19 @@ func initDarwinClasses() {
 
 // darwinTray implements PlatformTray using NSStatusBar/NSStatusItem.
 type darwinTray struct {
-	statusBar  darwin.ID // [NSStatusBar systemStatusBar]
-	statusItem darwin.ID // NSStatusItem
-	btn        darwin.ID // NSStatusBarButton (from [statusItem button])
-	nsMenu     darwin.ID // NSMenu attached to the status item
-	target     darwin.ID // GoSystrayTarget instance for click action routing
+	statusBar  darwin.ID
+	statusItem darwin.ID
+	btn        darwin.ID
+	nsMenu     darwin.ID
+	target     darwin.ID
 
 	callbacks *Callbacks
-	iconData  []byte // stored PNG for recovery after Hide/Show
+	iconData  []byte
 
 	// menuActions maps menu item indices to their callbacks.
 	// Populated when SetMenu builds the NSMenu hierarchy.
 	menuActions    map[int]func()
-	nsItems        map[uint32]darwin.ID // item.ID() -> NSMenuItem handle (incl. submenus)
+	nsItems        map[uint32]darwin.ID
 	menuMu         sync.Mutex
 	pendingUpdates map[uint32]menuItemSnapshot
 	destroying     bool
@@ -262,50 +241,38 @@ func ensureNSApplicationLaunched() {
 	initDarwinSels()
 	initDarwinClasses()
 
-	// Get or create the shared NSApplication.
 	nsApp := darwinClasses.NSApplication.Send(darwinSels.sharedApplication)
 	if nsApp.IsNil() {
 		return
 	}
 
-	// Finish launching is required before the event loop can process events
-	// and before the window-server connection is available for UI objects.
 	nsApp.Send(darwinSels.finishLaunching)
 }
 
 // Create initializes the NSStatusBar item and sets up click handling.
 func (t *darwinTray) Create() error {
-	// NSApplication must be launched before creating the status item;
-	// otherwise AppKit aborts in CGSConnectionByID when the process has no
-	// window-server connection yet.
 	ensureNSApplicationLaunched()
 
-	// Get the system status bar.
 	t.statusBar = darwinClasses.NSStatusBar.Send(darwinSels.systemStatusBar)
 	if t.statusBar.IsNil() {
 		return errors.New("darwin: failed to get NSStatusBar")
 	}
 
-	// Create status item with variable length.
-	// [statusBar statusItemWithLength:NSVariableStatusItemLength]
 	t.statusItem = t.statusBar.SendDouble(darwinSels.statusItemWithLen, nsVariableStatusItemLength)
 	if t.statusItem.IsNil() {
 		return errors.New("darwin: failed to create NSStatusItem")
 	}
 
-	// Get the button associated with the status item.
 	t.btn = t.statusItem.Send(darwinSels.button)
 	if t.btn.IsNil() {
 		return errors.New("darwin: NSStatusItem has no button")
 	}
 
-	// Register custom ObjC target class for click action routing.
 	targetClass, err := registerGoSystrayTarget()
 	if err != nil {
 		return fmt.Errorf("darwin: register target class: %w", err)
 	}
 
-	// Create an instance of the target and set it on the button.
 	t.target = darwin.ID(targetClass).Send(darwinSels.alloc)
 	t.target = t.target.Send(darwinSels.init)
 	if t.target.IsNil() {
@@ -315,15 +282,11 @@ func (t *darwinTray) Create() error {
 		return errors.New("darwin: failed to install status button click handler")
 	}
 
-	// Register in tray registry so ObjC callbacks can route to this instance.
 	trayRegistryMu.Lock()
 	trayRegistryMap[t.target.Ptr()] = t
 	buttonRegistry[t.btn.Ptr()] = t
 	trayRegistryMu.Unlock()
 
-	// Set the button's target to our GoSystrayTarget instance and its action
-	// to the trayClicked: selector. When the user clicks the status item
-	// button, the ObjC runtime sends trayClicked: to our target.
 	t.btn.SendPtr(darwinSels.setTarget, t.target.Ptr())
 	trayClickedSel := darwin.RegisterSelector("trayClicked:")
 	t.btn.SendPtr(darwinSels.setAction, uintptr(trayClickedSel))
@@ -348,8 +311,6 @@ func registerGoSystrayTarget() (darwin.Class, error) {
 			return
 		}
 
-		// Add trayClicked: method — called when the status bar button is clicked.
-		// ObjC signature: -(void)trayClicked:(id)sender → "v@:@"
 		trayClickedIMP := ffi.NewCallback(func(self, sel, sender uintptr) uintptr {
 			trayRegistryMu.RLock()
 			t := trayRegistryMap[self]
@@ -363,9 +324,6 @@ func registerGoSystrayTarget() (darwin.Class, error) {
 		})
 		darwin.ClassAddMethod(cls, darwin.RegisterSelector("trayClicked:"), trayClickedIMP, "v@:@")
 
-		// Add menuItemClicked: method — called when a menu item is clicked.
-		// We use the sender's tag to look up the Go callback.
-		// ObjC signature: -(void)menuItemClicked:(NSMenuItem*)sender → "v@:@"
 		menuClickedIMP := ffi.NewCallback(func(self, sel, sender uintptr) uintptr {
 			trayRegistryMu.RLock()
 			t := trayRegistryMap[self]
@@ -382,17 +340,12 @@ func registerGoSystrayTarget() (darwin.Class, error) {
 			t.menuMu.Unlock()
 
 			if fn != nil {
-				// AppKit is tracking the menu on this thread. A callback that
-				// waits here (the Quit item drains the daemon) keeps the menu
-				// open and holds the removal until the next click.
 				go fn()
 			}
 			return 0
 		})
 		darwin.ClassAddMethod(cls, darwin.RegisterSelector("menuItemClicked:"), menuClickedIMP, "v@:@")
 
-		// Add drainUpdates: method — called on main thread via performSelectorOnMainThread.
-		// Applies captured menu state on the main thread.
 		drainUpdatesIMP := ffi.NewCallback(func(self, sel, sender uintptr) uintptr {
 			trayRegistryMu.RLock()
 			t := trayRegistryMap[self]
@@ -461,7 +414,6 @@ func (t *darwinTray) SetIcon(png []byte) error {
 		return errors.New("darwin: failed to create NSImage from PNG data")
 	}
 
-	// [button setImage:nsImage]
 	t.btn.SendPtr(darwinSels.setImage, nsImage.Ptr())
 
 	return nil
@@ -492,7 +444,6 @@ func (t *darwinTray) SetTemplateIcon(png []byte) error {
 		return errors.New("darwin: failed to create template NSImage")
 	}
 
-	// [button setImage:nsImage]
 	t.btn.SendPtr(darwinSels.setImage, nsImage.Ptr())
 
 	return nil
@@ -504,13 +455,11 @@ func createNSImage(png []byte, template bool) darwin.ID {
 	initDarwinSels()
 	initDarwinClasses()
 
-	// Create NSData from the raw PNG bytes.
 	nsData := darwin.NewNSData(png)
 	if nsData.IsNil() {
 		return 0
 	}
 
-	// [[NSImage alloc] initWithData:nsData]
 	nsImage := darwinClasses.NSImage.Send(darwinSels.alloc)
 	if nsImage.IsNil() {
 		return 0
@@ -520,10 +469,8 @@ func createNSImage(png []byte, template bool) darwin.ID {
 		return 0
 	}
 
-	// [nsImage setSize:NSMakeSize(22, 22)] — standard menu bar icon size
 	nsImage.SendSize(darwinSels.setSize, darwin.NSSize{Width: 22, Height: 22})
 
-	// [nsImage setTemplate:YES] if requested
 	if template {
 		nsImage.SendBool(darwinSels.setTemplate, true)
 	}
@@ -542,7 +489,6 @@ func (t *darwinTray) SetTooltip(text string) error {
 		return errors.New("darwin: failed to create NSString for tooltip")
 	}
 
-	// [button setToolTip:nsString]
 	t.btn.SendPtr(darwinSels.setToolTip, nsStr.Ptr())
 
 	return nil
@@ -587,16 +533,12 @@ func (t *darwinTray) SetMenu(menu *Menu) error {
 	}
 
 	if menu == nil {
-		// Remove the menu. When no menu is set, the button action (trayClicked:)
-		// fires on click.
 		t.statusItem.SendPtr(darwinSels.setMenu, 0)
 		t.nsMenu = 0
 		return nil
 	}
 
-	// Build the NSMenu hierarchy.
 	t.menuMu.Lock()
-	// Clear old actions and item handle mappings.
 	t.menuActions = make(map[int]func())
 	t.nsItems = make(map[uint32]darwin.ID)
 	t.menuMu.Unlock()
@@ -616,8 +558,6 @@ func (t *darwinTray) ShowMenu() error {
 	if t.statusItem.IsNil() || t.nsMenu.IsNil() {
 		return nil
 	}
-	// AppKit's nested tracking loop bypasses the outer event pump. Service
-	// captured state there too, so disabled rows and removal update while open.
 	timer := darwin.NewTimer(0.02, t.target, darwin.RegisterSelector("drainUpdates:"))
 	runLoop := darwin.ID(darwin.GetClass("NSRunLoop")).Send(darwin.RegisterSelector("currentRunLoop"))
 	common := darwin.NewNSString("kCFRunLoopCommonModes")
@@ -636,7 +576,6 @@ func (t *darwinTray) buildNSMenu(title string, menu *Menu, counter *int) darwin.
 	initDarwinSels()
 	initDarwinClasses()
 
-	// Create NSMenu.
 	nsMenu := darwinClasses.NSMenu.Send(darwinSels.alloc)
 	if nsMenu.IsNil() {
 		return 0
@@ -666,7 +605,6 @@ func (t *darwinTray) buildNSMenu(title string, menu *Menu, counter *int) darwin.
 			}
 
 		case MenuItemSubmenu:
-			// Create a placeholder NSMenuItem for the submenu.
 			nsLabel := darwin.NewNSString(snapshot.label)
 			emptyKey := darwin.NewNSString("")
 			nsItem := darwinClasses.NSMenuItem.Send(darwinSels.alloc)
@@ -677,7 +615,6 @@ func (t *darwinTray) buildNSMenu(title string, menu *Menu, counter *int) darwin.
 			}
 			nsItem.SendBool(darwinSels.setHidden, snapshot.hidden)
 
-			// Build the submenu recursively.
 			subMenu := t.buildNSMenu(snapshot.label, item.Submenu, counter)
 			if !subMenu.IsNil() {
 				nsItem.SendPtr(darwinSels.setSubmenu, subMenu.Ptr())
@@ -685,16 +622,11 @@ func (t *darwinTray) buildNSMenu(title string, menu *Menu, counter *int) darwin.
 
 			nsMenu.SendPtr(darwinSels.addItem, nsItem.Ptr())
 
-			// Store the submenu container handle for dynamic updates.
-			// Submenu containers are NSMenuItems like any other — users can
-			// call SetLabel/SetDisabled on the *MenuItem returned by
-			// AddSubmenu, so it must be resolvable via nsItems.
 			t.menuMu.Lock()
 			t.nsItems[snapshot.id] = nsItem
 			t.menuMu.Unlock()
 
 		default:
-			// Normal or checkbox item.
 			idx := *counter
 			*counter++
 
@@ -702,7 +634,6 @@ func (t *darwinTray) buildNSMenu(title string, menu *Menu, counter *int) darwin.
 			emptyKey := darwin.NewNSString("")
 			nsItem := darwinClasses.NSMenuItem.Send(darwinSels.alloc)
 
-			// Set action to menuItemClicked: on our target.
 			nsItem = darwin.MsgSend3Ptr(nsItem, darwinSels.initWithTitleActionKeyEquiv,
 				nsLabel.Ptr(), uintptr(menuClickedSel), emptyKey.Ptr())
 			if nsItem.IsNil() {
@@ -710,21 +641,15 @@ func (t *darwinTray) buildNSMenu(title string, menu *Menu, counter *int) darwin.
 			}
 			nsItem.SendBool(darwinSels.setHidden, snapshot.hidden)
 
-			// Set the target so Cocoa sends the action to our GoSystrayTarget.
 			nsItem.SendPtr(darwinSels.setTarget, t.target.Ptr())
 
-			// Set tag for callback routing.
-			// [nsItem setTag:idx]
 			setTagSel := darwin.RegisterSelector("setTag:")
 			nsItem.SendInt(setTagSel, int64(idx))
 
-			// Set checked state for checkbox items.
-			// NSControlStateValueOn = 1, NSControlStateValueOff = 0
 			if snapshot.itemType == MenuItemCheckbox && snapshot.checked {
 				nsItem.SendInt(darwinSels.setState, 1)
 			}
 
-			// Set icon if provided.
 			if len(snapshot.icon) > 0 {
 				nsImage := createNSImage(snapshot.icon, false)
 				if !nsImage.IsNil() {
@@ -732,9 +657,6 @@ func (t *darwinTray) buildNSMenu(title string, menu *Menu, counter *int) darwin.
 				}
 			}
 
-			// Register Go callback and map item ID to NSMenuItem handle for
-			// UpdateItem lookup. itemWithTag: only searches the root menu, so
-			// items inside submenus must be resolved via this map.
 			t.menuMu.Lock()
 			if item.OnClick != nil {
 				t.menuActions[idx] = item.OnClick
@@ -771,11 +693,8 @@ func (t *darwinTray) updateItem(item menuItemSnapshot) error {
 }
 
 func (t *darwinTray) dispatchPendingUpdates() {
-	// Common modes include menu tracking; no mouse event should be needed to drain.
 	common := darwin.NewNSString("kCFRunLoopCommonModes")
 	if common.IsNil() {
-		// Building the modes array with a nil string raises an ObjC exception,
-		// which no Go caller can recover from. Drain on the default mode instead.
 		darwin.MsgSend3Ptr(t.target, darwinSels.performSelectorOnMainThread,
 			uintptr(darwin.RegisterSelector("drainUpdates:")), 0, 0)
 		t.postWakeEvent()
@@ -867,26 +786,22 @@ func (t *darwinTray) ShowNotification(title, message string) error {
 	initDarwinSels()
 	initDarwinClasses()
 
-	// Create NSUserNotification.
 	notification := darwinClasses.NSUserNotification.Send(darwinSels.alloc)
 	notification = notification.Send(darwinSels.init)
 	if notification.IsNil() {
 		return errors.New("darwin: failed to create NSUserNotification")
 	}
 
-	// Set title.
 	nsTitle := darwin.NewNSString(title)
 	if !nsTitle.IsNil() {
 		notification.SendPtr(darwinSels.setTitle, nsTitle.Ptr())
 	}
 
-	// Set informative text (body).
 	nsMessage := darwin.NewNSString(message)
 	if !nsMessage.IsNil() {
 		notification.SendPtr(darwinSels.setInformativeText, nsMessage.Ptr())
 	}
 
-	// Deliver via the default notification center.
 	center := darwinClasses.NSUserNotificationCenter.Send(darwinSels.defaultUserNotificationCenter)
 	if center.IsNil() {
 		return errors.New("darwin: failed to get NSUserNotificationCenter")
@@ -901,11 +816,9 @@ func (t *darwinTray) ShowNotification(title, message string) error {
 // after Create(), so this is effectively a no-op unless Hide() was called.
 func (t *darwinTray) Show() error {
 	if !t.statusItem.IsNil() {
-		// Already visible.
 		return nil
 	}
 
-	// Re-create the status item if it was removed by Hide().
 	if t.statusBar.IsNil() {
 		return errors.New("darwin: tray not created")
 	}
@@ -917,19 +830,16 @@ func (t *darwinTray) Show() error {
 
 	t.btn = t.statusItem.Send(darwinSels.button)
 
-	// Restore icon if we had one.
 	if len(t.iconData) > 0 {
 		if err := t.SetIcon(t.iconData); err != nil {
 			slog.Warn("darwin: failed to restore icon after Show", "err", err)
 		}
 	}
 
-	// Restore menu if we had one.
 	if !t.nsMenu.IsNil() {
 		t.statusItem.SendPtr(darwinSels.setMenu, t.nsMenu.Ptr())
 	}
 
-	// Restore target/action for click handling.
 	if !t.target.IsNil() && !t.btn.IsNil() {
 		t.btn.SendPtr(darwinSels.setTarget, t.target.Ptr())
 		trayClickedSel := darwin.RegisterSelector("trayClicked:")
@@ -946,7 +856,6 @@ func (t *darwinTray) Hide() error {
 		return nil
 	}
 
-	// [statusBar removeStatusItem:statusItem]
 	t.statusBar.SendPtr(darwinSels.removeStatusItem, t.statusItem.Ptr())
 	t.statusItem = 0
 	t.btn = 0
@@ -958,8 +867,6 @@ func (t *darwinTray) Hide() error {
 // On macOS, NSStatusItem does not provide a direct API for this.
 // Returns zeros; callers should not depend on this for positioning.
 func (t *darwinTray) Bounds() (int, int, int, int) {
-	// NSStatusItem window frame could be queried via [[[statusItem button] window] frame],
-	// but this requires NSRect return handling. For v1, return zeros.
 	return 0, 0, 0, 0
 }
 
@@ -971,7 +878,6 @@ func (t *darwinTray) Run() error {
 	initDarwinSels()
 	initDarwinClasses()
 
-	// Get or create the shared NSApplication.
 	nsApp := darwinClasses.NSApplication.Send(darwinSels.sharedApplication)
 	if nsApp.IsNil() {
 		return errors.New("darwin: failed to get NSApplication")
@@ -980,15 +886,10 @@ func (t *darwinTray) Run() error {
 	runningNSApp = nsApp
 	trayRegistryMu.Unlock()
 
-	// Finish launching is required before the event loop can process events.
 	nsApp.Send(darwinSels.finishLaunching)
 
-	// AppKit's selector queue was not serviced by NSApp.run through Go FFI.
-	// Drain from the event pump itself so removal never needs another click.
 	mode := darwin.NewNSString("kCFRunLoopDefaultMode")
 	if mode.IsNil() {
-		// nextEventMatchingMask: with a nil mode never returns, which would
-		// wedge the tray for the life of the process.
 		trayRegistryMu.Lock()
 		if runningNSApp == nsApp {
 			runningNSApp = 0
@@ -1037,13 +938,10 @@ func (t *darwinTray) destroyOnMainThread() {
 	if !t.nsMenu.IsNil() {
 		t.nsMenu.Send(darwin.RegisterSelector("cancelTracking"))
 	}
-	// Remove the status item from the menu bar.
 	if !t.statusBar.IsNil() && !t.statusItem.IsNil() {
 		t.statusBar.SendPtr(darwinSels.removeStatusItem, t.statusItem.Ptr())
 	}
 
-	// Unregister from tray registry before releasing the target. Only the final
-	// tray owns shutdown of the shared application event loop.
 	lastTray := false
 	var nsApp darwin.ID
 	if !t.target.IsNil() {
@@ -1055,7 +953,6 @@ func (t *darwinTray) destroyOnMainThread() {
 		trayRegistryMu.Unlock()
 	}
 
-	// Release ObjC objects.
 	t.menuMu.Lock()
 	defer t.menuMu.Unlock()
 	if !t.target.IsNil() {

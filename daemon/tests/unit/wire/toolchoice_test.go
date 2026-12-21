@@ -139,7 +139,6 @@ func toolNames(t *testing.T, body map[string]any) []string {
 			names = append(names, name)
 			continue
 		}
-		// The Chat wire nests the name one level down, under the function.
 		if nested, ok := tool["function"].(map[string]any); ok {
 			if name, ok := nested["name"].(string); ok {
 				names = append(names, name)
@@ -170,9 +169,7 @@ func TestToolChoiceSurvivesTranslation(t *testing.T) {
 	families := []struct {
 		name  string
 		codec wire.Codec
-		// want is the choice the upstream body must carry, which differs per
-		// wire because the wires name the same decision differently.
-		want map[string]any
+		want  map[string]any
 	}{
 		{
 			name: "openai-chat", codec: openaichat.Module(),

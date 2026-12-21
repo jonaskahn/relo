@@ -11,8 +11,6 @@
 
 	let { options, value = '', disabled = false, onchange }: Props = $props();
 
-	// Every format carries one line of prose, so a choice is made on what the
-	// format does rather than on its name.
 	const explain: Record<string, string> = {
 		'openai-chat': 'ui.pages.providersPage.format.openaiChat',
 		'openai-responses': 'ui.pages.providersPage.format.openaiResponses',

@@ -44,15 +44,10 @@
 		freeEnabled: boolean;
 		freeBusy: boolean;
 		onfreetoggle: (enabled: boolean) => void;
-		// presetProviderId names a connection the operator is already inside, so
-		// the flow opens on the connect step with that provider chosen.
 		presetProviderId?: string;
 		modelsdev?: ModelsDevState | null;
 		providers: Provider[];
 		onadded: (providerId: string) => void;
-		// ondiscarded tells the page the flow closed without adding anything,
-		// so the connection list resyncs and any connection a sign-in left
-		// half-finished is not left on screen.
 		ondiscarded: () => void;
 		onrefreshdev: () => Promise<void>;
 	}
@@ -83,8 +78,6 @@
 	let refreshNote = $state('');
 	let reviewId = $state('');
 	let reviewLabel = $state('');
-	// idEdited and labelEdited track whether the operator touched the two
-	// suggested fields. Automatic free-only markers never overwrite an edit.
 	let idEdited = $state(false);
 	let labelEdited = $state(false);
 	let autoId = $state('');
@@ -92,8 +85,6 @@
 	let disabled = $state<string[]>([]);
 	let working = $state(false);
 	let discardOpen = $state(false);
-	// addCompleted marks a close that a save already answered for, and notified
-	// keeps one close from telling the page twice.
 	let addCompleted = $state(false);
 	let notified = false;
 
@@ -115,8 +106,6 @@
 	const takenIds = $derived(providers.map((provider) => provider.id));
 	const takenLabels = $derived(providers.map((provider) => provider.label));
 
-	// The same template may back more than one provider, which is what the
-	// "add a key" choice has to name exactly.
 	const targets = $derived(
 		providers.filter(
 			(provider) => provider.template_id === draft.templateId || provider.id === draft.templateId
@@ -162,14 +151,10 @@
 		notified = false;
 	}
 
-	// Opening the flow starts it clean. A connection the operator is already
-	// inside opens on its connect step; every other visit starts at the first.
 	$effect(() => {
 		if (open) reset();
 	});
 
-	// A free row can disappear when the operator turns free connections off or
-	// refreshes the template list; the pending pick must not survive it.
 	$effect(() => {
 		const row = selectedRow;
 		if (row === null) return;
@@ -198,8 +183,6 @@
 		const isAdded = target.length > 0;
 		const signIn =
 			(row.template?.login_methods ?? []).length > 0 || row.template?.kind === 'signin';
-		// A provider that already exists keeps the settings it was added with, so
-		// the connection fields open from what it holds rather than empty.
 		const variables = { ...defaultVariables(row.template), ...(target[0]?.variables ?? {}) };
 		draft = {
 			...emptyStepperState(),
@@ -357,8 +340,6 @@
 		}
 	}
 
-	// Review's free-only mode owns two automatic markers while the operator has
-	// not typed over them: the -free id suffix and a native-language label mark.
 	$effect(() => {
 		const freeOnly = isFreeOnlySelection(probe?.models ?? [], disabled);
 		if (freeOnly) {
@@ -402,8 +383,6 @@
 	}
 
 	function requestClose() {
-		// A finished sign-in already stored its connection and its account, so
-		// closing the flow discards nothing an operator would miss.
 		if (addCompleted) {
 			open = false;
 			reset();
@@ -436,7 +415,6 @@
 						body: JSON.stringify(model)
 					});
 				} catch (error) {
-					// A model the connection already has is not a failure to report.
 					if (error instanceof ApiError && error.status === 409) continue;
 					refused.push(
 						$t('ui.pages.providersPage.verify.modelRefused', {
@@ -462,8 +440,6 @@
 	}
 
 	function back() {
-		// A flow that opened inside one connection has no provider step to go
-		// back to, so Back leaves it.
 		if (step === 'connect' && presetProviderId !== '') {
 			requestClose();
 			return;
@@ -489,8 +465,6 @@
 				: ''
 	);
 
-	// A key path continues once its probe verified the connection, and a
-	// sign-in once the login finished the account it stores.
 	const canContinue = $derived(
 		!probing && !working && (draft.path === 'signin' ? signedInAs !== '' : probe !== null)
 	);

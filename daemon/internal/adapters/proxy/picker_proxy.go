@@ -320,9 +320,6 @@ func (p *PickerProxy) terminate(conn net.Conn) {
 	if _, err := io.WriteString(conn, "HTTP/1.1 200 Connection Established\r\n\r\n"); err != nil {
 		return
 	}
-	// The wrapper sits under TLS, so the server still receives the *tls.Conn
-	// itself and the wrapper learns when that connection is closed, even if the
-	// server hands it to an upgraded stream.
 	signalled := &closeSignalledConn{Conn: conn, closed: make(chan struct{})}
 	tlsConn := tls.Server(signalled, &tls.Config{
 		GetCertificate: p.opts.Authority.GetCertificate,
@@ -344,8 +341,6 @@ func (p *PickerProxy) reverse(target *url.URL) http.Handler {
 			r.SetURL(target)
 			r.Out.Host = target.Host
 			if isDesktopBootstrap(r.In) {
-				// Dropping the header lets the transport negotiate gzip itself and hand
-				// back decoded bytes to rewrite.
 				r.Out.Header.Del("Accept-Encoding")
 			}
 		},
@@ -372,7 +367,6 @@ func (p *PickerProxy) modify(response *http.Response) error {
 	}
 	body, err := io.ReadAll(io.LimitReader(response.Body, maxCatalogBytes+1))
 	if err != nil || len(body) > maxCatalogBytes {
-		// Too big or cut short: what was read goes first, the rest follows as it is.
 		response.Body = readCloser{Reader: io.MultiReader(bytesReader(body), response.Body), closer: response.Body}
 		return nil
 	}

@@ -164,13 +164,11 @@ describe('usage sorting', () => {
 			'a',
 			'q'
 		]);
-		// Both trained rows carry the same token count, so the stable group key decides.
 		expect(sortUsageRows(rows, { key: 'tokens', descending: true }).map((i) => i.key)).toEqual([
 			'a',
 			'b',
 			'q'
 		]);
-		// The quieter row served fewer requests over the same total time, so its average is higher.
 		expect(sortUsageRows(rows, { key: 'latency', descending: true }).map((i) => i.key)).toEqual([
 			'a',
 			'b',
@@ -238,7 +236,6 @@ describe('usage insights', () => {
 	it('headlines nothing when every group is empty or unnamed', () => {
 		expect(usageInsights([], 'spend')).toEqual([]);
 		expect(usageInsights([entry('', { Requests: 0 })], 'requests')).toEqual([]);
-		// A group whose only traffic is unpriced still has no spend to share.
 		expect(
 			usageInsights([entry('free', { Requests: 10 }, { spend: { text: '—', weight: 0 } })], 'spend')
 		).toEqual([{ kind: 'requests', entry: expect.objectContaining({ key: 'free' }) }]);

@@ -1,8 +1,3 @@
-// Reading a captured agent request back into the turns the Chat tester can
-// carry. The capture is the raw wire payload an agent sent, in one of the three
-// dialects Relo speaks; the tester's conversation is text-only, so the reader
-// keeps the words and names what it had to drop rather than hiding it.
-
 import {
 	newId,
 	type ChatFormat,
@@ -103,9 +98,6 @@ export function seedFromCapture(
 function formatOf(body: Record<string, unknown>): ChatFormat | null {
 	if (Array.isArray(body.input)) return 'openai-responses';
 	if (!Array.isArray(body.messages)) return null;
-	// An Anthropic body always carries max_tokens, and its system is either a
-	// string or a list of blocks at the top level. A chat body puts the system
-	// in the messages themselves.
 	const system = body.system;
 	if (body.max_tokens !== undefined) return 'anthropic';
 	if (typeof system === 'string' || Array.isArray(system)) return 'anthropic';
@@ -308,8 +300,6 @@ function readAnthropicEntries(value: unknown): CapturedEntry[] {
 				else if (kind === 'thinking' || kind === 'redacted_thinking')
 					textParts.push({ kind: 'thinking' });
 			}
-		// Anthropic carries tool results inside user turns: split them into their
-		// own cards so the exchange reads the way it happened.
 		if (toolResults.length > 0) entries.push({ role: 'tool', parts: toolResults });
 		const rest = [...textParts, ...toolCalls];
 		if (rest.length > 0) entries.push({ role: role as CapturedEntry['role'], parts: rest });
@@ -448,7 +438,6 @@ export function threadOfSeed(seed: CapturedChatSeed, settings: ChatSettings): Ch
 	let pending = '';
 	for (const message of seed.messages) {
 		if (message.role === 'user') {
-			// A prompt with no answer behind it cannot be a completed turn.
 			pending = message.content;
 			continue;
 		}

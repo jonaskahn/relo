@@ -22,8 +22,6 @@ func TestAntigravityProber(t *testing.T) {
 		upstream := testkit.MockUpstream(t, map[string]string{
 			"/v1internal:fetchAvailableModels": "google/antigravity_models.json",
 		})
-		// The summary is not served here, so the account falls back to the
-		// per-model listing.
 		prober := quota.NewAntigravityProber(quota.ProberOptions{BaseURL: upstream.URL})
 		windows, err := prober.Probe(context.Background(), activity.Credential{ID: "credential-1", AccessToken: "token"})
 		if err != nil {
@@ -207,8 +205,6 @@ func TestAntigravityProber(t *testing.T) {
 			t.Fatal("the listing ran even though the summary answered")
 		}
 
-		// An account with no project still gets its session pools, and the
-		// request stays an empty object rather than naming no project.
 		requests.reset()
 		fallback := httptest.NewServer(requests.handler(`{"models":{"gemini-3.8-flash":
 			{"displayName":"Gemini 3.8 Flash","quotaInfo":{"remainingFraction":0.75}}}}`))

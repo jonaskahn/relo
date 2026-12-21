@@ -1,9 +1,3 @@
-// The detail modal is one modal for one agent, and its content swaps per step.
-// This module is the step machine: which step an action lands on, what each step
-// is titled and says, and what a result step needs to carry. Keeping it pure
-// means the flow's rules are testable without a modal, and the page holds no
-// branch that decides what the operator reads next.
-
 import { ApiError } from './api';
 import type { IntegrationResult, IntegrationView } from './types';
 

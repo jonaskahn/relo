@@ -22,9 +22,6 @@ func TestLoadConfigValidDefaults(t *testing.T) {
 		if err != nil {
 			t.Fatalf("LoadConfig() error = %v", err)
 		}
-		// A default config is compared field by field on the settings a load
-		// can change; the metric list is a slice and the file holds no key
-		// for it until an operator picks one.
 		defaults := config.DefaultConfig()
 		if loaded.System != defaults.System || loaded.Server != defaults.Server ||
 			loaded.Secrets != defaults.Secrets || loaded.Admin != defaults.Admin ||

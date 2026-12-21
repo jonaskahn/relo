@@ -1,6 +1,3 @@
-// The manage-daemon dialog is opened from the sidebar footer and from the
-// daemon pill when it is not running, so its open state lives outside both.
-
 class DaemonDialog {
 	/** The shell's daemon-management surface. */
 	open = $state(false);

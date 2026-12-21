@@ -52,8 +52,6 @@ describe('the picker’s do-it-yourself panel', () => {
 		expect(html).toContain('Do it yourself');
 		expect(html).toContain('Copy');
 		expect(html).toContain('Check again');
-		// The instructions are the user's own store: nothing here asks for the
-		// administrator the way Cowork's system-wide install does.
 		expect(html).toContain('user trust store');
 		expect(html).not.toContain('administrator approval');
 	});

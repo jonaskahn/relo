@@ -108,7 +108,6 @@ func TestAccessKeyStoreLifecycle(t *testing.T) {
 		if renamed.Name != "renamed" || renamed.ExpiresAtMs != 1_700_259_200_000 {
 			t.Fatalf("key = %+v, want the new name and expiry", renamed)
 		}
-		// A rename is not a rotation, so the credential it names is untouched.
 		if renamed.TokenDigest != "digest-2" {
 			t.Fatalf("TokenDigest = %q, want the rotated digest kept", renamed.TokenDigest)
 		}
@@ -148,8 +147,6 @@ func TestAccessKeyStoreReportsTheFeaturesOwnErrors(t *testing.T) {
 	})
 
 	t.Run("an identifier already stored", func(t *testing.T) {
-		// The name is free here, so this is the primary key refusing a second
-		// row rather than the live-name rule; either way the insert fails.
 		if err := store.Insert(ctx, storeKey("key-1", "second")); err == nil {
 			t.Fatal("Insert() stored a second row under an identifier already in use")
 		}
@@ -171,8 +168,6 @@ func TestAccessKeyStoreReportsTheFeaturesOwnErrors(t *testing.T) {
 	})
 
 	t.Run("touching a key that is not there is not an error", func(t *testing.T) {
-		// A request that authenticated under a key deleted a moment earlier
-		// must not fail the request itself.
 		if err := store.Touch(ctx, "missing", 0); err != nil {
 			t.Fatalf("Touch(missing) error = %v, want the touch ignored", err)
 		}
@@ -191,8 +186,6 @@ func TestAccessKeyStoreRemovesExpiredKeys(t *testing.T) {
 	expired := storeKey("expired", "expired")
 	expired.ExpiresAtMs = now.Add(-time.Hour).UnixMilli()
 	expired.Owner = ""
-	// The sweep only retires keys an operator owns; one an integration owns
-	// is retired by that integration, not by the expiry sweep.
 	expiredIntegration := storeKey("expired-integration", "expired integration")
 	expiredIntegration.ExpiresAtMs = now.Add(-time.Hour).UnixMilli()
 	expiredIntegration.Owner = "claude-code"

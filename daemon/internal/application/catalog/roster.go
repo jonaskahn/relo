@@ -44,8 +44,6 @@ func buildRoster(t catalog.Template, mode rosterMode, listed, typed []catalog.Li
 	rows := make([]rosterEntry, 0, len(listed)+len(typed))
 	seen := make(map[string]bool, len(listed)+len(typed))
 
-	// A claimed id carries the format the template declares for it, and an
-	// empty one so the connection's own format still applies.
 	claim := func(entry catalog.Listed) (catalog.APIFormat, bool) {
 		id := entry.ID
 		if id == "" || seen[id] {

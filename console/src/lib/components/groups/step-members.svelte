@@ -56,12 +56,8 @@
 		untrack(() => (draft.members.length > 0 ? 'members' : 'add'))
 	);
 
-	// Priority is the one ordering the operator sets by hand; the daemon
-	// turns the others automatically, so those rows offer no move controls.
 	const manual = $derived(draft.strategy === 'priority');
 
-	// The reorder attachment reads its options when a gesture starts and is
-	// attached once, so a strategy change never tears down a list mid-drag.
 	const sortableOptions: SortableOptions = {
 		handle: '[data-sortable-handle]',
 		onMove: (from, to) => onmove(from, to),

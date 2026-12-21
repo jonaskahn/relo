@@ -131,7 +131,6 @@ func TestCancelledRetryStillReportsTheRefusal(t *testing.T) {
 	defer cancel()
 	h.server = h.newServerWithOptions(h.cfg, []account.PoolEntry{defaultEntry()},
 		func(options *server.Options) {
-			// The client goes away exactly where the retry wait would begin.
 			options.RetryDelay = func(int) time.Duration {
 				cancel()
 				return time.Minute

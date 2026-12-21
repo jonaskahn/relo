@@ -20,7 +20,6 @@
 
 	const status = $derived(providerStatus(provider));
 
-	// Status is never carried by color alone: every word has an icon beside it.
 	const icons: Record<ProviderStatusName, IconName> = {
 		ready: 'circle-check',
 		paused: 'player-pause',
@@ -32,8 +31,6 @@
 		noModelsOn: 'ban'
 	};
 
-	// The line an operator scans for: how much of this connection is actually
-	// switched on, and how many of its accounts can carry a request.
 	const modelsOn = $derived(
 		$t('ui.pages.providersPage.list.modelsOn', {
 			values: { on: provider.counts.enabled_models, total: provider.counts.models }

@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-// Opaque CONNECT tunnel. It relays TLS bytes without terminating them, so the
-// upstream handshake stays end-to-end and the gateway sees the client's own
-// transport. Per-connection facts are appended as JSONL for evidence.
-//
-// Usage: node scripts/tunnel-proxy.mjs [--port 18081] [--out path.jsonl]
-//
-// Deliberate simplification: plain HTTP proxy requests are refused rather
-// than forwarded, so callers must keep loopback in NO_PROXY. A forwarding
-// handler is the upgrade path if a plain-HTTP target ever needs capture.
 import {createServer} from "node:http";
 import {connect} from "node:net";
 import {appendFileSync, mkdirSync} from "node:fs";

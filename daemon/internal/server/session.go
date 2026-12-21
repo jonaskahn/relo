@@ -137,8 +137,6 @@ func (s *Sessions) evictOverflow() {
 }
 
 func sessionKey(token string) string {
-	// The cookie value is never stored, and a digest of a 256-bit random
-	// token is not guessable from the map.
 	sum := sha256.Sum256([]byte(token))
 	return hex.EncodeToString(sum[:])
 }

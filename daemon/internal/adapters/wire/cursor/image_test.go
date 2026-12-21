@@ -116,8 +116,6 @@ func TestUserActionCarriesSelectedImage(t *testing.T) {
 	if mime := adapterscursor.FirstString(images[0], selectedImageMimeType); mime != "image/png" {
 		t.Fatalf("mimeType = %q", mime)
 	}
-	// data is a oneof case: the bytes must be present, not dropped by the
-	// empty-value skip Writer.Bytes applies.
 	if got := rawField(images[0], selectedImageData); !bytes.Equal(got, imageBytes(t)) {
 		t.Fatalf("data = %d bytes, want %d decoded", len(got), len(imageBytes(t)))
 	}
@@ -179,8 +177,6 @@ func TestHistoryTurnCarriesSelectedImage(t *testing.T) {
 	if len(turnIDs) != 1 {
 		t.Fatalf("turns = %d, want the first user turn", len(turnIDs))
 	}
-	// The state field holds a blob id; the stored blob wraps the turn, whose
-	// first field is the user message.
 	turnBlob, found := history.Store.Get(turnIDs[0])
 	if !found {
 		t.Fatal("turn blob missing")

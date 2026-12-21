@@ -212,8 +212,6 @@ describe('the add stepper', () => {
 		expect(validateConnect('custom', bad, null)['custom.id']).toBe(
 			'ui.pages.providersPage.add.idInvalid'
 		);
-		// A custom endpoint with no dialect cannot be probed, because the probe
-		// has no shape to speak.
 		const noFormat = stateOf({
 			custom: {
 				...emptyStepperState().custom,
@@ -230,7 +228,6 @@ describe('the add stepper', () => {
 		expect(Object.keys(validateConnect('local', stateOf(), templateOf({ kind: 'local' })))).toEqual(
 			['baseURL']
 		);
-		// LiteLLM is local but still keyed, so its key is required too.
 		expect(
 			Object.keys(
 				validateConnect(
@@ -260,7 +257,6 @@ describe('the add stepper', () => {
 		expect(validateConnect('signin', stateOf({ loginFlow: 'claude' }), signInTemplate())).toEqual(
 			{}
 		);
-		// A template that offers no flow has nothing to choose.
 		expect(validateConnect('signin', stateOf(), templateOf({ login_methods: [] }))).toEqual({});
 	});
 

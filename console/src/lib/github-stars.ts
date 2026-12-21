@@ -1,20 +1,11 @@
-// The repository's star count, shown beside the link that lets an operator add
-// one. It is a public number read straight from GitHub, so nothing about the
-// operator or their setup is sent. A failed read, an offline machine or a
-// blocked store just leaves the count out; the link still works.
 import { browserStorage, type StorageLike } from '$lib/filter-panel';
 
 export const REPO = 'jonaskahn/relo';
 
-// GitHub has no address that stars a repository for you: starring needs the
-// operator signed in on the repository page. The parameter only tells the page
-// the visit came from the console.
 export const STAR_URL = `https://github.com/${REPO}?ref=relo-console`;
 
 const API_URL = `https://api.github.com/repos/${REPO}`;
 const CACHE_KEY = 'relo.githubStars';
-// GitHub allows 60 unauthenticated reads an hour per address, so one read an
-// hour is plenty for a number that moves slowly.
 const MAX_AGE_MS = 60 * 60 * 1000;
 
 interface Cached {
@@ -36,18 +27,14 @@ function readCache(storage: StorageLike | undefined): Cached | null {
 		) {
 			return value as Cached;
 		}
-	} catch {
-		// An unreadable cache is the same as none.
-	}
+	} catch {}
 	return null;
 }
 
 function writeCache(storage: StorageLike | undefined, entry: Cached) {
 	try {
 		storage?.setItem(CACHE_KEY, JSON.stringify(entry));
-	} catch {
-		// A refused write only costs the next read a request.
-	}
+	} catch {}
 }
 
 /** The star count, or null when it cannot be told.

@@ -42,8 +42,6 @@
 <div
 	class={cn(
 		'contents sm:grid sm:min-w-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] sm:items-center sm:gap-2',
-		// The width eases only while the layout control moves the cards: a
-		// window resize must track its container exactly, not lag behind it.
 		consoleState.cardLayoutAnimating && 'motion-safe:transition-[width] motion-safe:duration-200',
 		cardLayoutSlot(consoleState.settings.cardLayout)
 	)}

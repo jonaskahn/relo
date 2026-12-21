@@ -1,7 +1,3 @@
-// The motion every tab strip shares: the glass thumb's spring, the travel
-// direction between panes, and the pane swap itself. Kept pure so the
-// segmented control, the tab strip, and the tests agree on one mapping.
-
 import { cubicOut } from 'svelte/easing';
 import type { TransitionConfig } from 'svelte/transition';
 

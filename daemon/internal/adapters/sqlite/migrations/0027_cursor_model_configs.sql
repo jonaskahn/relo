@@ -1,6 +1,3 @@
--- Cursor request configurations pin one account's exact request tuple per
--- group and selection, so account selection checks the requested effort
--- rather than only the grouped model id.
 CREATE TABLE IF NOT EXISTS cursor_model_configs (
 	provider_id TEXT NOT NULL,
 	credential_id TEXT NOT NULL,

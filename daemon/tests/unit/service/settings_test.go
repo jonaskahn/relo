@@ -24,16 +24,12 @@ func TestSettingsRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Read() error = %v", err)
 	}
-	// An install that never stored a budget keeps the default detail window;
-	// totals older than it stay readable in the daily archive.
 	if empty.Retention.UsageDays != sqlite.DefaultUsageDays {
 		t.Fatalf("Read() = %+v, want the default detail window", empty)
 	}
 	if _, stored, err := sqlite.NewRetention(harness.db, sqlite.RetentionOptions{}).Config(ctx); err != nil || stored {
 		t.Fatalf("a fresh install reported a stored budget: stored = %v, error = %v", stored, err)
 	}
-	// A file that names nothing reads as the shipped defaults, so the page
-	// never shows a zero.
 	want := appsettings.SystemSettings{
 		Autostart: config.DefaultAutostart, LogLevel: config.DefaultLogLevel,
 		UpdatesURL: config.DefaultUpdatesURL, UpdatesDownload: config.DefaultUpdatesDownload,
@@ -283,8 +279,6 @@ func TestExternalAccessReadsTheStoredChoice(t *testing.T) {
 		t.Fatalf("AllowExternal() = %v, %v, want the saved choice", enabled, err)
 	}
 
-	// The refused direction: an unguarded console on a non-loopback bind
-	// would leave a configuration no start accepts.
 	writeConfigFile(t, harness.home, "[server]\nbind = \"0.0.0.0\"\n\n[admin]\nlogin = false\nallow_external = true\n")
 	if err := harness.settings.SaveAccess(false); !errors.Is(err, appsettings.ErrInvalidWrite) {
 		t.Fatalf("SaveAccess() error = %v, want an invalid write", err)
@@ -357,7 +351,6 @@ func TestSaveSystemStoresTheDaemonChoices(t *testing.T) {
 	if len(applied) != 1 || applied[0] != current.System.Autostart {
 		t.Fatalf("applied = %v, want one change to %v", applied, current.System.Autostart)
 	}
-	// Saving again without touching the choice leaves the registration alone.
 	if _, err := service.SaveSystem(current.System); err != nil {
 		t.Fatal(err)
 	}
@@ -404,7 +397,6 @@ func TestRestartPending(t *testing.T) {
 		t.Fatalf("RestartPending() = %v, %v, want true after a listener is stored", pending, err)
 	}
 
-	// A choice that applies on save leaves the marker alone.
 	boot, err = config.ReadFile(config.ConfigPath(harness.home))
 	if err != nil {
 		t.Fatal(err)
@@ -420,8 +412,6 @@ func TestRestartPending(t *testing.T) {
 func TestPreviewRetention(t *testing.T) {
 	harness := newHarness(t)
 	ctx := context.Background()
-	// The harness clock reads 2023-11-14, so a day in October sits outside
-	// the three-day floor and is what a count rule may plan against.
 	harness.seedUsageOn(t, 12, time.Date(2023, 10, 20, 0, 0, 0, 0, time.UTC))
 
 	preview, err := harness.settings.PreviewRetention(ctx, appsettings.RetentionSettings{MaxEvents: 4})
@@ -484,9 +474,6 @@ func TestQuotaDisplayLivesInTheDatabase(t *testing.T) {
 	if _, err := harness.settings.SaveAppearance(ctx, appsettings.AppearancePatch{QuotaDisplay: &bad}); !errors.Is(err, appsettings.ErrInvalidWrite) {
 		t.Fatalf("SaveAppearance() error = %v, want ErrInvalidWrite", err)
 	}
-	// A patch that names nothing is not a write: the console sends one when an
-	// operator edits a field and changes nothing, and it must not clear the
-	// appearance that is already stored.
 	if _, err := harness.settings.SaveAppearance(ctx, appsettings.AppearancePatch{}); !errors.Is(err, appsettings.ErrInvalidWrite) {
 		t.Fatalf("SaveAppearance(empty) error = %v, want ErrInvalidWrite", err)
 	}
@@ -504,7 +491,6 @@ func TestSaveAppearanceRejectsAThemeOrAccentNothingDraws(t *testing.T) {
 		t.Fatalf("SaveAppearance(accent) error = %v, want ErrInvalidWrite", err)
 	}
 
-	// A refused write leaves the stored appearance as it was.
 	stored, err := harness.settings.Appearance(ctx)
 	if err != nil {
 		t.Fatal(err)
@@ -517,8 +503,6 @@ func TestSaveAppearanceRejectsAThemeOrAccentNothingDraws(t *testing.T) {
 func TestLanguageRoundTrip(t *testing.T) {
 	harness := newHarness(t)
 
-	// An install that never chose speaks the operator's browser language,
-	// which the daemon names as automatic.
 	tag, err := harness.settings.Language()
 	if err != nil {
 		t.Fatalf("Language() error = %v", err)
@@ -534,8 +518,6 @@ func TestLanguageRoundTrip(t *testing.T) {
 		t.Fatalf("Language() = %q, %v, want the language saved", tag, err)
 	}
 
-	// An empty choice means the browser decides again, which is stored as the
-	// automatic reading rather than as an empty language.
 	if err := harness.settings.SaveLanguage(""); err != nil {
 		t.Fatalf("SaveLanguage(empty) error = %v", err)
 	}
@@ -550,7 +532,6 @@ func TestSaveLanguageRefusesALanguageTheConsoleDoesNotShip(t *testing.T) {
 	if err := harness.settings.SaveLanguage("sw"); err == nil {
 		t.Fatal("SaveLanguage() accepted a language the console does not ship")
 	}
-	// A refused choice leaves the stored language alone.
 	tag, err := harness.settings.Language()
 	if err != nil || tag != i18n.Auto {
 		t.Fatalf("Language() = %q, %v, want the stored language after a refused write", tag, err)
@@ -560,7 +541,6 @@ func TestSaveLanguageRefusesALanguageTheConsoleDoesNotShip(t *testing.T) {
 func TestUsageMetricsRoundTrip(t *testing.T) {
 	harness := newHarness(t)
 
-	// An install that never chose shows the defaults, in order.
 	metrics, err := harness.settings.UsageMetrics()
 	if err != nil {
 		t.Fatalf("UsageMetrics() error = %v", err)
@@ -585,8 +565,6 @@ func TestUsageMetricsRoundTrip(t *testing.T) {
 func TestSaveUsageMetricsRefusesAChoiceTheOverviewCannotShow(t *testing.T) {
 	harness := newHarness(t)
 
-	// Too few cards leaves the overview empty, and a card the console has no
-	// renderer for would draw nothing at all.
 	for name, chosen := range map[string][]string{
 		"too few": {"requests", "errors"},
 		"too many": {
@@ -601,7 +579,6 @@ func TestSaveUsageMetricsRefusesAChoiceTheOverviewCannotShow(t *testing.T) {
 		}
 	}
 
-	// Every refused write left the defaults in place.
 	metrics, err := harness.settings.UsageMetrics()
 	if err != nil {
 		t.Fatal(err)

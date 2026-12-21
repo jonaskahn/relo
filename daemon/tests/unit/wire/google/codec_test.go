@@ -912,10 +912,6 @@ func TestCloudCodeAssistEnvelopeCarriesTheClientIdentity(t *testing.T) {
 	if labels["used_claude"] != "false" || labels["used_non_gemini_model"] != "false" {
 		t.Fatalf("labels = %v, want a Gemini turn", labels)
 	}
-	// The vendor reads exactly these labels; one it never sends is a guess
-	// about what the endpoint watches, and a label it does read and Relo drops
-	// is telemetry that goes missing. A first turn has no execution to name
-	// back, so that one label joins the set rather than being filled in.
 	want := []string{"cascade_id", "root_cascade_id", "last_step_index", "request_id", "trajectory_id", "used_claude", "used_claude_conservative", "used_non_gemini_model"}
 	for _, name := range want {
 		if _, found := labels[name]; !found {
@@ -1280,9 +1276,6 @@ func TestCloudCodeAssistClaudeThinking(t *testing.T) {
 	})
 
 	t.Run("a silent claude turn states no tool mode", func(t *testing.T) {
-		// The first-party client sends no constraint of its own, so a silent
-		// turn must not invent one: a synthesised mode is a wire difference the
-		// endpoint reads.
 		if got := modeOf(inner("claude-sonnet-4-6", nil)); got != "" {
 			t.Fatalf("toolConfig mode = %q, want none while the client states none", got)
 		}
@@ -1829,9 +1822,6 @@ func TestCloudCodeAssistSendMatchesTheClient(t *testing.T) {
 		})
 		turns := assistBody(t, missing, wire.CodecOpts{CredentialRef: "token", Project: "p"})["contents"].([]any)
 		responseTurn := turns[len(turns)-1].(map[string]any)
-		// The endpoint reads a tool answer in the model's own turn, not the
-		// user's: a response filed under user is a second request rather than
-		// the answer to the call above it.
 		if responseTurn["role"] != "model" {
 			t.Fatalf("contents = %v, want the response beside the call", turns)
 		}

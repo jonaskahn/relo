@@ -56,9 +56,6 @@ func dynamicTemplates(idx *modelsdev.Index, seen map[string]bool) []Template {
 	}
 	var dyn []Template
 	for pID, p := range idx.Providers {
-		// A cloud provider already has a template that knows which
-		// credentials it takes, so the row models.dev describes is not
-		// offered a second time as one more API key.
 		if seen[pID] || cloudModelsDevIDs[pID] {
 			continue
 		}

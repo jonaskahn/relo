@@ -257,8 +257,6 @@ func (r *Retention) sweepLocked(ctx context.Context) (activity.CleanupReport, er
 	if report.LiveBytesBefore, err = r.LiveBytes(ctx); err != nil {
 		return report, err
 	}
-	// Every captured body goes in this pass, whether the budget takes its
-	// request row or the purge does, so the count reads what was stored.
 	if report.CapturesDeleted, err = r.captureCount(ctx); err != nil {
 		return report, err
 	}
@@ -304,9 +302,6 @@ func (r *Retention) storedConfig(ctx context.Context) (RetentionConfig, error) {
 		config = DefaultRetentionConfig()
 	}
 	if config.UsageDays != 0 && config.UsageDays < activity.MinUsageDays {
-		// A floor that moved above a stored budget leaves a window the ledger
-		// can no longer honor. The run uses the floor and stores it, so the
-		// console shows the window actually in force and no pass is refused.
 		r.opts.Logger.Warn("stored usage window is below the floor",
 			"stored_days", config.UsageDays, "floor_days", activity.MinUsageDays)
 		config.UsageDays = activity.MinUsageDays
@@ -396,14 +391,10 @@ func (r *Retention) maintain(ctx context.Context) {
 	case report.RowsDeleted > 0:
 		r.opts.Logger.Info("retention pass", "rows_deleted", report.RowsDeleted)
 	}
-	// A pass that deleted nothing can still leave reclaimable space from an
-	// earlier one, so every tick tries to return it.
 	r.reclaim(ctx)
 }
 
 func (r *Retention) reclaim(ctx context.Context) {
-	// A sweep or another pass holds the maintenance lock for its whole run;
-	// a compaction must not work beside it.
 	if !r.db.maintenance.TryLock() {
 		return
 	}
@@ -657,8 +648,6 @@ func (r *Retention) Vacuum(ctx context.Context) error {
 	if _, err := r.db.sql.ExecContext(ctx, "VACUUM"); err != nil {
 		return fmt.Errorf("vacuum the database: %w", err)
 	}
-	// The rewrite writes the compacted pages through the log; truncating it
-	// now returns that file space too.
 	if _, err := r.db.sql.ExecContext(ctx, "PRAGMA wal_checkpoint(TRUNCATE)"); err != nil {
 		return fmt.Errorf("checkpoint after vacuum: %w", err)
 	}

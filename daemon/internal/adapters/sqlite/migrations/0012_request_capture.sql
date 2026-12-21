@@ -1,17 +1,6 @@
--- 0012_request_capture.sql
--- Request capture keeps the agent's own HTTP request, every request Relo sent
--- to a provider account, and what the provider answered, beside the usage row
--- they belong to. Bodies are stored as BLOBs so a binary body or a partial
--- stream survives a round trip unchanged.
---
--- Daily aggregates hold whole UTC days of usage, keyed by the dimensions the
--- console filters and groups by, so totals survive the deletion of the
--- request rows they were computed from.
 
 ALTER TABLE usage_attempts ADD COLUMN credential_id TEXT;
 
--- The attempt count and whether a request retried are sums a rollup reads, so
--- they live on the event rather than being counted per read.
 ALTER TABLE usage_events ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE usage_events ADD COLUMN retried INTEGER NOT NULL DEFAULT 0;
 
@@ -37,18 +26,12 @@ CREATE TABLE usage_captures (
 
 CREATE INDEX idx_captures_event ON usage_captures(event_id, kind, ordinal);
 
--- usage_days names every day that holds an aggregate and whether the day is
--- closed: a finalized day is read from usage_daily, and its request rows may
--- be deleted. A day that is not finalized is read from the request log.
 CREATE TABLE usage_days (
     day         TEXT NOT NULL PRIMARY KEY,
     finalized   INTEGER NOT NULL DEFAULT 0,
     computed_at INTEGER NOT NULL DEFAULT 0
 ) STRICT;
 
--- usage_daily is one aggregate per UTC day and per combination of the
--- dimensions the console filters and groups by. Status is the exact code, so
--- a class filter (4xx) and a named code (429) both stay exact.
 CREATE TABLE usage_daily (
     day                TEXT NOT NULL,
     provider           TEXT NOT NULL DEFAULT '',

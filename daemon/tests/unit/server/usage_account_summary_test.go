@@ -16,8 +16,6 @@ import (
 func TestUsageFiltersByAccountAndSummarizes(t *testing.T) {
 	harness := newHarness(t)
 	ctx := context.Background()
-	// Two accounts of one connection share a label, which is what the label
-	// filter cannot tell apart and the identifier filter must.
 	events := []sqlite.UsageEvent{
 		{RequestID: "a", Timestamp: 1_700_000_000_000, Provider: "openai", Model: "gpt-4o", Status: 200,
 			CredentialLabel: "work", CredentialID: "cred-1", InputTokens: 10, OutputTokens: 5},
@@ -57,8 +55,6 @@ func TestUsageFiltersByAccountAndSummarizes(t *testing.T) {
 	})
 
 	t.Run("summary totals every matching event", func(t *testing.T) {
-		// One group is what a limited rollup answers, but the summary still
-		// totals all three events.
 		if groups := usageGroups(t, harness, "group_by=provider&limit=1"); len(groups) != 1 {
 			t.Fatalf("groups = %+v, want the rollup limited to one", groups)
 		}

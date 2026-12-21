@@ -45,8 +45,6 @@ func TestIntegrationWiresAnAgentAndProvesItsKey(t *testing.T) {
 		t.Fatalf("codex config = %q, want the operator's own row kept", config)
 	}
 
-	// The key the integration minted reaches the data plane, which is the
-	// difference between a file Relo wrote and an agent that works.
 	verify, err := daemon.integrations.VerifyIntegration(ctx, "codex")
 	if err != nil {
 		t.Fatalf("VerifyIntegration() error = %v", err)

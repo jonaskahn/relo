@@ -15,8 +15,6 @@
 		unpriced: number;
 		onopen: (providerId: string) => void;
 		onunpriced: () => void;
-		// variant inline lays the same items in one scrolling row for a page
-		// toolbar; band is the full block above it.
 		variant?: 'band' | 'inline';
 	}
 
@@ -26,7 +24,6 @@
 	const danger = $derived(items.some((item) => item.tone === 'danger'));
 	let reducedMotion = $state(false);
 
-	// The entrance eases the search beside it, so reduced motion parks it.
 	onMount(() => {
 		const media = window.matchMedia('(prefers-reduced-motion: reduce)');
 		const update = () => (reducedMotion = media.matches);

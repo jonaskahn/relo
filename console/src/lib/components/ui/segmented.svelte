@@ -23,11 +23,7 @@
 		ariaLabel: string;
 		class?: string;
 		onchange?: (value: T) => void;
-		// iconOnly collapses each option to its icon; the label stays as the
-		// radio's accessible name and tooltip.
 		iconOnly?: boolean;
-		// disabled freezes a choice that belongs to something no longer being
-		// edited, such as a conversation that has already sent a turn.
 		disabled?: boolean;
 	}
 
@@ -41,8 +37,6 @@
 		disabled = false
 	}: Props = $props();
 
-	// The thumb rides a spring between measured offsets, so it glides when the
-	// choice changes. Reduced motion parks it with a hard set instead.
 	let track: HTMLDivElement | null = $state(null);
 	let thumbReady = $state(false);
 	let reduced = $state(false);
@@ -50,8 +44,6 @@
 	const thumb = spring({ left: 0, width: 0 }, TAB_SPRING);
 
 	function measure(hard: boolean, key = '') {
-		// A key that has not changed means the geometry has not moved, so the
-		// thumb is already where it belongs.
 		if (!hard && measuredKey === key) return;
 		measuredKey = key;
 		const root = track;
@@ -60,8 +52,6 @@
 		if (!active) return;
 		const target = thumbTarget([{ left: active.offsetLeft, width: active.offsetWidth }], 0);
 		if (hard) {
-			// The store types expose no hard set, so a full spring parks the
-			// thumb instantly instead.
 			const { stiffness, damping } = thumb;
 			thumb.stiffness = 1;
 			thumb.damping = 1;
@@ -72,8 +62,6 @@
 			void thumb.set(target);
 		}
 		thumbReady = true;
-		// A strip that overflows on a phone brings the active choice back into
-		// view; a strip that fits never scrolls anything.
 		if (root.scrollWidth > root.clientWidth) {
 			active.scrollIntoView({
 				block: 'nearest',
@@ -113,9 +101,6 @@
 		return () => window.removeEventListener('resize', onResize);
 	});
 
-	// A new value, a new option list, or a new locale re-measures after paint,
-	// so the thumb sits under the translated label. The key names exactly what
-	// moves the thumb; measure() reads it so the effect subscribes to it.
 	const thumbKey = $derived(`${String(value)} ${options.map((option) => option.label).join(' ')}`);
 
 	$effect(() => {

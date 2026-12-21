@@ -162,9 +162,6 @@ func (t *trafficLog) open() error {
 	if err != nil {
 		return fmt.Errorf("open the traffic log: %w", err)
 	}
-	// A file the daemon already wrote today starts where it left off, and the
-	// lines behind the appends are not indexed here: a request older than this
-	// process is found through the closed-day index instead.
 	info, err := file.Stat()
 	if err != nil {
 		_ = file.Close()
@@ -568,8 +565,6 @@ func readHalvesAt(ctx context.Context, day daySource, offsets []int64, requestID
 			return nil, err
 		}
 		var half server.TrafficHalf
-		// The id is checked again rather than trusted: a line the index
-		// placed here is the line that has to answer for it.
 		if json.Unmarshal(line, &half) == nil && half.RequestID == requestID {
 			halves = append(halves, half)
 		}

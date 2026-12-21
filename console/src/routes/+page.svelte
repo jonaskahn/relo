@@ -58,54 +58,29 @@
 	let status = $state.raw<StatusResponse | null>(null);
 	let providers = $state.raw<Provider[]>([]);
 	let doctor = $state.raw<DoctorCheck[]>([]);
-	// The doctor panel reads on its own: its integrity check scales with the
-	// database, so the page must never wait on it to paint its figures.
 	let doctorLoading = $state(true);
 	let doctorFailed = $state('');
 	let accounts = $state.raw<Account[]>([]);
 	let quotaWindows = $state.raw<QuotaWindow[]>([]);
 	let accountsLoading = $state(true);
-	// The body stays a spinner until the first read settles. Later refreshes
-	// keep the loaded page on screen.
 	let contentLoading = $state(true);
 	let healthFailed = $state('');
-	// summaryRows and previousRows hold the selected summary window and the
-	// equal window before it, so every KPI figure above the fold shares one
-	// range. The trend keeps its own seven UTC days.
 	let summaryRows = $state.raw<UsageRollupRow[]>([]);
 	let previousRows = $state.raw<UsageRollupRow[]>([]);
-	// clientRows holds the same window's traffic by the key that sent it, which is
-	// what the routing tunnel names its agents from.
 	let clientRows = $state.raw<UsageRollupRow[]>([]);
-	// keys names the coding client each key belongs to, so the tunnel can name the
-	// agent behind a key's traffic.
 	let keys = $state.raw<AccessKey[]>([]);
 	let dailyAll = $state.raw<UsageRollupRow[]>([]);
-	// activityDays is the trailing year the dashboard calendar draws. It keeps
-	// its own read: the year must not shrink when the page window changes.
 	let activityDays = $state.raw<UsageRollupRow[]>([]);
 	let activityDayKeys = $state<string[]>([]);
 	let recent = $state.raw<UsageLogRow[]>([]);
 	let activityFailed = $state('');
-	// refreshedAt is when the window's rollups were last read, so the routing
-	// universe can say how fresh its map is.
 	let refreshedAt = $state(0);
-	// live tails the request log the same way the logs page does. The choice
-	// lives in this browser so a reload keeps the last on or off.
 	let live = $state(true);
-	// The recent-request list shows the newest rows of the request log, filling the
-	// column beside the three cards.
 	const RECENT_LIMIT = 19;
 	const recentList = $derived(recent.slice(0, RECENT_LIMIT));
 
-	// One window drives the whole windowed page: the KPI tiles, the paid-spend
-	// board, the trends and the routing tunnel. The doctor and the request tail
-	// keep their own scopes below. The rolling 24 hours is the default the
-	// desktop window mirrors.
 	let summaryPeriod = $state<WindowPeriod>('24h');
 
-	// The routing tunnel reads the same window as the tiles above it: the keys that
-	// spoke, the connections that served them, and the newest request inside it.
 	const tunnelTraffic = $derived<TunnelTraffic>({
 		clients: clientRows,
 		connections: summaryRows,
@@ -117,9 +92,6 @@
 	let dailyPaid = $state<UsageRollupRow[]>([]);
 
 	const configuredProviders = $derived(providers.filter((provider) => provider.configured));
-	// The spend cards read the window's own rollup: what the pay-as-you-go
-	// connections cost, what the plans covered, and what the keyless free
-	// lanes carried.
 	const sets = $derived(spendSets(configuredProviders));
 	const apiSpendRows = $derived(spendRows(sets.paid, summaryRows));
 	const planUsageRows = $derived(spendRows(sets.plan, summaryRows));
@@ -141,15 +113,11 @@
 	const tokensOutWindow = $derived(total(summaryRows, (row) => Number(row.OutputTokens)));
 	const durationSum = $derived(total(summaryRows, (row) => Number(row.DurationMs)));
 	const avgDuration = $derived(requestsWindow > 0 ? durationSum / requestsWindow : 0);
-	// A rate with no requests behind it has nothing to claim, so it reports
-	// nothing rather than a perfect score — the desktop window's rule too.
 	const successRate = $derived(
 		requestsWindow > 0 ? ((requestsWindow - errorsWindow) / requestsWindow) * 100 : null
 	);
 	const requestsDelta = $derived(deltaPercent(requestsWindow, sumRequests(previousRows)));
 	const tokensDelta = $derived(deltaPercent(tokensWindow, sumTokens(previousRows)));
-	// The board the accounts tile and the health card read: one card per
-	// account, the ones that need attention first.
 	const healthBoard = $derived(healthCards(accounts, configuredProviders, quotaWindows));
 	const healthLimited = $derived(
 		healthBoard.filter((card) => card.health.state === 'limited').length
@@ -160,17 +128,12 @@
 	const healthReady = $derived(
 		healthBoard.filter((card) => ['ready', 'near', 'probing'].includes(card.health.state)).length
 	);
-	// The accounts that need an operator, read before the figures: a sign-in that
-	// expired, a window that is full, a window that is nearly full.
 	const attentionItems = $derived(accountAttention(accounts, quotaWindows));
 
 	function accountWindows(accountId: string): QuotaWindow[] {
 		return quotaWindows.filter((window) => window.credential_id === accountId);
 	}
 
-	// The trend follows the page window at day grain: one bar per UTC day the
-	// read returned, newest last. A window wider than the chart holds shares
-	// its columns, so every total stays exact.
 	const trendRows = $derived(trendMode === 'spend' ? dailyPaid : dailyAll);
 	const trendDays = $derived(bucketDays(trendRows));
 	const activityWeeks = $derived.by(() => {
@@ -182,8 +145,6 @@
 		return activityDayKeys.map((key) => ({ key, value: byDay.get(key) ?? 0 }));
 	});
 	const activityFigures = $derived(activityStats(activityPoints));
-	// The three series the trend switch offers. Spend reads the paid
-	// connections whatever the spend board below is showing.
 	const trendOptions: { value: ChartMetric; label: string; icon: IconName }[] = $derived([
 		{ value: 'requests', label: $t('ui.pages.dashboard.trendRequests'), icon: 'list' },
 		{ value: 'tokens', label: $t('ui.pages.dashboard.trendTokens'), icon: 'sparkles' },
@@ -246,9 +207,6 @@
 
 	async function loadTrendPaid() {
 		try {
-			// The trend's spend series stays API spend, so it reads the paid
-			// connections. A roster wider than one read accepts is read in
-			// chunks, and the days add up across them.
 			const reads = await Promise.all(
 				paidDaysUrls(sets.paid, windowStart(summaryPeriod, Date.now())).map((url) =>
 					api<{ items: UsageRollupRow[] }>(url)
@@ -391,8 +349,6 @@
 	let refreshTimer: ReturnType<typeof setInterval>;
 	let unsubLogs: (() => void) | undefined;
 	let unsubQuota: (() => void) | undefined;
-	// The streams announce every relayed request, so the reloads they trigger
-	// are coalesced: one reload covers a burst of announcements.
 	const reloadRecent = coalesceReload(() => loadRecent());
 	const reloadHealth = coalesceReload(() => loadHealth());
 	let refreshing = false;
@@ -400,12 +356,8 @@
 	onMount(() => {
 		live = readDashboardLive(browserStorage());
 		void loadEverything(true);
-		// Doctor reads once per visit: its integrity check is a whole-database
-		// scan, and the checks it reports do not change between refreshes.
 		void loadDoctor();
 		refreshTimer = setInterval(() => {
-			// A refresh still working answers what the next tick would ask,
-			// so the tick that finds one running leaves the work to it.
 			if (document.visibilityState !== 'visible' || refreshing) return;
 			refreshing = true;
 			void loadEverything().finally(() => (refreshing = false));
@@ -434,9 +386,6 @@
 <svelte:head><title>{$t('ui.pages.dashboard.title')} · Relo</title></svelte:head>
 
 <PageHeader title="ui.pages.dashboard.title" description="ui.pages.dashboard.description">
-	<!-- The window control is a header action: right-aligned beside the
-	     title and subtitle, wrapping to its own right-aligned row when the
-	     header line lacks room. -->
 	{#snippet actions()}
 		<div class="min-w-0 max-w-full overflow-x-auto">
 			<Segmented
@@ -481,14 +430,12 @@
 		</div>
 	{/if}
 
-	<!-- The accounts that need an operator, read before the figures below. -->
 	<AttentionBand
 		items={attentionItems}
 		onopen={(providerId) =>
 			goto('/connections?provider=' + encodeURIComponent(providerId) + '&tab=accounts')}
 	/>
 
-	<!-- The six figures of the window lead the page. -->
 	<div class="grid min-w-0 grid-cols-2 gap-[var(--grid-gap)] md:grid-cols-3 xl:grid-cols-6">
 		<KpiTile
 			icon="list"
@@ -616,8 +563,6 @@
 		</KpiTile>
 	</div>
 
-	<!-- The map takes the wider half; the trend and the token mix stack beside it.
-	     The map needs room for its two rails, so a phone reads the figures alone. -->
 	<div class="grid min-w-0 grid-cols-1 gap-[var(--grid-gap)] max-sm:hidden md:grid-cols-12">
 		<div class="min-w-0 md:col-span-10">
 			<ActivityCalendar
@@ -671,7 +616,6 @@
 		</div>
 	</div>
 
-	<!-- The accounts the operator has to look after. -->
 	<HealthBoard
 		cards={healthBoard}
 		loading={contentLoading || (accountsLoading && accounts.length === 0)}
@@ -682,7 +626,6 @@
 		pending={processing}
 	/>
 
-	<!-- What the window cost, what the plans covered, and what the free lanes carried. -->
 	<div class="section-surface flex min-w-0 flex-col p-4 sm:p-5">
 		<div class="mb-4">
 			<h2 class="section-heading flex items-center gap-2">
@@ -724,7 +667,6 @@
 		</div>
 	</div>
 
-	<!-- Recent requests and the daemon's own checks. -->
 	<div
 		class="grid min-w-0 grid-cols-1 gap-[var(--grid-gap)] lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
 	>

@@ -4,10 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 import AddTile from './add-tile.svelte';
 
-// The add tile is one button filling its grid cell: a render that loses its
-// brace or its label leaves a silent hole where the page's creation action
-// should be, so the markup is read here the way the page will show it.
-
 function markup(props: ComponentProps<typeof AddTile>): string {
 	return render(AddTile, { props }).body;
 }

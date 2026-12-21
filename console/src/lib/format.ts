@@ -1,6 +1,3 @@
-// Rendering helpers for the data the cockpit surfaces: durations, byte
-// counts, token counts, micro-dollar costs, and millisecond timestamps.
-
 import { get } from 'svelte/store';
 import { t } from 'svelte-i18n';
 

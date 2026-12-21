@@ -74,8 +74,6 @@ func TestKiloFreeServesATurnWithNoCredential(t *testing.T) {
 	if attempt.body["model"] != "stealth/glyph-cluster" {
 		t.Fatalf("model = %v, want the routed model", attempt.body["model"])
 	}
-	// The pool refuses a request that presents a credential, so one arriving
-	// would mean the connection sent something the gateway never asked for.
 	if credential := attempt.headers.Get("Authorization"); credential != "" {
 		t.Fatalf("Authorization = %q, want a request the keyless pool accepts", credential)
 	}

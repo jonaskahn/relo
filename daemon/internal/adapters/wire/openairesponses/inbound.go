@@ -96,8 +96,6 @@ func (i *Inbound) DecodeRequest(r *http.Request) (*inference.Request, error) {
 func (i *Inbound) EncodeResponseEvent(event inference.Event) ([]wire.SSEEvent, error) {
 	switch event.Kind {
 	case inference.EventMessageStart:
-		// The Responses wire names its own response identity, so an
-		// upstream's message identity is not rendered here.
 		return nil, nil
 	case inference.EventTextDelta:
 		return i.textFrames(event.Text), nil
@@ -355,8 +353,6 @@ func (i *Inbound) terminalFrames(info *inference.TerminalInfo) []wire.SSEEvent {
 	if i.failure != nil {
 		return append(frames, i.failedFrame(i.failure)...)
 	}
-	// A length-truncated turn must not tell the client the response
-	// completed, so the terminal frame carries the matching event name.
 	terminal := eventCompleted
 	if i.status() == statusIncomplete {
 		terminal = eventIncomplete
@@ -632,8 +628,6 @@ func (c *collector) addMessage(item inputItem) {
 	content := decodeContent(item.Content)
 	if role == inference.RoleAssistant {
 		content = append(c.takeThinking(), content...)
-		// Codex records a turn's calls before its reasoning and text. The
-		// message still belongs to the call it follows.
 		if count := len(c.messages); count > 0 && len(c.messages[count-1].ToolCalls) > 0 {
 			c.messages[count-1].Content = append(c.messages[count-1].Content, content...)
 			return

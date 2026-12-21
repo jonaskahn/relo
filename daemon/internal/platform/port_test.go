@@ -28,8 +28,6 @@ func TestFirstNonEmptyLabel(t *testing.T) {
 	if got := firstNonEmptyLabel("", ""); got != defaultLabel {
 		t.Errorf("firstNonEmptyLabel(none) = %q, want the default", got)
 	}
-	// Whitespace is not a label an operator typed, so it is skipped rather than
-	// becoming a credential named after a blank.
 	if got := firstNonEmptyLabel("   ", "someone@example.com"); got != "someone@example.com" {
 		t.Errorf("firstNonEmptyLabel(blank) = %q, want the blank skipped", got)
 	}
@@ -120,8 +118,6 @@ func TestCredentialExtrasCarriesOnlyWhatWasAskedFor(t *testing.T) {
 	if full["api_server_url"] != "https://cloudcode-pa.googleapis.com" {
 		t.Errorf("api_server_url = %q, want the base the probe reads", full["api_server_url"])
 	}
-	// An extra nobody asked for is not forwarded to a probe that would not
-	// know what to do with it.
 	if _, present := full["something_else"]; present {
 		t.Errorf("credentialExtras() forwarded an extra it does not name: %v", full)
 	}
@@ -131,13 +127,10 @@ func TestCredentialExtrasCarriesOnlyWhatWasAskedFor(t *testing.T) {
 // assuming the vendor's default host. A connection the catalog does not have,
 // or a catalog with no snapshot yet, has no endpoint to probe.
 func TestConnectionBaseURL(t *testing.T) {
-	// A catalog that has loaded nothing has no connection to probe, so there
-	// is no endpoint to read and the probe is skipped rather than guessed at.
 	empty := catalog.New(sqlite.NewCatalogReader(testkit.OpenTestDB(t)), nil, wireformats.New())
 	if got := connectionBaseURL(empty, "openai"); got != "" {
 		t.Errorf("connectionBaseURL(empty catalog) = %q, want empty", got)
 	}
-	// Nor is there one for a connection the catalog does not hold.
 	if got := connectionBaseURL(empty, "a-connection-that-does-not-exist"); got != "" {
 		t.Errorf("connectionBaseURL(unknown) = %q, want empty", got)
 	}
@@ -168,8 +161,6 @@ func TestCatalogGlueNamesItsOwnCatalogue(t *testing.T) {
 		t.Errorf("Curated(%q) = %+v, found = %v, want the curated template", templates[0].ID, handwritten, found)
 	}
 
-	// A label is only rewritten when it still matches a retired default, so
-	// one an operator typed keeps whatever they typed.
 	label, renamed := registry.RewrittenLabel("a-template-that-does-not-exist", "legacy")
 	if renamed || label != "" {
 		t.Errorf("RewrittenLabel(unknown) = %q, %v, want no rewrite", label, renamed)
@@ -182,17 +173,12 @@ func TestCatalogGlueNamesItsOwnCatalogue(t *testing.T) {
 func TestAccountEdgesForwardWithoutAnAdapter(t *testing.T) {
 	edges := &AccountEdges{}
 
-	// PerAccount is the one decision the edges make without reaching an
-	// adapter, so it is answered with nothing wired at all.
-	// Codex and Antigravity publish a roster that differs per account, so
-	// their model list is read once for each rather than once per connection.
 	if !edges.PerAccount(catalog.ModelsCodex) {
 		t.Error("PerAccount(codex) = false, want a roster read per account")
 	}
 	if !edges.PerAccount(catalog.ModelsAntigravity) {
 		t.Error("PerAccount(antigravity) = false, want a roster read per account")
 	}
-	// The common formats publish one roster for the connection.
 	if edges.PerAccount(catalog.ModelsOpenAI) {
 		t.Error("PerAccount(openai) = true, want one roster for the connection")
 	}
@@ -224,7 +210,6 @@ func TestQuotaStoreRoundTripsTheWindows(t *testing.T) {
 			Seconds: 604_800, Source: "probe",
 			UpdatedAt: time.UnixMilli(1_700_000_000_002),
 		},
-		// A window with no amount is one a vendor reported a percentage for.
 		{
 			CredentialID: "cred-2", Window: activity.WindowFiveHours, UsedPercent: 0,
 			Source: "probe", UpdatedAt: time.UnixMilli(1_700_000_000_003),

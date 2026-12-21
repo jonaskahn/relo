@@ -125,9 +125,6 @@ func TestLateRedirectIsRefused(t *testing.T) {
 	if _, err := broker.Deliver("probe", url.Values{"code": {"code-1"}, "state": {state}}); !errors.Is(err, ErrCallbackExpired) {
 		t.Fatalf("Deliver() error = %v, want the late redirect refused", err)
 	}
-	// The process that ran the login reports how it ended, and a redirect that
-	// arrives after that leaves the page reading that outcome rather than
-	// waking it into an exchange nothing is finishing.
 	broker.Complete(prompt.Ticket, "", ErrCallbackTimeout)
 	if _, err := broker.Deliver("probe", url.Values{"code": {"code-1"}, "state": {state}}); !errors.Is(err, ErrCallbackExpired) {
 		t.Fatalf("Deliver() error = %v, want the late redirect refused", err)

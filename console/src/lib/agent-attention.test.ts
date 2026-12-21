@@ -4,10 +4,6 @@ import { AGENT_CATALOG_CHANGED_EVENT } from './api';
 import { agentAttention } from './agent-attention.svelte';
 import type { IntegrationView } from './types';
 
-// The strip that reports what an agent setup still needs reads the same roster
-// list the page does, so it is checked on what it counts rather than on how it
-// draws.
-
 function agent(id: string, overrides: Partial<IntegrationView> = {}): IntegrationView {
 	return {
 		id,
@@ -87,8 +83,6 @@ describe('agent attention', () => {
 
 		const first = agentAttention.refresh();
 		const second = agentAttention.refresh();
-		// The newer read answers first and the older one lands on a roster the
-		// strip has already moved past.
 		pending[1]({ ok: true, status: 200, json: () => Promise.resolve({ items: [agent('codex')] }) });
 		await second;
 		pending[0]({

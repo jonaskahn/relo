@@ -871,8 +871,6 @@ func (s *Server) handleCaptureBody(w http.ResponseWriter, r *http.Request) {
 		s.failCaptureRead(w, r, err)
 		return
 	}
-	// The state rows keep a bounded body. When the traffic log held this
-	// request whole, its body is what the operator opens.
 	if body.Truncated {
 		if whole, ok := s.wholeCaptureBody(r.Context(), reads, eventID, captureID); ok {
 			body.Body, body.BodyBytes, body.Truncated = whole, int64(len(whole)), false
@@ -1346,8 +1344,6 @@ func (s *Server) handleRefreshModels(w http.ResponseWriter, r *http.Request) {
 	}
 	res, err := manager.RefreshProviderModels(r.Context(), r.PathValue("id"))
 	if err != nil {
-		// A console reads the same two codes a probe reports: a refused
-		// credential is the operator's to correct, anything else is upstream.
 		switch {
 		case errors.Is(err, appcatalog.ErrCredentialRejected):
 			writeJSON(w, http.StatusUnprocessableEntity, toRefreshResultResponse(res))
@@ -1453,9 +1449,6 @@ func (s *Server) handleRefreshModelsDev(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	// A tab that closes mid-download must not record the cancellation as the
-	// catalog's state, so the request's own cancellation is dropped and a
-	// bounded lifetime of our own is applied instead.
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), modelsDevTimeout)
 	defer cancel()
 	st, err := manager.RefreshModelsDev(ctx)

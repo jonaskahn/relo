@@ -23,9 +23,6 @@ import (
 // which this sandbox refuses.
 func tokenService(t *testing.T) (*harness, *appintegration.Service) {
 	t.Helper()
-	// The models.dev directory the shared harness builds starts a listener
-	// this sandbox refuses, so this test builds its own: a catalog read from
-	// the database rows the test seeds never needs one.
 	h := &harness{
 		t: t, home: testkit.TempHome(t), db: testkit.OpenTestDB(t),
 		secrets: map[string]string{}, clock: testkit.NewFakeClock(time.Unix(1_700_000_000, 0)),
@@ -69,8 +66,6 @@ func TestIntegrationTokenReadsTheStoredKey(t *testing.T) {
 	_, built := tokenService(t)
 	ctx := context.Background()
 	t.Run("an enabled integration answers with the stored secret", func(t *testing.T) {
-		// EnableIntegration writes the key file itself, which is the only
-		// state the token read needs beyond the record.
 		result, err := built.EnableIntegration(ctx, "codex", "")
 		if err != nil {
 			t.Fatalf("EnableIntegration() error = %v", err)
@@ -106,8 +101,6 @@ func TestIntegrationTokenRefusesADisabledIntegration(t *testing.T) {
 	ctx := context.Background()
 	t.Setenv("CODEX_HOME", t.TempDir())
 
-	// A record alone is what an off integration reads as: no key file, no
-	// token. The service refuses before it touches the file system.
 	if _, err := built.IntegrationToken(ctx, "codex"); err == nil || !errors.Is(err, appaccess.ErrNotFound) {
 		t.Fatalf("IntegrationToken() error = %v, want %v", err, appaccess.ErrNotFound)
 	}

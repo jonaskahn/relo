@@ -2,10 +2,6 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-// One control system means one height and one radius. This source scan is
-// the review a refactor cannot forget: a raw button or a trigger styled
-// with an ad-hoc height or a pill corner fails the build, not the eye.
-
 function files(dir: string): string[] {
 	const out: string[] = [];
 	for (const name of readdirSync(dir)) {
@@ -22,8 +18,6 @@ function files(dir: string): string[] {
 const SRC = 'src';
 const SVELTE_FILES = files(SRC);
 
-// Interactive elements whose class strings must not carry ad-hoc heights
-// or pill corners. ui/ primitives are exempt because they define the system.
 const ELEMENT_CLASS = /<(button|a|input|select|textarea)[^>]*?class="([^"]*)"/g;
 const TRIGGER_CLASS = /<(Popover|DropdownMenu|Tooltip|Dialog)[.]Trigger[^>]*?class="([^"]*)"/g;
 const BUTTON_CLASS = /<Button[^>]*?class="([^"]*)"/g;
@@ -39,11 +33,6 @@ const FORBIDDEN_TOKENS = [
 	'rounded-full'
 ];
 
-// A block tag that loses its brace is still valid markup, so neither
-// svelte-check nor a type error reports it. Svelte renders it as literal
-// text and swallows the branch that follows it, which silently emptied
-// every button in the console. This is the scan that catches that class of
-// typo: an "{:else}" written as ":else".
 const BARE_ELSE = /^\s*:else\b/m;
 
 function forbiddenToken(classes: string): string {
@@ -51,8 +40,6 @@ function forbiddenToken(classes: string): string {
 	return FORBIDDEN_TOKENS.find((token) => tokens.includes(token)) ?? '';
 }
 
-// A raw <button> outside ui/ has to be a list-pattern control (a radio, an
-// option, an expander) or carry data-plain for its full-row hit target.
 const RAW_BUTTON = /<button([^>]*)>/g;
 const PATTERN_ATTR = /data-plain|role=|aria-current=|aria-checked=|aria-expanded=|aria-pressed=/;
 

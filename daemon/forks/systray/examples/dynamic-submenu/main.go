@@ -24,7 +24,6 @@ import (
 func main() {
 	tray := systray.New()
 
-	// Build submenu with dynamic items.
 	sub := systray.NewMenu()
 	counter := sub.Add("Elapsed: 0s", nil)
 	autoRefresh := sub.AddCheckbox("Auto-refresh", true, nil)
@@ -34,12 +33,10 @@ func main() {
 		autoRefresh.SetChecked(true)
 	})
 
-	// Build root menu.
 	root := systray.NewMenu()
 	root.Add("Status: running", nil)
 	root.AddSeparator()
 
-	// Submenu container — its label will update dynamically.
 	container := root.AddSubmenu("Options (4 items)", sub)
 
 	root.AddSeparator()
@@ -51,7 +48,6 @@ func main() {
 	icon := generateIcon(22, color.RGBA{R: 40, G: 160, B: 80, A: 255})
 	tray.SetIcon(icon).SetTooltip("Dynamic Submenu Demo").SetMenu(root).Show()
 
-	// Background goroutine updates submenu items every second.
 	go func() {
 		ticker := time.NewTicker(time.Second)
 		defer ticker.Stop()
@@ -61,15 +57,12 @@ func main() {
 			tick++
 			elapsed := int(time.Since(start).Seconds())
 
-			// Update item inside submenu.
 			counter.SetLabel(fmt.Sprintf("Elapsed: %ds", elapsed))
 
-			// Toggle checkbox every 5 seconds.
 			if tick%5 == 0 {
 				autoRefresh.SetChecked(!autoRefresh.IsChecked())
 			}
 
-			// Update submenu container label.
 			container.SetLabel(fmt.Sprintf("Options (%ds elapsed)", elapsed))
 		}
 	}()

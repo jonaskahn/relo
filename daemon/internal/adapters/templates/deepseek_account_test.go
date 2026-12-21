@@ -24,8 +24,6 @@ func TestDeepSeekAccountTemplate(t *testing.T) {
 	if template.DefaultBaseURL != oauth.DeepSeekAccountBaseURL {
 		t.Errorf("base url = %q, want %q", template.DefaultBaseURL, oauth.DeepSeekAccountBaseURL)
 	}
-	// The grant authorizes inference and no listing, so the roster is hand
-	// entered or the connection would offer models nothing proved reachable.
 	if template.ModelsFormat != catalog.ModelsNone || template.ModelsSource != "manual" {
 		t.Errorf("models = %q/%q, want a hand-entered roster", template.ModelsSource, template.ModelsFormat)
 	}

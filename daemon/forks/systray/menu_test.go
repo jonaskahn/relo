@@ -39,7 +39,6 @@ func TestMenu_Add(t *testing.T) {
 		t.Errorf("type = %d, want MenuItemNormal (%d)", item.impl.Type, MenuItemNormal)
 	}
 
-	// Verify callback works.
 	item.impl.OnClick()
 	if !called {
 		t.Error("OnClick callback was not invoked")
@@ -173,12 +172,12 @@ func TestMenu_MultipleItems(t *testing.T) {
 	}
 
 	expectedTypes := []MenuItemType{
-		MenuItemNormal,    // Open
-		MenuItemSeparator, // ---
-		MenuItemCheckbox,  // Auto-save
-		MenuItemSubmenu,   // Recent
-		MenuItemNormal,    // Copy (with icon)
-		MenuItemNormal,    // Quit
+		MenuItemNormal,
+		MenuItemSeparator,
+		MenuItemCheckbox,
+		MenuItemSubmenu,
+		MenuItemNormal,
+		MenuItemNormal,
 	}
 
 	expectedLabels := []string{
@@ -215,7 +214,6 @@ func TestMenu_NestedSubmenus(t *testing.T) {
 	root := NewMenu()
 	root.AddSubmenu("Level1", level1)
 
-	// Navigate 3 levels deep.
 	item := root.impl.Items[0]
 	if item.Type != MenuItemSubmenu || item.Label != "Level1" {
 		t.Fatalf("level 1: type=%d label=%q", item.Type, item.Label)
@@ -240,7 +238,6 @@ func TestMenu_NestedSubmenus(t *testing.T) {
 func TestMenuItemType_Constants(t *testing.T) {
 	t.Parallel()
 
-	// Verify public type aliases match internal values.
 	if MenuItemNormal != 0 {
 		t.Errorf("MenuItemNormal = %d, want 0", MenuItemNormal)
 	}

@@ -354,8 +354,6 @@ func TestWorker(t *testing.T) {
 		})
 		done := make(chan error, 1)
 		go func() { done <- worker.Refresh(context.Background()) }()
-		// The fast account answers while the slow one still holds its probe,
-		// which a sweep that probes in turn could not do.
 		deadline := time.Now().Add(2 * time.Second)
 		for fast.callCount() == 0 && time.Now().Before(deadline) {
 			time.Sleep(time.Millisecond)

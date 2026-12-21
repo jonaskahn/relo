@@ -32,8 +32,6 @@ func TestProxyContextStateNeedsAConnection(t *testing.T) {
 		t.Fatal("a pin on a plain context survived")
 	}
 
-	// With a connection the state is shared, and an unpin of another id keeps
-	// the pin this connection holds.
 	ctx := withProxyConn(plain, nil)
 	server.pinProxy(ctx, "one")
 	if got := server.stickyProxy(ctx); got != "one" {
@@ -142,7 +140,6 @@ func TestProxyCoolingRefusalAnswersBothSurfaces(t *testing.T) {
 		t.Fatalf("selectProxy() = %v, want all cooling", cause)
 	}
 
-	// A cause that is not the pool's own error waits the default second.
 	recorder := httptest.NewRecorder()
 	request := httptest.NewRequest(http.MethodPost, "/v1/messages", nil)
 	server.proxyCoolingRefusal(recorder, request, false, errors.New("something else"))
@@ -155,10 +152,6 @@ func TestProxyCoolingRefusalAnswersBothSurfaces(t *testing.T) {
 	if anthropic.Code != http.StatusServiceUnavailable {
 		t.Fatalf("anthropic status = %d, want 503", anthropic.Code)
 	}
-	// The document itself is the formats codec's, which a server without one
-	// leaves empty; what this refusal owns is the status and the wait. The wait
-	// is the cooldown rounded up to a whole second, never down, or the client
-	// retries before the pool is usable again.
 	seconds, err := strconv.Atoi(anthropic.Header().Get("Retry-After"))
 	if err != nil {
 		t.Fatalf("Retry-After = %q, want whole seconds", anthropic.Header().Get("Retry-After"))

@@ -21,29 +21,16 @@
 		size?: ModalSize;
 		title: string;
 		description?: string;
-		// titleAside draws one small marker beside the title, for a dialog
-		// that carries a state worth naming at the top.
 		titleAside?: Snippet;
 		dismissible?: boolean;
-		// layer="above" stacks a consent dialog over the modal that opened it.
 		layer?: 'base' | 'above';
 		children?: Snippet;
 		footer?: Snippet;
 		class?: string;
-		// chrome lets one workspace surface draw its own title, header, footer
-		// and overlay without a second modal shell. They travel together
-		// because a surface sets them together.
 		chrome?: { title?: string; header?: string; footer?: string; overlay?: string };
-		// bodyClass is for a body that lays out its own panes: a workspace modal
-		// takes the scroll away from the body and gives it to each pane.
 		bodyClass?: string;
-		// onClosed runs once the closing transition has finished and the content
-		// is really gone, which is what a hand-off to a confirmation waits for.
 		onClosed?: () => void;
-		// placement="drawer" pins the surface to the trailing edge. The logs page
-		// is the one caller; every other dialog stays centred.
 		placement?: 'center' | 'drawer';
-		// headerNav replaces the title-aside slot when a drawer browses a list.
 		headerNav?: Snippet;
 	}
 
@@ -75,10 +62,6 @@
 		xl: 'max-w-6xl'
 	};
 
-	// On a phone the dialog is a bottom sheet: it slides up from the bottom
-	// edge and a drag on the handle or header dismisses it. The drag tracks
-	// the finger one to one, and a fast release past a third of the sheet
-	// height closes it the way a flick throws a drawer home.
 	let contentEl: HTMLDivElement | null = $state(null);
 	let dragY = $state(0);
 	let dragging = $state(false);
@@ -98,8 +81,6 @@
 			if (!active && Math.abs(delta) < 10) return;
 			active = true;
 			dragging = true;
-			// Upward resistance keeps the sheet anchored to the top of the
-			// screen while the finger pulls down freely.
 			dragY = delta < 0 ? delta * 0.25 : delta;
 			velocity = (moveEvent.clientY - lastY) / Math.max(1, moveEvent.timeStamp - lastTime);
 			lastY = moveEvent.clientY;
@@ -141,16 +122,10 @@
 	);
 
 	let returnFocus: HTMLElement | null = null;
-	// mounted reports that the content node is on the page. Bits UI settles its
-	// open state before the leaving content is actually removed, so a hand-off to
-	// a confirmation waits for this rather than for the state.
 	let mounted = $state(false);
 
 	onMount(trackModalOrigin);
 
-	// reportGone tells the caller the modal is really off the page. It reads the
-	// node rather than the open state, because the closing transition keeps both on
-	// screen for its own length and a second overlay must not appear under it.
 	$effect(() => {
 		if (mounted || open) return;
 		onClosed?.();
@@ -229,10 +204,6 @@
 								<span class="h-1 w-9 rounded-full bg-line-strong"></span>
 							</div>
 						{/if}
-						<!-- Sticky header, no rule against the body; the header band
-						     and the spacing separate the rows. -->
-						<!-- Two rows, always: the title with the close button on the
-						     right, then the description across the full width under it. -->
 						<div
 							role="presentation"
 							class={cn('shrink-0 bg-surface px-5 pt-4 pb-4 max-sm:px-4', chrome.header)}
@@ -267,7 +238,6 @@
 							{@render children?.()}
 						</div>
 
-						<!-- Optional sticky footer on a canvas band, no rule above it. -->
 						{#if footer}
 							<div class={cn('shrink-0 bg-canvas px-5 py-3 max-sm:px-4', chrome.footer)}>
 								{@render footer()}

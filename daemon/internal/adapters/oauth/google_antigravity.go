@@ -92,9 +92,6 @@ func antigravityExchange(ctx context.Context, client tokenClient, request exchan
 	if err != nil {
 		return tokenResponse{}, err
 	}
-	// A Google authorization that asked for offline access returns a refresh
-	// token. Storing a credential without one would read as connected and stop
-	// working an hour later.
 	if response.RefreshToken == "" {
 		return tokenResponse{}, ErrNoRefreshToken
 	}
@@ -243,8 +240,6 @@ func startAntigravityOnboarding(ctx context.Context, settings Options, client to
 		return operationPoll{}, fmt.Errorf("%w: %v", ErrOnboardingFailed, antigravityOnboardAnswer(body, status))
 	}
 	if project, done := onboardOperation(body); done {
-		// An operation that carries its project is already finished, so it
-		// needs no polling at all.
 		return operationPoll{project: project, token: accessToken}, nil
 	}
 	name := operationName(body)
@@ -376,9 +371,6 @@ func antigravityRefresh(ctx context.Context, settings Options, client tokenClien
 }
 
 func attachAntigravityProject(ctx context.Context, settings Options, client tokenClient, merged OAuthCredential) (*OAuthCredential, error) {
-	// Best effort: a refreshed token stays usable without a project, and the
-	// request path reports the missing project on its own. Failing the refresh
-	// here would retire an account over a lookup the sign-in already covered.
 	project, err := discoverAntigravityProject(ctx, settings, client, merged.AccessToken)
 	if err != nil || project == "" {
 		return &merged, nil

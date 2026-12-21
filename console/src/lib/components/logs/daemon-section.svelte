@@ -20,13 +20,6 @@
 		type DaemonLine
 	} from '$lib/process-logs';
 
-	// DaemonSection is the daemon's own log, newest first, with a live tail.
-	// Requests hide by default: the access lines of every poll would bury the
-	// events the section exists for. It mounts only while its section shows,
-	// so loading runs on mount and polling follows the live control. The page
-	// owns the toolbar row, so the filters and the live switch arrive bound
-	// and only the fields grid renders here.
-
 	function watchMore(node: HTMLElement, load: () => void) {
 		let pending = false;
 		const observer = new IntersectionObserver((entries) => {
@@ -114,27 +107,17 @@
 			}
 			end = data.end || end;
 		} catch {
-			// A failed poll stays silent: the next one retries, and the lines
-			// on screen stay readable instead of flashing an error.
 		} finally {
 			polling = false;
 		}
 	}
 
-	// The section mounts only while it shows, so the first read runs on mount
-	// and the tail polls while the live control runs.
 	onMount(() => {
 		void load(true);
 	});
 
-	// A filter the page toolbar changed re-reads from the start. The mount
-	// read above covers the first run, so it is skipped here. The flag is
-	// deliberately not reactive: it must not trigger the effect it guards.
 	let firstFilterRun = true;
 	$effect(() => {
-		// The first run returns before load(), so it must still read the
-		// filters: an effect subscribes only to what a run reads, and a run
-		// that reads nothing never re-runs.
 		buildDaemonQuery({ limit: PAGE_SIZE, level, hideRequests });
 		if (firstFilterRun) {
 			firstFilterRun = false;

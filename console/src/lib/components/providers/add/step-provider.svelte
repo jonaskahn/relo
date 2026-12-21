@@ -55,9 +55,6 @@
 	}: Props = $props();
 
 	let filter = $state<'all' | 'free'>('all');
-	// The switch shows the committed setting. Enabling is only a request until
-	// the consent dialog is accepted; dismissing that dialog must not leave the
-	// picker in an enabled-looking state.
 	const freeSwitchChecked = $derived(freeEnabled);
 	const rows = $derived(buildTemplateRows(templates, added, query, freeEnabled, filter === 'free'));
 	const groups = $derived(visibleTemplateRows(rows).filter((group) => group.section !== 'free'));
@@ -83,8 +80,6 @@
 	// catches the pane's scroll, which does not bubble.
 	function flattenWhenStuck(node: HTMLElement) {
 		const group = node.parentElement;
-		// Filtering moves a heading without a scroll, and only the list the
-		// heading lives in resizes when that happens.
 		const list = group?.parentElement ?? null;
 		if (group === null || list === null) return;
 		const update = () => {
@@ -126,9 +121,6 @@
 	}
 
 	function requestFree(next: boolean) {
-		// The switch reflects only the committed setting. A press to enable is a
-		// consent request; accepting the dialog re-renders this switch checked
-		// through the parent's freeEnabled prop.
 		if (next !== freeEnabled) onfreetoggle(next);
 	}
 </script>
@@ -380,10 +372,6 @@
 </div>
 
 <style>
-	/* A short accent dash traces the free heading border once when the picker
-	   opens, then fades out. The normalized pathLength lets the dash length stay
-	   proportional to the heading width. Reduced motion keeps the full accent
-	   border static instead of animating it. */
 	.free-heading-glow {
 		position: relative;
 		isolation: isolate;

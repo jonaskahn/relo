@@ -94,7 +94,6 @@ func TestProxyPoolSummaryAdaptsTheCounts(t *testing.T) {
 	if err != nil || doctor.Total != 1 || doctor.Enabled != 1 {
 		t.Fatalf("ProxyPoolStatus.ProxyPoolSummary() = %+v, %v", doctor, err)
 	}
-	// Each adapter answers a distinct type, and each keeps the pool it reads.
 	cardPool := ProxyPoolSummary{Pool: pool}
 	if cardPool.Pool == nil {
 		t.Fatal("the providers card adapter lost its pool")
@@ -138,7 +137,6 @@ func TestCheckProxyAcceptsAnyAnswerBelow500(t *testing.T) {
 	if err := CheckProxy(context.Background(), "not a proxy"); err == nil {
 		t.Fatal("CheckProxy(bad URL) error = nil, want a refusal")
 	}
-	// A proxy address nothing listens on is unreachable.
 	if err := CheckProxy(context.Background(), "socks5://127.0.0.1:1"); err == nil {
 		t.Fatal("CheckProxy(dead proxy) error = nil, want a failure")
 	}
@@ -172,8 +170,6 @@ func TestCheckProxyAcceptsAHealthyAnswer(t *testing.T) {
 	proxy := connectProxy(t, http.StatusOK)
 	defer proxy.Close()
 	if err := CheckProxy(context.Background(), proxy.URL); err == nil {
-		// The tunnel is accepted and the request then fails inside it, which
-		// is still an error: the check needs an answer, not a tunnel.
 		t.Fatal("CheckProxy() = nil, want the failure inside an empty tunnel")
 	}
 }
@@ -231,7 +227,6 @@ func TestBackfillLegacyProxyMovesAStoredURL(t *testing.T) {
 	if got := legacyProxyURL(home); got != "" {
 		t.Fatalf("legacyProxyURL() after the move = %q, want it cleared", got)
 	}
-	// A second run has nothing left to move.
 	backfillLegacyProxy(ctx, pool, home, discardLogger())
 	if len(store.rows) != 1 {
 		t.Fatalf("second backfill made %d entries, want 1", len(store.rows))

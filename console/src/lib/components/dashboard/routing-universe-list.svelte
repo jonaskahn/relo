@@ -9,9 +9,6 @@
 	import { reducedMotion } from '$lib/card-layout-motion';
 	import { railShares, type RouteTunnel } from '$lib/route-tunnel';
 
-	// RoutingUniverseList is the routing universe a card too narrow for a map draws:
-	// the two rails as lists, each node with the share of the rail it carried.
-
 	interface Props {
 		tunnel: RouteTunnel;
 	}
@@ -21,8 +18,6 @@
 	const clients = $derived(railShares(tunnel.agents));
 	const providers = $derived(railShares(tunnel.connections));
 
-	// The rows are ordered by what they carried, so new traffic moves them. A row that
-	// moves slides there, a row that joins fades in and one that leaves fades out.
 	const FLIP_MS = 250;
 	const JOIN_MS = 240;
 	const LEAVE_MS = 160;

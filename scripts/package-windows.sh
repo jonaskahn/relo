@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Builds the Windows Relo-Setup installer for every architecture: one
-# relo.exe with the daemon and the tray, beside the relo.cmd shim the command
-# line runs. The same binary is a release asset that build-all writes and npm
-# installs.
-#
-# ARCH names one architecture ("amd64 arm64" builds both). VERSION is the
-# release version without a leading v.
-#
-# Requires makensis on PATH (brew install makensis, or the NSIS package on
-# Linux).
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,17 +11,9 @@ if ! command -v makensis >/dev/null 2>&1; then
   exit 1
 fi
 
-# One build ships: relo.exe is a GUI-subsystem binary, so a shortcut or a
-# login start never flashes a console, and the relo.cmd shim beside it is
-# what a terminal runs. A binary already built for this exact version is
-# reused from dist/.pkgcache; the version in the path means a version change
-# always misses. Wipe dist/ (make package-clean) to force a rebuild.
 cache="$root/dist/.pkgcache"
 mkdir -p "$cache"
 
-# makensis is a native Windows program and MSYS bash leaves -DKEY=value
-# alone, so a Unix-style /tmp or /d path never resolves there. Convert every
-# path makensis reads or writes to a Windows path first.
 native_path() {
   if command -v cygpath >/dev/null 2>&1; then
     cygpath -m "$1"

@@ -16,10 +16,7 @@
 	type FlowNode = {
 		label: string;
 		meta: string;
-		// dim is how far a node falls behind the one before it: 0 normal,
-		// 1 first fallback, 2 second fallback.
 		dim: 0 | 1 | 2;
-		// bar is the sample percentage a weighted node draws, else null.
 		bar: number | null;
 	};
 

@@ -269,7 +269,6 @@ func TestMigrate(t *testing.T) {
 
 	t.Run("concurrent reads while write in flight", func(t *testing.T) {
 		db := testkit.OpenTestDB(t)
-		// Seed a provider so credential FK constraints pass.
 		if err := sqlite.NewCatalogRepo(db).SaveProvider(context.Background(), sqlite.ProviderRow{
 			ID: "openai", Origin: "custom", Label: "OpenAI", Auth: "api_key",
 			KeyHeader: "bearer", ModelsFormat: "none",

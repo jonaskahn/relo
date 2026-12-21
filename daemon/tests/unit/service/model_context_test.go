@@ -37,8 +37,6 @@ func TestSetModelsContextWindowWritesEveryNamedModel(t *testing.T) {
 		}
 	}
 
-	// A name the connection does not hold is skipped rather than failing the
-	// write, and the clear leaves the rest of the override layer alone.
 	if err := manager.SetModelsContextWindow(ctx, "openai", []string{"model-1", "model-missing"}, nil); err != nil {
 		t.Fatalf("SetModelsContextWindow(clear) error = %v", err)
 	}

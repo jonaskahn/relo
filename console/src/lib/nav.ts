@@ -1,6 +1,3 @@
-// The navigation catalog: one source of truth for the sidebar, the
-// command palette, and the top bar's quick-add actions.
-
 import type { IconName } from '$lib/components/ui/icon.svelte';
 
 /** One entry the rail, the palette and the top bar share. */
@@ -8,11 +5,7 @@ export interface NavLink {
 	id: string;
 	href: string;
 	labelKey: string;
-	// shortLabelKey is the sidebar-only label when the full name is too
-	// long for the rail; the palette keeps the full labelKey.
 	shortLabelKey?: string;
-	// icon is the glyph the sidebar and the command palette show beside the
-	// label, so a page is recognised by shape before its name is read.
 	icon: IconName;
 }
 

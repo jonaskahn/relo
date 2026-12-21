@@ -1,8 +1,5 @@
 import type { AccountContextModel, ContextLayers } from '$lib/types';
 
-// The context picker's rules, kept pure so the popover, the clone dialog and
-// the tests all read one implementation.
-
 /** The sizes an operator picks from, in decimal units:
  *  256K means 256,000 tokens rather than 262,144.
  *  The list is the one every surface offers, from a model row's quick chips to the bulk "context

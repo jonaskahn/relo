@@ -87,10 +87,6 @@ func Serve(ctx context.Context, options Options) error {
 	}
 	defer FinishStartupLog()
 	reconcileAutostart(options, cfg, logger)
-	// A headless run publishes where it listens and how to end it, so a
-	// daemon no terminal owns can still be found and stopped. The claim
-	// is held until that publication, so the other login agent waits and
-	// follows instead of binding the same ports.
 	ctx, stop := context.WithCancel(ctx)
 	defer stop()
 	cause := observeSignals()
@@ -138,8 +134,6 @@ func executeServe(ctx context.Context, options Options, cfg *config.Config, logg
 	}
 	defer func() { _ = wired.deps.usage.Close() }()
 	backfillLegacyProxy(ctx, wired.deps.proxies, options.Home, logger)
-	// Proxy mode's intercepts live as long as the daemon does, so they are
-	// closed with it rather than left holding a loopback port.
 	defer wired.deps.integrations.Shutdown()
 	defer stopServeWorkers(stop, wired.deps)
 	return serveWired(ctx, wired, cfg, logger, cause)
@@ -218,10 +212,6 @@ func claimHeadless(ctx context.Context, options *Options, cfg *config.Config, lo
 
 func publishOnReady(options Options, logger *slog.Logger, claim *daemonClaim, ready func(addrs server.Addrs)) func(addrs server.Addrs) {
 	return func(addrs server.Addrs) {
-		// The runtime file goes out first: a caller that hears from OnReady
-		// (the supervisor behind the tray) can then read the home as owned
-		// and serving, and a competing process finds this run instead of
-		// starting a second one.
 		published := Runtime{
 			Address:    addrs.Management,
 			InstanceID: options.instanceID,

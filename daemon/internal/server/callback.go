@@ -32,8 +32,6 @@ func (s *Server) handleCallback(w http.ResponseWriter, r *http.Request) {
 		s.renderCallbackRefusal(w, r, provider)
 		return
 	}
-	// The page lives on the same listener the redirect arrived on, so a
-	// relative address keeps whichever host name the browser used.
 	redirect := CallbackPrefix + provider + "?" + callbackTicketQuery + "=" + ticket
 	http.Redirect(w, r, redirect, http.StatusSeeOther)
 }
@@ -48,9 +46,6 @@ func (s *Server) handleCallbackStatus(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) renderCallback(w http.ResponseWriter, r *http.Request, provider, ticket string) {
-	// The console carries the page, so a build with one hands the browser to
-	// the shell and lets the route read the ticket and poll for itself. A build
-	// without one renders the document below.
 	if s.DashboardBuilt() {
 		s.serveCallbackShell(w, r)
 		return
@@ -79,10 +74,6 @@ func (s *Server) renderCallback(w http.ResponseWriter, r *http.Request, provider
 }
 
 func (s *Server) renderCallbackRefusal(w http.ResponseWriter, r *http.Request, provider string) {
-	// A refusal is still the page a browser lands on, so a build with a console
-	// hands it the shell and lets the route explain: it polls a ticket nothing
-	// was issued for, and renders the expired state. The status stays the
-	// refusal, because a caller watching this address reads it as the outcome.
 	if s.DashboardBuilt() {
 		s.serveCallbackStatus(w, r, http.StatusBadRequest)
 		return
@@ -102,9 +93,6 @@ func (s *Server) expireCallback(view *callbackView) {
 }
 
 func (s *Server) writeCallbackPage(w http.ResponseWriter, view callbackView, status int) {
-	// The icon travels as a placeholder the page fills in after rendering:
-	// the template sanitizer rewrites any data URI it is given, while the
-	// document has always carried the raw brand icon.
 	var rendered bytes.Buffer
 	if err := callbackTemplate.Execute(&rendered, view); err != nil {
 		s.opts.Logger.Error("render the callback page", "error", err)

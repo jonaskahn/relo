@@ -2,9 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { isIconName } from './icon.svelte';
 
-// The guard is what keeps a name that drifted out of a state value from
-// reaching a path lookup with nothing behind it.
-
 describe('isIconName', () => {
 	it('accepts every name the vendored set draws', () => {
 		expect(isIconName('check')).toBe(true);

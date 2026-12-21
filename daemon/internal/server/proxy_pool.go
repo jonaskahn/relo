@@ -105,7 +105,6 @@ func (s *Server) proxyCoolingRefusal(w http.ResponseWriter, r *http.Request, ant
 	if errors.As(cause, &all) {
 		wait = all.RetryAfter
 	}
-	// Retry-After rounds up so a client never retries before the cooldown ends.
 	seconds := (wait + time.Second - 1) / time.Second
 	w.Header().Set("Retry-After", fmt.Sprintf("%d", max(1, int(seconds))))
 	if anthropic {

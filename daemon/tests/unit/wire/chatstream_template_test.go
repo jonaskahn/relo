@@ -17,7 +17,6 @@ func TestChatStreamTemplateCall(t *testing.T) {
 		decoder := openaichat.Module().NewStreamDecoder()
 		var events []inference.Event
 		events = append(events, pushChatData(t, decoder, `{"id":"chatcmpl-1","choices":[{"index":0,"delta":{"role":"assistant","tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"exec","arguments":""}}]},"finish_reason":null}]}`)...)
-		// The template body arrives split across two deltas, tags included.
 		events = append(events, pushChatData(t, decoder, `{"id":"chatcmpl-1","choices":[{"index":0,"delta":{"content":"\u003ctool_call\u003e\u003cfunction=exec\u003econst r = await tools.exec_command({cmd:\"ls\"});text(r.output)"},"finish_reason":null}]}`)...)
 		events = append(events, pushChatData(t, decoder, `{"id":"chatcmpl-1","choices":[{"index":0,"delta":{"content":"\u003c/parameter\u003e\u003c/function\u003e\u003c/tool_call\u003e"},"finish_reason":null}]}`)...)
 		events = append(events, pushChatData(t, decoder, `{"id":"chatcmpl-1","choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"function":{"arguments":"{}"}}]},"finish_reason":null}]}`)...)

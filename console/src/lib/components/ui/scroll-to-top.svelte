@@ -8,13 +8,6 @@
 	import Icon from '$lib/components/ui/icon.svelte';
 	import { cn } from '$lib/utils';
 
-	// ScrollToTop is a floating control that appears once the page scrolls into
-	// a long list and returns to the top on a click. It finds the scroll
-	// container from its own position in the tree, so it works on every page
-	// that rides the shell's scrolling main.
-
-	// A list is "long" once the operator is a screen and a half in: earlier
-	// than that, returning is a flick of the wheel rather than a button.
 	const THRESHOLD_PX = 480;
 
 	let root = $state<HTMLElement | null>(null);
@@ -71,8 +64,6 @@
 		<button
 			class={cn(
 				buttonVariants({ variant: 'outline', size: 'icon' }),
-				// A control and a half, so the corner control reads at a glance
-				// without crowding the page.
 				'scroll-top-button pointer-events-auto h-[calc(var(--control-h)*1.5)] w-[calc(var(--control-h)*1.5)] shadow-[var(--shadow-pop)]'
 			)}
 			aria-label={$t('ui.common.scrollToTop')}
@@ -87,8 +78,6 @@
 </div>
 
 <style>
-	/* The arrow idles with a slow bob so the corner control reads as live, and
-	   lifts harder on hover so it invites the click that returns to the top. */
 	.scroll-top-arrow {
 		animation: scroll-top-bob 2.4s ease-in-out infinite;
 	}

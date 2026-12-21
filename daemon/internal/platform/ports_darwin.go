@@ -28,8 +28,6 @@ func portOwnerPIDs(port int) []int {
 	defer cancel()
 	command := exec.CommandContext(ctx, binary, "-nP", "-iTCP:"+strconv.Itoa(port), "-sTCP:LISTEN", "-t")
 	output, err := command.Output()
-	// A port with no listener is the answer lsof reports by exiting non-zero,
-	// so only a failure to run at all hides the owner.
 	var exit *exec.ExitError
 	if err != nil && !errors.As(err, &exit) {
 		return nil

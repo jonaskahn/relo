@@ -1,6 +1,3 @@
-// The Desktop shortcut a Windows install leaves, the same one Relo-Setup
-// creates: it restarts the daemon through the GUI-subsystem relo.exe, so
-// opening it shows no terminal. Other platforms have no such shortcut.
 import { spawnSync } from 'node:child_process';
 
 const NAME = 'Relo.lnk';

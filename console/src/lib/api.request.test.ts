@@ -4,8 +4,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import en from './i18n/locales/en.json';
 import { api, ApiError, acceptLanguage, apiStream, csrfToken } from './api';
 
-// The request path reads the console's translations and the CSRF cookie, so
-// both have to be in place before a request is made.
 beforeAll(async () => {
 	addMessages('en', en);
 	await init({ fallbackLocale: 'en', initialLocale: 'en' });
@@ -20,9 +18,6 @@ function asApiError(value: unknown): ApiError {
 	return value;
 }
 
-// These tests run without a DOM, so the two globals the request path touches
-// are stood in for: the cookie the CSRF token is read from, and the window the
-// agent-catalog event is announced on.
 let cookie = '';
 let announced = 0;
 
@@ -33,7 +28,6 @@ beforeEach(() => {
 		get cookie() {
 			return cookie;
 		},
-		// svelte-i18n mirrors the active language onto the document element.
 		documentElement: { setAttribute: () => undefined }
 	});
 	vi.stubGlobal('window', {

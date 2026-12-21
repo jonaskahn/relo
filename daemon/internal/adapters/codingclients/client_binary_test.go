@@ -40,9 +40,6 @@ func TestFindClientBinary(t *testing.T) {
 	}
 	writeExecutable(t, filepath.Join(tempDir, "opencode"))
 
-	// A login shell prints what an rc file would, then answers with the
-	// launcher it holds; its directory also holds a file the answer could
-	// name but a restart could not run.
 	shellDir := filepath.Join(tempDir, "shell-bin")
 	writeExecutable(t, filepath.Join(shellDir, "opencode"))
 	writeFile(t, filepath.Join(shellDir, "opencode-plain"))
@@ -61,8 +58,6 @@ func TestFindClientBinary(t *testing.T) {
 		t.Fatalf("write the plain probe shell: %v", err)
 	}
 
-	// A shell that resolves but finds nothing, plus one that dies, keep the
-	// probe from deciding a launcher exists when its output says otherwise.
 	shellSilent := filepath.Join(shellDir, "probe-shell-silent")
 	writeExecutable(t, shellSilent)
 	if err := os.WriteFile(shellSilent, []byte(probeShell("")), 0o755); err != nil {
@@ -89,8 +84,6 @@ func TestFindClientBinary(t *testing.T) {
 		{"a shell answer that names nothing falls through", resolution{path: emptyPath, shell: shellSilent, home: silentDir}, filepath.Join(silentDir, ".opencode", "bin", "opencode")},
 	}
 
-	// Each row of the well-known list resolves when it is the only home
-	// directory holding the launcher, newest nvm version included.
 	rows := []struct{ name, dir string }{
 		{"the client's own bin", filepath.Join(".opencode", "bin")},
 		{"the user local bin", filepath.Join(".local", "bin")},
@@ -99,8 +92,6 @@ func TestFindClientBinary(t *testing.T) {
 		{"the npm-global bin", filepath.Join(".npm-global", "bin")},
 		{"the npm bin", filepath.Join(".npm", "bin")},
 	}
-	// The pnpm home moves with the platform exactly like the resolver's
-	// own list: Library on macOS, the XDG share on Linux.
 	pnpmDir := filepath.Join(".local", "share", "pnpm")
 	if runtime.GOOS == "darwin" {
 		pnpmDir = filepath.Join("Library", "pnpm")
@@ -127,8 +118,6 @@ func TestFindClientBinary(t *testing.T) {
 	}{"the newest nvm install answers", resolution{path: emptyPath, home: nvmHome, shell: "/bin/false"},
 		filepath.Join(nvmHome, ".nvm", "versions", "node", "v24.21.0", "bin", "opencode")})
 
-	// The plain probe answers with a file that exists but is not executable,
-	// so the resolver has to keep looking.
 	plainHome := filepath.Join(tempDir, "plain-home")
 	tests = append(tests, struct {
 		name string
@@ -142,8 +131,6 @@ func TestFindClientBinary(t *testing.T) {
 			t.Setenv("SHELL", tt.env.shell)
 			name := "opencode"
 			if tt.want == "" {
-				// A name no machine installs keeps the not-found step free
-				// of whatever the real Homebrew prefixes hold.
 				name = "relo-missing-client"
 				tt.env.home = t.TempDir()
 			}

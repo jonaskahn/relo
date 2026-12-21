@@ -35,8 +35,6 @@ describe('resolve', () => {
 	});
 
 	it('reads a chinese tag by script and region', () => {
-		// The console only ever sees a tag the daemon resolved, but a page
-		// opened outside it should still land somewhere sensible.
 		expect(resolve('zh')).toBe('zh-Hans');
 		expect(resolve('zh-CN')).toBe('zh-Hans');
 		expect(resolve('zh-SG')).toBe('zh-Hans');

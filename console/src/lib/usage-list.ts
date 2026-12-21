@@ -1,7 +1,3 @@
-// The grouped usage list: how rows are named, searched, ordered, summarised,
-// and folded into shares. Kept pure so the page and its tests agree on one
-// reading of the same rollup.
-
 import { formatCost, formatDuration, formatTokens } from './format';
 import type { SpendReadout } from './usage-metrics';
 import type { UsageRollupRow } from './types';
@@ -22,8 +18,6 @@ export interface UsageListRow {
 	label: string;
 	id: string;
 	spend: SpendReadout;
-	// searchText carries the connection a grouped account belongs to, so a
-	// search for either name finds the same account.
 	searchText?: string;
 }
 
@@ -41,7 +35,6 @@ export interface UsageShareSegment {
 	label: string;
 	value: number;
 	share: number;
-	// count is present only on the combined tail.
 	count?: number;
 }
 

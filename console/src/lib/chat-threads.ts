@@ -1,12 +1,3 @@
-// The chat tester keeps its conversations in the browser. A thread lives in
-// localStorage so an operator can leave the console and come back to it, and
-// the daemon stores nothing of its own: a test is an ordinary request that
-// lands in the log as internal traffic.
-//
-// The rules that shape a store — which thread is active, what a request may
-// carry, what a turn becomes once it fails — live here, apart from the
-// components, so a test can hold them directly.
-
 import type {
 	CapturedEntry,
 	ChatTesterAnswer,
@@ -43,8 +34,6 @@ export type ChatTurnStatus = 'pending' | 'success' | 'empty' | 'failed' | 'inter
 /** A turn's target, format and drafting controls. */
 export interface ChatSettings {
 	mode: ChatMode;
-	// target names what a format test points at. A direct test always names one
-	// connection's model.
 	target: ChatTarget;
 	format: ChatFormat;
 	providerId: string;
@@ -52,9 +41,6 @@ export interface ChatSettings {
 	routeId: string;
 	system: string;
 	maxTokens: number;
-	// stream is whether a turn asks for the reply frame by frame. It belongs
-	// to the target a conversation is tested with, so changing it after a turn
-	// starts a new conversation the way every other setting does.
 	stream: boolean;
 }
 
@@ -187,8 +173,6 @@ export function settle(store: ChatStore): ChatStore {
 		.filter((thread) => thread.turns.length > 0 || thread.seed !== undefined)
 		.map((thread) => ({
 			...thread,
-			// The annotation is what keeps 'interrupted' a status rather than a
-			// string: the object below has no other type to be read against.
 			turns: thread.turns.map((turn): ChatTurn =>
 				turn.result.status === 'pending'
 					? { ...turn, result: { ...turn.result, status: 'interrupted' } }

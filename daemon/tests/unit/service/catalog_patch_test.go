@@ -71,8 +71,6 @@ func (stubAccounts) WithLock(fn func()) { fn() }
 // service was built without an account lifecycle (Accounts is nil).
 func TestPatchProviderWithoutAccounts(t *testing.T) {
 	svc := appcatalog.New(appcatalog.Options{Store: &stubCatalogStore{}})
-	// Accounts is nil, so PatchProvider returns s.patchProvider directly
-	// (writes.go:111-112) without taking the WithLock path.
 	_, _ = svc.PatchProvider(context.Background(), "p", appcatalog.ProviderPatch{})
 }
 

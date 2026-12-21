@@ -125,8 +125,6 @@ func (m *mockPlatformTray) Destroy() {
 	m.destroyed = true
 }
 
-// --- NewTrayID tests ---
-
 func TestNewTrayID_NonZero(t *testing.T) {
 	t.Parallel()
 
@@ -167,8 +165,6 @@ func TestNewTrayID_MonotonicallyIncreasing(t *testing.T) {
 	}
 }
 
-// --- NewTray tests ---
-
 func TestNewTray_Defaults(t *testing.T) {
 	t.Parallel()
 
@@ -195,8 +191,6 @@ func TestNewTray_Defaults(t *testing.T) {
 	}
 }
 
-// --- Tray.SetIcon tests ---
-
 func TestTray_SetIcon(t *testing.T) {
 	t.Parallel()
 
@@ -209,18 +203,14 @@ func TestTray_SetIcon(t *testing.T) {
 		t.Fatalf("SetIcon returned error: %v", err)
 	}
 
-	// Verify icon stored in tray state.
 	if len(tray.Icon) != 4 {
 		t.Errorf("tray.Icon length = %d, want 4", len(tray.Icon))
 	}
 
-	// Verify icon forwarded to platform.
 	if len(mock.icon) != 4 {
 		t.Errorf("platform received icon length = %d, want 4", len(mock.icon))
 	}
 }
-
-// --- Tray.SetDarkModeIcon tests ---
 
 func TestTray_SetDarkModeIcon_StoresData(t *testing.T) {
 	t.Parallel()
@@ -239,8 +229,6 @@ func TestTray_SetDarkModeIcon_StoresData(t *testing.T) {
 	}
 }
 
-// --- Tray.SetTemplateIcon tests ---
-
 func TestTray_SetTemplateIcon_StoresData(t *testing.T) {
 	t.Parallel()
 
@@ -254,8 +242,6 @@ func TestTray_SetTemplateIcon_StoresData(t *testing.T) {
 		t.Errorf("tray.TemplateIcon length = %d, want 2", len(tray.TemplateIcon))
 	}
 }
-
-// --- Tray.SetTooltip tests ---
 
 func TestTray_SetTooltip(t *testing.T) {
 	t.Parallel()
@@ -291,8 +277,6 @@ func TestTray_SetTooltip_Empty(t *testing.T) {
 		t.Errorf("tray.Tooltip = %q, want empty", tray.Tooltip)
 	}
 }
-
-// --- Tray.SetMenu tests ---
 
 func TestTray_SetMenu(t *testing.T) {
 	t.Parallel()
@@ -375,8 +359,6 @@ func TestTray_SetMenuPreservesLegacyUpdaterIdentity(t *testing.T) {
 	}
 }
 
-// --- Tray.Show / Hide tests ---
-
 func TestTray_Show(t *testing.T) {
 	t.Parallel()
 
@@ -402,7 +384,6 @@ func TestTray_Hide(t *testing.T) {
 	mock := &mockPlatformTray{}
 	tray := NewTray(mock)
 
-	// Show first, then hide.
 	_ = tray.Show()
 	err := tray.Hide()
 	if err != nil {
@@ -439,8 +420,6 @@ func TestTray_ShowHideToggle(t *testing.T) {
 	}
 }
 
-// --- Tray.ShowNotification tests ---
-
 func TestTray_ShowNotification(t *testing.T) {
 	t.Parallel()
 
@@ -460,8 +439,6 @@ func TestTray_ShowNotification(t *testing.T) {
 	}
 }
 
-// --- Tray.Bounds tests ---
-
 func TestTray_Bounds(t *testing.T) {
 	t.Parallel()
 
@@ -478,8 +455,6 @@ func TestTray_Bounds(t *testing.T) {
 		t.Errorf("Bounds() = (%d, %d, %d, %d), want (100, 200, 24, 24)", x, y, w, h)
 	}
 }
-
-// --- Tray.Remove tests ---
 
 func TestTray_Remove(t *testing.T) {
 	t.Parallel()
@@ -514,8 +489,6 @@ func TestTray_Remove_WhenNotVisible(t *testing.T) {
 	}
 }
 
-// --- Tray.Run tests ---
-
 func TestTray_Run(t *testing.T) {
 	t.Parallel()
 
@@ -531,8 +504,6 @@ func TestTray_Run(t *testing.T) {
 		t.Error("platform.Run should have been called")
 	}
 }
-
-// --- Callbacks tests ---
 
 func TestTray_Callbacks_OnClick(t *testing.T) {
 	t.Parallel()
@@ -594,9 +565,6 @@ func TestTray_Callbacks_OnRightClick(t *testing.T) {
 func TestTray_Callbacks_SharedPointer(t *testing.T) {
 	t.Parallel()
 
-	// Verify that Callbacks is stored by value in Tray, but the public API
-	// in systray.go passes a pointer to impl.Callbacks to NewPlatformTray.
-	// This test verifies the basic struct behavior.
 	tray := &Tray{
 		ID: NewTrayID(),
 	}
@@ -631,8 +599,6 @@ func TestTray_Callbacks_DefaultNil(t *testing.T) {
 		t.Error("default OnRightClick should be nil")
 	}
 }
-
-// --- SetDarkModeIcon with optional platform interface ---
 
 type mockDarkModePlatform struct {
 	mockPlatformTray
@@ -670,7 +636,6 @@ func TestTray_SetDarkModeIcon_WithSupportingPlatform(t *testing.T) {
 func TestTray_SetDarkModeIcon_WithoutSupportingPlatform(t *testing.T) {
 	t.Parallel()
 
-	// Basic mockPlatformTray does NOT implement SetDarkModeIcon interface.
 	mock := &mockPlatformTray{}
 	tray := &Tray{
 		ID:       NewTrayID(),
@@ -683,13 +648,10 @@ func TestTray_SetDarkModeIcon_WithoutSupportingPlatform(t *testing.T) {
 		t.Fatalf("SetDarkModeIcon should succeed even without platform support: %v", err)
 	}
 
-	// Data should still be stored in tray state.
 	if len(tray.DarkModeIcon) != 2 {
 		t.Errorf("tray.DarkModeIcon length = %d, want 2", len(tray.DarkModeIcon))
 	}
 }
-
-// --- SetTemplateIcon with optional platform interface ---
 
 type mockTemplateIconPlatform struct {
 	mockPlatformTray
@@ -733,7 +695,6 @@ func TestTray_SetTemplateIcon_WithoutSupportingPlatform(t *testing.T) {
 	tmpl := []byte{0xCA, 0xFE}
 	tray.SetTemplateIcon(tmpl)
 
-	// Should still store data even without platform support.
 	if len(tray.TemplateIcon) != 2 {
 		t.Errorf("tray.TemplateIcon length = %d, want 2", len(tray.TemplateIcon))
 	}

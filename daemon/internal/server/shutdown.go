@@ -41,7 +41,6 @@ func (s *Server) Shutdown(ctx context.Context) error {
 			case <-budget.Done():
 			}
 			err := s.bookkeeping.stop(budget)
-			// Expired advisory writes do not make an intentional stop a failed run.
 			if errors.Is(err, context.DeadlineExceeded) {
 				err = nil
 			}

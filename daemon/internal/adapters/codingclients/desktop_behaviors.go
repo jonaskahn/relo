@@ -238,8 +238,6 @@ func desktopCompatibleBehavior(requested string) string {
 	if desktopSupportedBehaviors[requested] {
 		return requested
 	}
-	// Desktop keys its Fable and Mythos definitions by family, so every
-	// numeric version of either is directly supported.
 	if familyLevelBehavior.MatchString(requested) {
 		return requested
 	}

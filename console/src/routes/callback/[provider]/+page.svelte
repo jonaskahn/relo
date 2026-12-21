@@ -26,9 +26,6 @@
 		type CallbackState
 	} from './login.svelte';
 
-	// The page a browser lands on after a provider redirect. It carries no
-	// session, so it polls one login by the ticket the daemon put in the address
-	// and shows how far that login got.
 	const provider = $derived(page.params.provider ?? '');
 	const ticket = $derived(page.url.searchParams.get('ticket') ?? '');
 
@@ -42,8 +39,6 @@
 	let leave = $state<Leave>('working');
 	let reduced = $state(false);
 
-	// Every moment below is gated on this one read, so a visitor who asked for
-	// reduced motion gets a page that changes state without moving.
 	const durations = $derived({
 		step: reduced ? 0 : 180,
 		fade: reduced ? 0 : 180,
@@ -59,8 +54,6 @@
 		].map((step, index) => ({ ...step, state: stepState(index) }))
 	);
 
-	// An expired login hides its steps: there was no progress to report, and an
-	// empty rail reads as a list that never loaded.
 	const showSteps = $derived(login.phase !== 'expired');
 
 	function stepState(index: number): 'done' | 'active' | 'failed' | 'pending' {
@@ -131,8 +124,6 @@
 	 *  browser refuses the call quietly rather than failing, so the page has
 	 *  simply finished there. */
 	function closeTab() {
-		// The window a provider redirected through could still reach this page's
-		// opener, so the reference goes before anything else.
 		window.opener = null;
 		window.close();
 	}
@@ -145,8 +136,6 @@
 	 *  The waits are their own timers rather than part of the poll's schedule, so
 	 *  a slow poll cannot stretch them. */
 	function beginLeave(): void {
-		// Reduced motion never comes apart, so the close must not wait for an
-		// erosion that will not happen.
 		const read = reduced ? 0 : readMs;
 		const wind = reduced ? 0 : windMs;
 		leave = 'result';
@@ -159,9 +148,6 @@
 	onMount(() => {
 		reduced = prefersReducedMotion();
 
-		// No ticket means the redirect never reached the login that started it,
-		// or one this daemon does not track. Either way there is nothing to
-		// poll, and the page says so rather than waiting forever.
 		if (!ticket) {
 			settle(expiredState());
 			return;
@@ -186,8 +172,6 @@
 			headers: { Accept: 'application/json' },
 			cache: 'no-store'
 		});
-		// The status endpoint answers a ticket it no longer tracks with a 404,
-		// which is an expiry rather than an outage to retry through.
 		if (response.status === 404) return null;
 		if (!response.ok) throw new Error(String(response.status));
 		return (await response.json()) as CallbackStatus;
@@ -196,14 +180,6 @@
 
 <svelte:head><title>{$t('ui.callback.documentTitle')}</title></svelte:head>
 
-<!-- The page is taken apart by uncovering this. It has to be a colour the
-     erosion can be seen against: <main> paints the same canvas the body does, so
-     masking away a pixel would otherwise uncover the exact colour that was
-     already there. The card on canvas carries that in the light theme, where
-     white on near-white still reads as eroding, but not in the dark one, where
-     the surface and canvas are nearly the same value and the erosion would run
-     unseen. Mixing ink into canvas darkens one theme and lightens the other, so
-     the edge reads in both. -->
 <div aria-hidden="true" class="callback-bed"></div>
 
 {#if leave === 'working'}
@@ -285,10 +261,6 @@
 		</div>
 	</main>
 {:else}
-	<!-- The result, and then its end. Both live on one <main>, because the
-	     erosion has to take the whole page and not just the panel in it: masking
-	     away a card-sized region would leave the canvas standing around a hole,
-	     which reads as a broken render rather than as a page that has finished. -->
 	<main
 		class="flex min-h-dvh items-center justify-center bg-canvas px-4 py-8"
 		class:callback-wind={leave === 'dissolve'}
@@ -299,10 +271,6 @@
 {/if}
 
 <style>
-	/* What the wind uncovers. It sits under <main>, which paints the canvas
-	   itself, so without it a masked-away pixel would reveal the colour that
-	   was already there. Two tokens and a mix, so the tone inverts with the
-	   theme: a shade darker than the canvas in light, a shade lighter in dark. */
 	.callback-bed {
 		position: fixed;
 		inset: 0;
@@ -311,12 +279,7 @@
 	}
 
 	.callback-wind {
-		/* One cell of the grid. Three device-independent pixels reads as pixels
-		   at 1x and stays finer than a hairline at 2x; any larger and the page
-		   reads as blocks going missing rather than as pixels. */
 		--wind-px: 3px;
-		/* How soft the edge is. Tight on purpose: a wide band reads as a wipe
-		   with a texture on it, a narrow one as the page coming apart. */
 		--wind-edge: 8%;
 	}
 
@@ -329,27 +292,16 @@
 		}
 	}
 
-	/* Two masks multiplied, and both read the one animated position, so the
-	   whole stack travels as one. A mask is read only as alpha, so none of the
-	   colours below reaches a pixel: white is what "opaque" means to a mask,
-	   transparent is what "taken" means. */
 	@media (prefers-reduced-motion: no-preference) {
 		.callback-wind {
 			-webkit-mask-image:
-				/* The travelling edge, on the diagonal. `to top right` is the
-				   wind's direction, and a hard stop keeps steps() stepping a
-				   boundary rather than a gradient. */
 				linear-gradient(to top right, transparent 0, white var(--wind-edge)),
-				/* The dither. Full-element, so it travels with the edge instead of
-				   sitting in a cell-sized window where it could not move, and
-				   repeating at the cell size, so what it multiplies breaks into
-				   pixels as the edge passes over it. */
-					repeating-conic-gradient(
-						white 0% 25%,
-						transparent 25% 50%,
-						white 50% 75%,
-						transparent 75% 100%
-					);
+				repeating-conic-gradient(
+					white 0% 25%,
+					transparent 25% 50%,
+					white 50% 75%,
+					transparent 75% 100%
+				);
 			-webkit-mask-size:
 				100% 100%,
 				var(--wind-px) var(--wind-px);
@@ -368,13 +320,6 @@
 				var(--wind-px) var(--wind-px);
 			mask-repeat: no-repeat, repeat;
 			mask-composite: intersect;
-			/* steps() is what makes this read as pixels rather than as a wipe:
-			   the edge advances in discrete bands instead of gliding. The count is
-			   a plain integer because steps() takes one — deriving it from the
-			   duration with calc() would resolve to a time, which is invalid here
-			   and would drop the whole declaration, leaving no motion at all. 100
-			   bands over the 3s is 30ms a band: coarse enough to see, fine enough
-			   not to strobe. */
 			animation: callback-wind var(--wind-ms) steps(100, end) forwards;
 		}
 	}

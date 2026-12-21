@@ -29,9 +29,6 @@
 	let failure = $state('');
 	let confirming = $state(false);
 	let removeFailed = $state(false);
-	// The reason a system-wide install failed. The read that follows a refusal reports the
-	// trust standing where it was, so this is what keeps the steps to install it by hand in
-	// view until the OS is seen to trust the certificate.
 	let installFailure = $state('');
 	let copied = $state('');
 
@@ -39,8 +36,6 @@
 	const canRoute = $derived(picker.enabled && picker.armed);
 	const trustPresent = $derived(cowork.trust === 'trusted');
 	const manualMode = $derived(coworkManualMode(installFailure || cowork.reason, removeFailed));
-	// How many connections to the vendor API the picker's proxy has been asked for, which is
-	// what tells an operator whether Cowork's traffic reaches Relo at all.
 	const vendorConnections = $derived(
 		picker.connections.hosts.find((entry) => entry.host === 'api.anthropic.com')?.count ?? 0
 	);
@@ -62,7 +57,6 @@
 				installFailure = error.code;
 			}
 			if (error instanceof ApiError) onrefused?.(error.code);
-			// A refusal carries a reason, and where the picker stands has moved.
 			await onreload();
 		} finally {
 			busy = false;
@@ -107,9 +101,7 @@
 			await navigator.clipboard.writeText(text);
 			copied = id;
 			setTimeout(() => (copied = copied === id ? '' : copied), 2000);
-		} catch {
-			// The text is on screen to select by hand.
-		}
+		} catch {}
 	}
 
 	const format = (key: string, values: Record<string, string>) => $t(key, { values });
@@ -171,7 +163,6 @@
 					{$t('ui.pages.integrationsPage.desktopPicker.disable')}
 				</Button>
 			{/if}
-			<!-- Turned on but not armed means the system trust is missing, so asking again is how it is retried. -->
 			{#if canRoute && !cowork.armed}
 				<Button size="sm" disabled={busy} onclick={() => (confirming = true)}>
 					{$t('ui.pages.integrationsPage.desktopPicker.cowork.enable')}

@@ -1,10 +1,3 @@
-// Quiesces the daemon running from one home before its binary is replaced, and
-// offers to start the new one: a graceful `daemon stop --force` first, then
-// signals against this home's processes only, so a process that merely reused a
-// port is never touched.
-//
-// The config scan reads key names instead of parsing TOML, so a key this
-// scan cannot see keeps its default.
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline/promises';
 import { closeSync, existsSync, openSync, readFileSync, rmSync } from 'node:fs';
@@ -229,14 +222,10 @@ export function quiesce(home, { binary } = {}) {
 	const stopped = victims.length > 0;
 
 	if (binary && existsSync(binary)) {
-		// --force frees the ports too; a build that predates it rejects the
-		// flag, and the signals below cover that build.
 		spawnSync(binary, ['--home', home, 'daemon', 'stop', '--force'], { stdio: 'ignore' });
 	}
 
 	for (const pid of victims.filter(alive)) signal(pid, 'SIGTERM');
-	// A daemon gets ten seconds to close its listeners before the kill it
-	// cannot catch. On windows both signals terminate.
 	const deadline = Date.now() + 10_000;
 	let live = victims.filter(alive);
 	while (live.length > 0 && Date.now() < deadline) {
@@ -281,9 +270,6 @@ export function decodeKeys(pending = '', chunk = '') {
 		if (text[at] === '\x1b') {
 			const end = escapeEnd(text, at);
 			if (end === 0) return { keys, pending: text.slice(at) };
-			// A lone Esc, or the Esc of an Alt chord, leaves nothing to act
-			// on. Dropping only the Esc lets the next byte read as its own
-			// key, so an Esc press never swallows a following Enter.
 			if (end === at + 1) {
 				at += 1;
 				continue;
@@ -312,8 +298,6 @@ function escapeEnd(text, at) {
 		for (let cursor = at + 2; cursor < text.length; cursor += 1) {
 			const code = text.charCodeAt(cursor);
 			if (code >= 0x40 && code <= 0x7e) return cursor + 1;
-			// A control byte cannot sit inside a CSI: drop the Esc so the
-			// control byte still reads as itself.
 			if (code < 0x20) return at + 1;
 		}
 		return 0;
@@ -323,7 +307,6 @@ function escapeEnd(text, at) {
 		if (third === undefined) return 0;
 		return third.charCodeAt(0) < 0x20 ? at + 1 : at + 3;
 	}
-	// A bare Esc, or the Esc of an Alt chord.
 	if (next === '\x1b' || next.charCodeAt(0) < 0x20) return at + 1;
 	return at + 2;
 }
@@ -334,14 +317,11 @@ function escapeEnd(text, at) {
 function terminalInput() {
 	if (process.platform === 'win32') {
 		if (!process.stdin?.isTTY) return null;
-		// close() unrefs stdin so the installer can exit; a second question
-		// needs it flowing again or its read never settles.
 		process.stdin.ref();
 		process.stdin.resume();
 		return {
 			input: process.stdin,
 			close() {
-				// stdin stays open for the daemon spawn that follows.
 				process.stdin.pause();
 				process.stdin.unref();
 			}
@@ -357,7 +337,6 @@ function terminalInput() {
 	try {
 		input = new ReadStream(fd);
 	} catch {
-		// The stream owns the fd once it is built, but not when it is not.
 		closeSync(fd);
 		return null;
 	}
@@ -406,8 +385,6 @@ export async function select(labels, { onDraw } = {}) {
 	try {
 		return await new Promise((done) => {
 			resolve = done;
-			// The error listener goes on before raw mode: a failed setRawMode
-			// emits rather than throws, and an unhandled emit would crash.
 			input.once('error', onStop);
 			input.once('end', onStop);
 			input.once('close', onStop);
@@ -422,12 +399,9 @@ export async function select(labels, { onDraw } = {}) {
 			input.on('data', onData);
 		});
 	} finally {
-		// Restore cooked mode before the error listener is removed, so a
-		// failed restore cannot surface as an unhandled error.
 		try {
 			input.setRawMode(false);
 		} catch {
-			// The terminal is gone; there is nothing left to restore.
 		}
 		input.removeListener('data', onData);
 		input.removeListener('error', onStop);

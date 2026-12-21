@@ -65,8 +65,6 @@ func TestShortErrorNamesWhatToDo(t *testing.T) {
 		}
 	}
 
-	// The matching is on the message rather than on an error type, so the
-	// wording the platform layers add does not lose the diagnosis.
 	wrapped := fmt.Errorf("start the proxy: %w", platform.ErrListenerNotReady)
 	if got := shortError(wrapped, localized); got != localized.Text("tray.error.not_ready", nil) {
 		t.Errorf("a wrapped listener failure = %q, want the not-ready line", got)

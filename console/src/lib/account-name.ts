@@ -1,8 +1,3 @@
-// A stand-in name for an account an operator saved without one. An unnamed
-// account is captioned by its hex id on every usage surface, which reads as
-// machine noise; a memorable pair of words at least tells two rows apart at a
-// glance.
-
 const ANIMALS = [
 	'Aardvark',
 	'Badger',

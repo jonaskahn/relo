@@ -85,8 +85,6 @@ func Slug(raw string) string {
 			pendingSeparator = false
 			builder.WriteRune(r)
 		default:
-			// A hyphen and every character a client cannot carry collapse to
-			// one separator between the parts that remain.
 			pendingSeparator = true
 		}
 	}
@@ -450,7 +448,6 @@ func desktopAliasCode(pickerID string) string {
 	for attempt := 0; ; attempt++ {
 		sum := sha256.Sum256([]byte(seed + "\x00" + strconv.Itoa(attempt)))
 		code := hex.EncodeToString(sum[:6])
-		// Desktop's vendor list holds "abab", the one word hex digits can spell.
 		if !strings.Contains(code, "abab") {
 			return code
 		}

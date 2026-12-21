@@ -60,8 +60,6 @@
 	let pendingId = $state('');
 	let coarse = $state(false);
 
-	// The search narrows the list by title and keeps its own grouping, so a
-	// filtered list reads the same way a whole one does.
 	const shown = $derived(
 		threads.filter((entry) => entry.title.toLowerCase().includes(query.trim().toLowerCase()))
 	);

@@ -3,9 +3,6 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { consoleState } from './console-state.svelte';
 import { navDrawer } from './nav-drawer.svelte';
 
-// The drawer is one piece of shell state the rail, the top bar and the page
-// frame all read, so it is checked here rather than through a component.
-
 beforeEach(() => {
 	navDrawer.setWide(true);
 	navDrawer.setDrawerOnly(false);

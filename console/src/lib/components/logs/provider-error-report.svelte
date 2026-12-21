@@ -27,7 +27,6 @@
 			resolveText = resolve;
 			rejectText = reject;
 		});
-		// Safari requires the clipboard write itself to start inside the click gesture.
 		let copied: Promise<boolean>;
 		try {
 			copied = navigator.clipboard

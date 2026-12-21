@@ -9,12 +9,8 @@ export interface ConnectionDraft {
 	quotaSwitchPercent: string;
 	quotaSoftLimitAction: string;
 	useProxy: boolean;
-	// timeoutSeconds and retryAttempts are the connection's own provider waits;
-	// null means the connection uses the global value.
 	timeoutSeconds: number | null;
 	retryAttempts: number | null;
-	// switchOn4xx and switchOn5xx move a request to another account of this
-	// connection after a status the relay does not always retry.
 	switchOn4xx: boolean;
 	switchOn5xx: boolean;
 	apiFormat: string;

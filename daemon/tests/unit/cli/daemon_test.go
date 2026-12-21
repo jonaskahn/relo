@@ -98,15 +98,12 @@ func startedHome(t *testing.T) (string, int) {
 	home := testkit.TempHome(t)
 	useFreePorts(t, home)
 	port := daemonPort(t)
-	// A daemon that has served once has published the admin token the stop
-	// request authenticates with.
 	if _, err := server.EnsureToken(server.TokenPath(home, server.AdminTokenFile)); err != nil {
 		t.Fatalf("EnsureToken() error = %v", err)
 	}
 	t.Setenv(daemonHomeEnv, home)
 	t.Setenv(daemonPortEnv, strconv.Itoa(port))
 	t.Cleanup(func() {
-		// A failed assertion must not leave the stand-in running.
 		if published, found := platform.ReadRuntime(home); found {
 			if process, err := os.FindProcess(published.PID); err == nil {
 				_ = process.Kill()

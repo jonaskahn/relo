@@ -47,7 +47,7 @@ func TestSortManualOrder(t *testing.T) {
 		{ID: "d", ProviderID: "q", InsertionOrder: 4},
 	}
 	account.SortManualOrder(entries)
-	want := []string{"c", "b", "a", "d"} // provider p: c(pos1) then b(pos2); provider q: a(pos1) then d(insertion)
+	want := []string{"c", "b", "a", "d"}
 	for index, e := range entries {
 		if e.ID != want[index] {
 			t.Fatalf("sorted[%d] = %s, want %s; full = %v", index, e.ID, want[index], entries)

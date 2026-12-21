@@ -52,8 +52,6 @@ func (m *testPlatform) UpdateItem(item *internal.MenuItem) error {
 	return nil
 }
 
-// --- ID tests ---
-
 func TestSystemTray_ID_NonZero(t *testing.T) {
 	t.Parallel()
 
@@ -93,8 +91,6 @@ func TestSystemTray_ID_MultipleUnique(t *testing.T) {
 	}
 }
 
-// --- SetIcon tests ---
-
 func TestSystemTray_SetIcon(t *testing.T) {
 	t.Parallel()
 
@@ -110,8 +106,6 @@ func TestSystemTray_SetIcon(t *testing.T) {
 		t.Errorf("platform received icon length = %d, want 4", len(mock.icon))
 	}
 }
-
-// --- SetDarkModeIcon tests ---
 
 func TestSystemTray_SetDarkModeIcon(t *testing.T) {
 	t.Parallel()
@@ -129,8 +123,6 @@ func TestSystemTray_SetDarkModeIcon(t *testing.T) {
 	}
 }
 
-// --- SetTemplateIcon tests ---
-
 func TestSystemTray_SetTemplateIcon(t *testing.T) {
 	t.Parallel()
 
@@ -147,8 +139,6 @@ func TestSystemTray_SetTemplateIcon(t *testing.T) {
 	}
 }
 
-// --- SetTooltip tests ---
-
 func TestSystemTray_SetTooltip(t *testing.T) {
 	t.Parallel()
 
@@ -163,8 +153,6 @@ func TestSystemTray_SetTooltip(t *testing.T) {
 		t.Errorf("platform tooltip = %q, want %q", mock.tooltip, "GoGPU App")
 	}
 }
-
-// --- SetMenu tests ---
 
 func TestSystemTray_SetMenu(t *testing.T) {
 	t.Parallel()
@@ -206,8 +194,6 @@ func TestSystemTray_SetMenuNilRemovesMenu(t *testing.T) {
 		t.Error("platform menu should be nil after SetMenu(nil)")
 	}
 }
-
-// --- OnClick / OnDoubleClick / OnRightClick tests ---
 
 func TestSystemTray_OnClick(t *testing.T) {
 	t.Parallel()
@@ -272,8 +258,6 @@ func TestSystemTray_OnRightClick(t *testing.T) {
 	}
 }
 
-// --- ShowNotification tests ---
-
 func TestSystemTray_ShowNotification(t *testing.T) {
 	t.Parallel()
 
@@ -291,8 +275,6 @@ func TestSystemTray_ShowNotification(t *testing.T) {
 		t.Errorf("notification message = %q, want %q", mock.notifMsg, "Version 2.0 available")
 	}
 }
-
-// --- Show / Hide tests ---
 
 func TestSystemTray_Show(t *testing.T) {
 	t.Parallel()
@@ -325,8 +307,6 @@ func TestSystemTray_Hide(t *testing.T) {
 	}
 }
 
-// --- Bounds tests ---
-
 func TestSystemTray_Bounds(t *testing.T) {
 	t.Parallel()
 
@@ -338,8 +318,6 @@ func TestSystemTray_Bounds(t *testing.T) {
 	}
 }
 
-// --- Run tests ---
-
 func TestSystemTray_Run(t *testing.T) {
 	t.Parallel()
 
@@ -350,8 +328,6 @@ func TestSystemTray_Run(t *testing.T) {
 		t.Fatalf("Run returned error: %v", err)
 	}
 }
-
-// --- Remove tests ---
 
 func TestSystemTray_Remove(t *testing.T) {
 	t.Parallel()
@@ -366,8 +342,6 @@ func TestSystemTray_Remove(t *testing.T) {
 	}
 }
 
-// --- Builder pattern chaining tests ---
-
 func TestSystemTray_BuilderChaining(t *testing.T) {
 	t.Parallel()
 
@@ -375,7 +349,6 @@ func TestSystemTray_BuilderChaining(t *testing.T) {
 	menu := NewMenu()
 	menu.Add("Quit", nil)
 
-	// Full builder chain.
 	result := tray.
 		SetIcon([]byte{0x01}).
 		SetDarkModeIcon([]byte{0x02}).
@@ -411,9 +384,6 @@ func TestSystemTray_BuilderChaining(t *testing.T) {
 func TestSystemTray_BuilderChaining_MinimalQuickStart(t *testing.T) {
 	t.Parallel()
 
-	// Replicate the quick start from doc.go:
-	//   tray := systray.New()
-	//   tray.SetIcon(iconPNG).SetTooltip("My App").SetMenu(menu).Show()
 	tray, mock := newTestTray(t)
 	menu := NewMenu()
 	menu.Add("Quit", nil)
@@ -425,15 +395,9 @@ func TestSystemTray_BuilderChaining_MinimalQuickStart(t *testing.T) {
 	}
 }
 
-// --- Callback pointer sharing test ---
-
 func TestSystemTray_CallbackPointerSharing(t *testing.T) {
 	t.Parallel()
 
-	// Verify that callbacks set via OnClick/OnDoubleClick/OnRightClick on
-	// the public SystemTray are visible through impl.Callbacks. This is the
-	// core of the pointer sharing design: platform code holds a pointer to
-	// impl.Callbacks and sees updates made after creation.
 	tray, _ := newTestTray(t)
 
 	clickCalled := false
@@ -444,7 +408,6 @@ func TestSystemTray_CallbackPointerSharing(t *testing.T) {
 	tray.OnDoubleClick(func() { dblClickCalled = true })
 	tray.OnRightClick(func() { rightClickCalled = true })
 
-	// Platform would call these via the Callbacks pointer.
 	tray.impl.Callbacks.OnClick()
 	tray.impl.Callbacks.OnDoubleClick()
 	tray.impl.Callbacks.OnRightClick()
@@ -459,8 +422,6 @@ func TestSystemTray_CallbackPointerSharing(t *testing.T) {
 		t.Error("OnRightClick not callable through impl.Callbacks")
 	}
 }
-
-// --- MenuItem dynamic update tests ---
 
 func TestMenuItem_SetLabel(t *testing.T) {
 	t.Parallel()
@@ -512,7 +473,6 @@ func TestMenuItem_SetLabel_BeforeSetMenu(t *testing.T) {
 	menu := NewMenu()
 	item := menu.Add("Original", nil)
 
-	// Update before SetMenu — should work without panic, just no platform dispatch.
 	item.SetLabel("Updated")
 
 	if item.impl.Label != "Updated" {

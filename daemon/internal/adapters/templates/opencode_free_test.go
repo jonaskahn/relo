@@ -47,9 +47,6 @@ func TestOpenCodeFreeAnswersEachModelOnItsOwnProtocol(t *testing.T) {
 }
 
 func TestOpenCodeFreeOnlyAnswersStreams(t *testing.T) {
-	// The gateway refuses a one-shot request on this lane, so the connection
-	// has to say so rather than let a client asking for one complete body send
-	// the form that is refused.
 	template, found := Get("opencode-free", nil)
 	if !found {
 		t.Fatal("opencode-free is not registered")

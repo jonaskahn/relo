@@ -42,8 +42,6 @@ func RestartOpenCodeService(ctx context.Context, home, apiKey string) error {
 	ctx, cancel := context.WithTimeout(ctx, openCodeActionTimeout)
 	defer cancel()
 	envKey := EnvKeyName(ClientOpenCode)
-	// set stops the server and writes the variable. restart then starts a
-	// server that inherits that stored environment.
 	if err := runOpenCode(ctx, home, binary, "service", "set", "env", envKey, apiKey); err != nil {
 		return fmt.Errorf("store the OpenCode service key: %w", err)
 	}

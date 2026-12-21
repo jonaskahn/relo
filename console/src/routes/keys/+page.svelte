@@ -29,8 +29,6 @@
 	let selected = $state<string[]>([]);
 	let revokedOpen = $state(false);
 
-	// The search narrows first, and the status filter then decides which of
-	// the groups the list draws.
 	const searched = $derived.by(() => {
 		const q = searchQ.trim().toLowerCase();
 		if (!q) return keys;
@@ -41,8 +39,6 @@
 				key.token_hint.includes(q)
 		);
 	});
-	// Inactive keys pile up as they expire, so an operator's live keys stay on
-	// top and the lapsed ones sit in their own section below.
 	const grouped = $derived(groupKeys(searched, statusFilter));
 	const empty = $derived(
 		grouped.active.length === 0 && grouped.expired.length === 0 && grouped.revoked.length === 0
@@ -51,27 +47,20 @@
 	const selectedExpired = $derived(
 		selected.filter((id) => expiredDeletable.some((key) => key.id === id))
 	);
-	// The filter options carry their counts, so the list is legible before it
-	// is opened.
 	const counts = $derived.by(() => {
 		const active = keys.filter((key) => key.status === 'active').length;
 		return { all: keys.length, active, inactive: keys.length - active };
 	});
 
-	// The detail modal reads and edits one key; rotation and revocation leave
-	// it first, so one surface is ever open over the page.
 	let detailOpen = $state(false);
 	let detailKey = $state<AccessKey | null>(null);
 
 	let createOpen = $state(false);
 
-	// The reveal surface shows a key once, the moment it exists.
 	let revealOpen = $state(false);
 	let revealed = $state<IssuedAccessKey | null>(null);
 	let revealedFor = $state('codex');
 
-	// The address a client points at, read from the daemon rather than
-	// written here.
 	let dataPlane = $state<DataPlaneAddress[]>([]);
 	const urls = $derived<DataPlaneURLs>({
 		openai:
@@ -82,7 +71,6 @@
 			'http://127.0.0.1:10101/inference-claude'
 	});
 
-	// Destructive confirmations
 	let rotating = $state<AccessKey | null>(null);
 	let revoking = $state<AccessKey | null>(null);
 	let rotateOpen = $state(false);
@@ -93,8 +81,6 @@
 
 	async function load() {
 		failure = '';
-		// The key list and the data plane are separate reads, so they go out
-		// together rather than one after the other.
 		const [list, status] = await Promise.allSettled([
 			api<{ items: AccessKey[] }>('/clients/keys'),
 			api<StatusResponse>('/status')
@@ -338,8 +324,6 @@
 					</div>
 				</section>
 			{:else}
-				<!-- With no live keys the tile still needs a grid of its own, so
-				     the add action stays above the history sections. -->
 				<div class={cardLayoutGrid(consoleState.settings.cardLayout)}>
 					<AddTile
 						label={$t('ui.pages.keysPage.create')}

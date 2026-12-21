@@ -24,17 +24,12 @@
 
 	type ContextWrite = { applied: string[]; skipped: { model_id: string; reason: string }[] };
 
-	// applied is the size the last save wrote, which the list marks and a
-	// discarded choice falls back to.
 	let applied = $state('default');
 	let choice = $state('default');
 	let choosing = $state(false);
 	let confirming = $state(false);
 	let busy = $state(false);
 
-	// The size a confirmation is asking about is the one just picked; one
-	// closed without saving falls back to the applied size, which covers
-	// Discard, Escape and a click outside the sheet alike.
 	const pending = $derived(confirming ? choice : applied);
 	const value = $derived(pending === 'default' ? null : Number(pending));
 
@@ -95,8 +90,6 @@
 			</Button>
 		{/snippet}
 	</Popover.Trigger>
-	<!-- A card row scrolls nothing, so the list opens beside the button and
-	     portals out of the grid rather than being clipped by it. -->
 	<Popover.Portal>
 		<PopoverPanel class="z-50 w-60 surface-pop p-3" align="end" sideOffset={6}>
 			<p class="text-xs font-semibold">

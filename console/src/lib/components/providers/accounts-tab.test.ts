@@ -8,9 +8,6 @@ import type { Account, Provider, QuotaWindow } from '$lib/types';
 
 import AccountsTab from './accounts-tab.svelte';
 
-// An account that has to sign in again offers that action where the quota
-// would be, and a meter names how full the window is and when it resets.
-
 beforeAll(() => {
 	addMessages('en', en);
 	init({ fallbackLocale: 'en', initialLocale: 'en' });

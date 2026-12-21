@@ -32,9 +32,9 @@ type MenuItem struct {
 	Submenu  *Menu
 	OnClick  func()
 
-	id      uint32                  // unique ID, assigned at creation
-	mu      sync.Mutex              // protects mutable fields
-	updater menuItemSnapshotUpdater // platform dispatch for live updates (nil until SetMenu)
+	id      uint32
+	mu      sync.Mutex
+	updater menuItemSnapshotUpdater
 }
 
 // menuItemSnapshot is an immutable copy of the fields that may be changed by

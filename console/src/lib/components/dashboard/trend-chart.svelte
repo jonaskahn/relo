@@ -40,8 +40,6 @@
 
 	const values = $derived(days.map((row) => ({ key: row.Key, value: metricValueOf(row, metric) })));
 	const max = $derived(Math.max(1, ...values.map((entry) => entry.value)));
-	// SeriesKey names the days the bars carry, so the readout fades when the
-	// series changes while a hover swap stays instant.
 	const seriesKey = $derived(metric + '|' + values.map((entry) => entry.key).join(','));
 	const readout = $derived.by(() => {
 		const hovered = values.find((entry) => entry.key === hoveredKey);
@@ -49,7 +47,6 @@
 		return formatChartValue(trendTotal(days, metric), metric);
 	});
 
-	// The bars grow once, on the first series the chart is handed.
 	$effect(() => {
 		if (played || loading || days.length === 0) return;
 		played = true;
@@ -147,10 +144,6 @@
 </div>
 
 <style>
-	/* The trend bars grow from the baseline once, together, when the first
-	   series arrives, and re-shape on a window change. Flip cannot drive the
-	   bars: it animates transform, which the grow animation already owns, so
-	   the geometry is transitioned instead and degrades to an instant redraw. */
 	.trend-bar {
 		transform-box: fill-box;
 		transform-origin: bottom;

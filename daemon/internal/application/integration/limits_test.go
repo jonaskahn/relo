@@ -45,7 +45,6 @@ func TestPublishedLimitsFollowTheOverride(t *testing.T) {
 	if got.ContextWindow == nil || *got.ContextWindow != overrideWindow || got.MaxOutput == nil || *got.MaxOutput != overrideOutput {
 		t.Fatalf("published = %+v, want the manual limits", got)
 	}
-	// A model no layer describes keeps both limits unknown.
 	if bare := published["relo-openai-bare"]; bare.ContextWindow != nil ||
 		bare.MaxOutput != nil {
 		t.Fatalf("bare = %+v, want unknown limits", bare)

@@ -1,11 +1,4 @@
 #!/usr/bin/env bash
-# Tags the current declared version and opens the next version on a branch.
-#
-# Flow: main must be clean and latest, the current version (from
-# scripts/version.py) must have no tag yet, then the tag is created and pushed.
-# Afterwards the version is bumped (prompt defaults to patch), committed on a
-# new branch, and pushed so CI runs on it. Nothing is committed to main
-# directly.
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -20,8 +13,6 @@ if [ -z "$kind" ]; then
   kind="${kind:-patch}"
 fi
 
-# Fail before the tag is pushed when the kind could never bump: version.py
-# accepts major, minor, patch, pre, or an explicit semantic version.
 case "$kind" in
   major|minor|patch|pre) ;;
   *)

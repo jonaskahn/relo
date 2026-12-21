@@ -1,7 +1,3 @@
-// What the Route Cowork control reads from the daemon's answer: which reason copy to show,
-// whether the "do it yourself" steps apply, and the prompt an operator hands to their own
-// coding agent. These are pure, so the control and its tests share one reading.
-
 import type { DesktopPickerManual } from './types';
 
 const KEY = 'ui.pages.integrationsPage.desktopPicker.cowork.';

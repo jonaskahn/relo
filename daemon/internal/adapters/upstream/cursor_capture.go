@@ -16,8 +16,6 @@ func captureCursorExchange(ex Exchange) *CapturedMessage {
 	base := strings.TrimSuffix(firstNonEmpty(ex.Options.BaseURL, cursor.DefaultBaseURL), "/")
 	headers := http.Header{}
 	for name, value := range cursor.Headers(ex.Options.CredentialRef, "", "") {
-		// The capture rebuilds headers it never sent: an empty request id
-		// would claim a header the turn did not carry, so it is left out.
 		if value == "" {
 			continue
 		}

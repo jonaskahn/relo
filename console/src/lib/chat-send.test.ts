@@ -14,10 +14,6 @@ import {
 } from './chat-threads';
 import en from './i18n/locales/en.json';
 
-// The sender writes into a conversation store it is handed, so the tests drive
-// it with a plain host and read what it left behind: which turn it added, what
-// the frames did to it, and how a dropped request leaves it.
-
 beforeAll(async () => {
 	addMessages('en', en);
 	await init({ fallbackLocale: 'en', initialLocale: 'en' });
@@ -219,8 +215,6 @@ describe('following a streamed answer', () => {
 
 		await h.sender.send('Hi');
 
-		// Half an answer is never shown as a whole one: the turn reports the
-		// stream ended rather than keeping the text it had shown.
 		expect(h.turn()?.result).toMatchObject({ status: 'failed', text: '' });
 		expect(h.turn()?.result.error).toBeTruthy();
 	});
@@ -256,7 +250,6 @@ describe('taking back a turn', () => {
 		);
 		const running = h.sender.send('Hi');
 		let written = 0;
-		// The operator deleted the conversation while its request ran.
 		h.sender.bind({
 			store: () => ({ ...h.store(), threads: [], activeThreadId: '' }),
 			setStore: () => {
@@ -268,7 +261,6 @@ describe('taking back a turn', () => {
 		});
 		release({ ok: true, status: 200, json: () => Promise.resolve({ ok: true, text: 'late' }) });
 		await running;
-		// The answer is dropped rather than recreating the conversation.
 		expect(written).toBe(0);
 	});
 });

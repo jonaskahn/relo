@@ -23,7 +23,6 @@ func portOwnerPIDs(port int) []int {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	command := exec.CommandContext(ctx, "netstat", "-ano", "-p", "tcp")
-	// A GUI launch has no console to inherit, so netstat would flash its own.
 	command.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNoWindow}
 	output, err := command.Output()
 	if err != nil {

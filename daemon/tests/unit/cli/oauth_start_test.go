@@ -26,9 +26,6 @@ func TestOAuthStartWithoutFlow(t *testing.T) {
 	useFreePorts(t, home)
 	logger, _ := testkit.TestLogger(t)
 
-	// groq exists but publishes no login flow, which is what the operation has
-	// to report rather than start. The daemon opens this database itself, so the
-	// row is written before it starts.
 	session, err := platform.OpenManagement(context.Background(), home, logger)
 	if err != nil {
 		t.Fatalf("OpenManagement() error = %v", err)
@@ -55,8 +52,6 @@ func TestOAuthStartWithoutFlow(t *testing.T) {
 	token := readToken(t, home, server.AdminTokenFile)
 	base := fmt.Sprintf("http://127.0.0.1:%d", port)
 
-	// groq is a provider without a login flow, so the runner fails the
-	// operation instead of starting one.
 	started := struct {
 		OperationID string `json:"operation_id"`
 		State       string `json:"state"`
