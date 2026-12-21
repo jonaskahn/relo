@@ -1,3 +1,6 @@
+-- The coding client a request was made with is stored on the event, so a
+-- log filter still finds the row after the key that authenticated it is
+-- removed.
 
 ALTER TABLE usage_events ADD COLUMN client_app TEXT NOT NULL DEFAULT '';
 

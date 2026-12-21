@@ -1,3 +1,13 @@
+-- The Cursor sign-in connection speaks the agent protocol and publishes its
+-- roster in a dialect of its own, which neither providers CHECK admits, so
+-- the row and its models could never be written. SQLite cannot alter a
+-- CHECK, so both tables are rebuilt with the one value added each.
+--
+-- DROP TABLE on a parent fires the children's ON DELETE actions, which would
+-- take every model, credential, and route member with it. The children are
+-- therefore copied aside, emptied, and put back once the new tables hold the
+-- same ids; model_group_members is cleared first because its foreign key to
+-- models is RESTRICT rather than CASCADE.
 PRAGMA defer_foreign_keys = ON;
 
 CREATE TABLE providers_new (

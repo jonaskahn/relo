@@ -1,3 +1,5 @@
+-- Discard only denials attributable to one retained lost-thread response.
+-- Capture persistence, not request duration, bounds asynchronous bookkeeping.
 WITH denials AS MATERIALIZED (
     SELECT cm.*, c.provider_id
     FROM credential_models cm
@@ -49,6 +51,7 @@ WHERE (credential_id, model_id) IN (
     SELECT candidate.credential_id, candidate.model_id
     FROM attributable candidate
     WHERE NOT EXISTS (
+        -- Unresolved or contradictory later refusals are not evidence to erase.
         SELECT 1 FROM history h
         WHERE h.credential_id = candidate.credential_id AND h.model_id = candidate.model_id
           AND (h.persisted_at IS NULL OR h.persisted_at >= candidate.request_start)

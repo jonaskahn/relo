@@ -1,3 +1,7 @@
+-- The one schema Relo ships. Providers, models, and groups are the runtime
+-- catalog: the operator adds providers and models, models.dev enriches details
+-- and pricing on demand, and the daemon reads the whole thing into memory at
+-- startup. Timestamps are Unix milliseconds.
 CREATE TABLE providers (
     id                    TEXT PRIMARY KEY,
     template_id           TEXT NOT NULL DEFAULT '',

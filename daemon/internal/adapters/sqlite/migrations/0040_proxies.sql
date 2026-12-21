@@ -1,3 +1,5 @@
+-- Outbound proxy pool. Passwords live in the secret store under proxy/<id>;
+-- this table deliberately excludes the canonical URL and any secret value.
 CREATE TABLE IF NOT EXISTS proxies (
 	id          TEXT    NOT NULL PRIMARY KEY,
 	label       TEXT    NOT NULL,

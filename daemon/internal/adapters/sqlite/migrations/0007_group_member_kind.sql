@@ -1,3 +1,9 @@
+-- A route member now names either one connection's model, as it always did,
+-- or a bare model identifier the router resolves against every connection
+-- that serves it. The bare form carries no provider, so the foreign key to
+-- models can no longer hold for every row; SQLite cannot drop a foreign key
+-- in place, so the table is rebuilt without it. Model deletion stays blocked
+-- by the service, which refuses to remove a model a route still names.
 PRAGMA defer_foreign_keys = ON;
 
 CREATE TABLE model_group_members_new (

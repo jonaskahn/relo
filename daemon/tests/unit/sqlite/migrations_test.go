@@ -3,6 +3,8 @@ package storage_test
 import (
 	"errors"
 	"io/fs"
+	"os"
+	"strconv"
 	"strings"
 	"testing"
 	"testing/fstest"
@@ -62,6 +64,42 @@ func TestLoadMigrationsFrom(t *testing.T) {
 			t.Fatal("LoadMigrationsFrom() error = nil, want a permission failure")
 		}
 	})
+}
+
+// Released migrations are immutable: their checksums are recorded in every
+// existing state.sqlite, so editing one even to remove comments prevents every
+// upgrade from opening its database. Adding a new migration is the only way to
+// change the schema.
+func TestReleasedMigrationChecksums(t *testing.T) {
+	body, err := os.ReadFile(testkit.FixturePath("migrations", "released-checksums.txt"))
+	if err != nil {
+		t.Fatalf("read released migration checksums: %v", err)
+	}
+	want := map[int]string{}
+	for _, line := range strings.Split(strings.TrimSpace(string(body)), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) != 2 {
+			t.Fatalf("invalid checksum fixture line %q", line)
+		}
+		version, err := strconv.Atoi(fields[0])
+		if err != nil {
+			t.Fatalf("invalid checksum fixture version %q: %v", fields[0], err)
+		}
+		want[version] = fields[1]
+	}
+	migrations, err := sqlite.LoadMigrations()
+	if err != nil {
+		t.Fatalf("LoadMigrations() error = %v", err)
+	}
+	if len(migrations) != len(want) {
+		t.Fatalf("got %d embedded migrations, want %d released ones; add the checksum of every new migration to the fixture", len(migrations), len(want))
+	}
+	for _, migration := range migrations {
+		if want[migration.Version] != migration.Checksum {
+			t.Errorf("migration %s checksum = %s, want %s: a released migration must not be edited; add a new migration instead",
+				migration.Name, migration.Checksum, want[migration.Version])
+		}
+	}
 }
 
 func TestMigrateFailureModes(t *testing.T) {
