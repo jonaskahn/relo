@@ -1,6 +1,6 @@
 {
-  "generated": "2026-12-21T07:59:12Z",
-  "latest": "v0.3.10",
+  "generated": "2026-12-21T08:20:31Z",
+  "latest": "v0.3.11",
   "latest_beta": "v0.3.11-beta.238.801152ea",
   "install": {
     "stable": {
@@ -17,6 +17,86 @@
     }
   },
   "releases": [
+    {
+      "tag": "v0.3.11",
+      "version": "0.3.11",
+      "name": "v0.3.11",
+      "channel": "stable",
+      "draft": false,
+      "published_at": "2026-12-21T08:20:01Z",
+      "page": "https://github.com/jonaskahn/relo/releases/tag/v0.3.11",
+      "notes": "# 🚀 v0.3.11 — 2026-12-21\n\n### ✨ Improvements\n\n- 🎨 The console no longer shows the **Star on GitHub** button or the footer GitHub link. The star-count request to GitHub's API is gone with them.\n\n### 🐛 Fixes\n\n- 🔁 Claude Code requests that carry a native body keep the client's own `anthropic-beta` tokens when Relo relays them upstream. The long-context token still follows the routed model instead of the client's list.\n- 🧠 The Claude Code beta profile advertises `mid-conversation-system-clear-at-2026-08-21`, the token Claude Code sends.\n- 🗄️ Upgrading no longer refuses to open an existing state database. Comment-only edits to already-applied migration files had changed their checksums; the files are restored so older databases open again.\n\n### 🧪 Quality\n\n- 🧪 Released migration files are covered by a checksum guard: any edit to one, including comments, fails the test suite instead of breaking every upgrade. Client beta forwarding has regression coverage.\n",
+      "install": {
+        "script": "curl -fsSL https://relo.ifelse.one/install.sh | sh -s -- --version 0.3.11",
+        "powershell": "& ([scriptblock]::Create((irm https://relo.ifelse.one/install.ps1))) -Version 0.3.11",
+        "npm": "npm i -g @jonaskahn/relo@0.3.11"
+      },
+      "files": [
+        {
+          "name": "checksums.txt",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11/checksums.txt",
+          "size": 588,
+          "os": "any",
+          "arch": "any",
+          "kind": "checksums",
+          "format": "txt"
+        },
+        {
+          "name": "relo-0.3.11-darwin-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11/relo-0.3.11-darwin-amd64.tar.gz",
+          "size": 16216135,
+          "os": "macos",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-darwin-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11/relo-0.3.11-darwin-arm64.tar.gz",
+          "size": 15731266,
+          "os": "macos",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-linux-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11/relo-0.3.11-linux-amd64.tar.gz",
+          "size": 15892195,
+          "os": "linux",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-linux-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11/relo-0.3.11-linux-arm64.tar.gz",
+          "size": 15035926,
+          "os": "linux",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-windows-amd64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11/relo-0.3.11-windows-amd64.tar.gz",
+          "size": 15847233,
+          "os": "windows",
+          "arch": "amd64",
+          "kind": "archive",
+          "format": "tar.gz"
+        },
+        {
+          "name": "relo-0.3.11-windows-arm64.tar.gz",
+          "url": "https://github.com/jonaskahn/relo/releases/download/v0.3.11/relo-0.3.11-windows-arm64.tar.gz",
+          "size": 14886118,
+          "os": "windows",
+          "arch": "arm64",
+          "kind": "archive",
+          "format": "tar.gz"
+        }
+      ]
+    },
     {
       "tag": "v0.3.11-beta.238.801152ea",
       "version": "0.3.11-beta.238.801152ea",
