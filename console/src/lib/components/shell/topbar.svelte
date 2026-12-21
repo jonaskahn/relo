@@ -6,7 +6,6 @@
 	import { addConnectionHref } from '$lib/connections-view';
 	import { navDrawer } from '$lib/nav-drawer.svelte';
 	import AppearancePopover from '$lib/components/shell/appearance-popover.svelte';
-	import GithubStar from '$lib/components/shell/github-star.svelte';
 	import HealthPill from '$lib/components/shell/health-pill.svelte';
 	import SupportMenu from '$lib/components/shell/support-menu.svelte';
 	import Icon from '$lib/components/ui/icon.svelte';
@@ -66,7 +65,6 @@
 	<div class="flex-1"></div>
 
 	<HealthPill class="hidden sm:inline-flex" />
-	<GithubStar class="hidden sm:inline-flex" />
 	<SupportMenu />
 
 	<DropdownMenu.Root>

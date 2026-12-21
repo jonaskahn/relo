@@ -238,13 +238,6 @@
 		aria-label={$t('ui.sidebar.actions')}
 	>
 		<IconAction
-			icon="brand-github"
-			label={$t('ui.sidebar.github')}
-			iconSize={compact ? compactIcon : 16}
-			onclick={() =>
-				window.open('https://github.com/jonaskahn/relo', '_blank', 'noopener,noreferrer')}
-		/>
-		<IconAction
 			icon="coffee"
 			label={$t('ui.sidebar.coffee')}
 			iconSize={compact ? compactIcon : 16}
